@@ -3,103 +3,150 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Pervane: ASUS laptoplar için fan ve güncelleme aracı</title>
+  <title>Fanatic: ASUS laptoplar için fan ve güncelleme aracı</title>
   <meta name="description" content="Yalnızca ASUS laptoplar için. Armoury Crate gerektirmez. Performans modu, canlı fan devri ve modele özel BIOS/sürücü güncellemeleri tek bir .exe'de.">
-  <meta name="theme-color" content="#14161A">
+  <meta name="theme-color" content="#070707">
   <link rel="icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('js');setTimeout(function(){if(!window.__fanReady)document.documentElement.classList.remove('js')},4000)}</script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
   <header class="nav">
-    <a class="brand" href="#top"><img src="img/logo.svg" alt="" width="32" height="32"> Pervane</a>
+    <a class="brand" href="#top"><img src="img/logo.svg" alt="" width="28" height="28"> Fanatic</a>
     <nav>
-      <a href="#ozellikler">Özellikler</a>
-      <a href="#fark">Fark</a>
-      <a href="#durust">Dürüst not</a>
-      <a class="btn btn-small" data-download href="#indir">İndir</a>
+      <a class="hide-s" href="#canli">Canlı</a>
+      <a class="hide-s" href="#ozellikler">Özellikler</a>
+      <a class="hide-s" href="#fark">Fark</a>
+      <a class="hide-s" href="#durust">Dürüst not</a>
+      <a class="btn btn-small" data-download href="#indir"><span>İndir</span></a>
     </nav>
   </header>
 
   <main id="top">
-    <section class="hero">
-      <div class="hero-text">
-        <p class="eyebrow reveal">Yalnızca ASUS laptoplar için</p>
-        <h1 class="reveal">Fanının gerçekte<br>ne yaptığını gör.</h1>
-        <p class="lead reveal">Armoury Crate gerektirmez. Performans modu, canlı fan devri ve modeline özel BIOS ve sürücü güncellemeleri. Tek bir <code>.exe</code>, kurulum yok.</p>
-        <div class="cta reveal">
-          <a class="btn" data-download href="#indir">⬇ Pervane.exe'yi indir</a>
-          <a class="btn btn-ghost" data-repo-link href="#">Kaynak kodu</a>
-        </div>
-        <p class="meta reveal">Windows 10/11 · ~70 KB · Türkçe · MIT lisansı</p>
-      </div>
-      <div class="hero-art reveal" aria-hidden="true">
-        <svg class="spinner" viewBox="0 0 100 100">
-          <defs><path id="blade" d="M50 50 C64.7 41.6 68.9 20.6 56.3 14.3 C45.8 12.2 39.5 35.3 50 50 Z"/></defs>
-          <g class="blades" fill="#FF6A1A">
-            <use href="#blade"/>
-            <use href="#blade" transform="rotate(120 50 50)"/>
-            <use href="#blade" transform="rotate(240 50 50)"/>
+    <section class="hero" id="hero">
+      <div class="fan" aria-hidden="true">
+        <svg class="fan-a" viewBox="0 0 100 100">
+          <g fill="none" stroke="currentColor" stroke-width=".18">
+            <circle cx="50" cy="50" r="49"/><circle cx="50" cy="50" r="38" stroke-dasharray=".6 1.4"/>
+            <circle cx="50" cy="50" r="9"/>
+            <g id="bl"><path d="M50 41 C60 34 64 20 52 3"/><path d="M50 41 C57 36 59 24 50 8" opacity=".5"/></g>
+            <use href="#bl" transform="rotate(40 50 50)"/><use href="#bl" transform="rotate(80 50 50)"/>
+            <use href="#bl" transform="rotate(120 50 50)"/><use href="#bl" transform="rotate(160 50 50)"/>
+            <use href="#bl" transform="rotate(200 50 50)"/><use href="#bl" transform="rotate(240 50 50)"/>
+            <use href="#bl" transform="rotate(280 50 50)"/><use href="#bl" transform="rotate(320 50 50)"/>
           </g>
-          <circle cx="50" cy="50" r="8" fill="#14161A"/>
-          <circle cx="50" cy="50" r="6.4" fill="none" stroke="#FF6A1A" stroke-width="3.2"/>
         </svg>
-        <div class="glow"></div>
+        <svg class="fan-b" viewBox="0 0 100 100">
+          <g fill="none" stroke="currentColor" stroke-width=".18">
+            <circle cx="50" cy="50" r="28" stroke-dasharray="3 1.2"/><circle cx="50" cy="50" r="22"/>
+            <path d="M50 4v8M50 88v8M4 50h8M88 50h8"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="hero-top mono">
+        <span>Yalnızca ASUS laptoplar için</span>
+        <span class="hide-s">Armoury Crate gerekmez</span>
+        <span>Windows 10/11</span>
+      </div>
+
+      <h1 class="wm" aria-label="Fanatic">
+        <span class="l" aria-hidden="true" style="--i:0"><i>F</i></span><span class="l" aria-hidden="true" style="--i:1"><i>A</i></span><span class="l" aria-hidden="true" style="--i:2"><i>N</i></span><span class="l" aria-hidden="true" style="--i:3"><i>A</i></span><span class="l" aria-hidden="true" style="--i:4"><i>T</i></span><span class="l" aria-hidden="true" style="--i:5"><i>I</i></span><span class="l" aria-hidden="true" style="--i:6"><i>C</i></span>
+      </h1>
+
+      <div class="hero-bottom">
+        <div class="hero-copy reveal">
+          <p class="lead">Fanının gerçekte ne yaptığını gör. Performans modu, canlı fan devri ve modeline özel BIOS ve sürücü güncellemeleri. Tek bir <code>.exe</code>, kurulum yok.</p>
+          <div class="cta">
+            <a class="btn mag" data-download href="#indir"><span>Fanatic.exe'yi indir</span></a>
+            <a class="btn btn-ghost mag" data-repo-link href="#"><span>Kaynak kodu</span></a>
+          </div>
+          <p class="meta mono">~70 KB · Türkçe · MIT lisansı</p>
+        </div>
+
+        <div class="live reveal mono" aria-hidden="true">
+          <div class="live-head"><i class="dot"></i> CANLI · ÖRNEK VERİ</div>
+          <div class="live-rpm"><b id="hRpm">3812</b><span>RPM</span></div>
+          <svg class="live-spark" viewBox="0 0 240 48" preserveAspectRatio="none"><polyline id="hSpark" points="0,30 60,26 120,22 180,28 240,18" fill="none" stroke="currentColor" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>
+          <div class="live-row"><span>CPU</span><b id="hCpu">72°C</b></div>
+          <div class="live-row"><span>GPU</span><b id="hGpu">64°C</b></div>
+          <div class="live-row"><span>ZİRVE</span><b id="hPeak">4 120 RPM</b></div>
+        </div>
       </div>
     </section>
 
-    <section class="shot reveal">
-      <img src="img/screenshot.png" alt="Pervane fan sekmesi: performans modu, CPU ve GPU sıcaklığı, fan devri ve 2 dakikalık grafik" width="1040" height="820" loading="lazy">
+    <div class="marquee mono" aria-hidden="true">
+      <div class="track">
+        <span>Sessiz</span><span>Dengeli</span><span>Turbo</span><span>BIOS 316</span><span>3800 RPM</span><span>2 dk geçmiş</span><span>~70 KB</span><span>Servis yok</span>
+        <span>Sessiz</span><span>Dengeli</span><span>Turbo</span><span>BIOS 316</span><span>3800 RPM</span><span>2 dk geçmiş</span><span>~70 KB</span><span>Servis yok</span>
+      </div>
+    </div>
+
+    <section class="stage" id="canli">
+      <div class="stage-pin">
+        <div class="stage-left">
+          <p class="kicker mono">01 — Canlı</p>
+          <div class="big-wrap">
+            <div class="big big-a">
+              <div class="rpm"><span id="rpmNum">2100</span><small class="mono">RPM</small></div>
+              <div class="modes mono"><span class="on" data-m="0">Sessiz</span><span data-m="1">Dengeli</span><span data-m="2">Turbo</span></div>
+              <svg class="graph" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+                <path class="g-base" d="M0 119.5H600" />
+                <path id="gPath" class="g-line" pathLength="1" d="M0 100 L60 96 L120 92 L180 70 L240 74 L300 52 L360 56 L420 30 L480 38 L540 18 L600 24" />
+              </svg>
+              <p class="cap">Fanatic'te seçtiğin mod vurgulanır. CPU ve GPU fanı, sıcaklıklar, 2 dakikalık geçmiş ve oturum zirvesi: fanın oyunda gerçekten sonuna kadar dönüp dönmediğini sayılarla gör. <span class="mono dim">(Gösterilen değerler örnektir.)</span></p>
+            </div>
+            <div class="big big-b">
+              <div class="rpm"><span>316</span><small class="mono">BIOS</small></div>
+              <div class="modes mono"><span class="on">Güncel</span><span>ASUS · resmi sunucu</span></div>
+              <p class="cap">Laptopunun modelini kendisi okur, ASUS'un resmi sunucusundan BIOS ve sürücüleri listeler ve kurulu BIOS'unu en yenisiyle karşılaştırır.</p>
+            </div>
+          </div>
+        </div>
+        <div class="stage-shots">
+          <div class="shot s1"><img src="img/screenshot.png" alt="Fanatic fan sekmesi: performans modu, CPU ve GPU sıcaklığı, fan devri ve 2 dakikalık grafik" width="1040" height="820" loading="lazy"></div>
+          <div class="shot s2"><img src="img/screenshot-updates.png" alt="Fanatic güncellemeler sekmesi: BIOS güncel, ASUS'tan alınan sürücü listesi" width="1040" height="820" loading="lazy"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="nums">
+      <div class="num reveal"><b data-count="70">70</b><span class="unit mono">KB</span><p>tek .exe</p></div>
+      <div class="num reveal"><b data-count="0">0</b><span class="unit mono">servis</span><p>arka planda</p></div>
+      <div class="num reveal"><b data-count="3">3</b><span class="unit mono">mod</span><p>sessiz, dengeli, turbo</p></div>
+      <div class="num reveal"><b data-count="2">2</b><span class="unit mono">dk</span><p>grafik geçmişi</p></div>
     </section>
 
     <section id="ozellikler" class="features">
-      <h2 class="reveal">Az şey yapar, doğru yapar.</h2>
-      <div class="grid">
-        <article class="card reveal">
-          <span class="icon">⚡</span>
-          <h3>Performans modu</h3>
-          <p>Sessiz, Dengeli, Turbo. Fn+F5 ile aynı şey, ama neyin seçildiğini görürsün. Oyunda en yüksek soğutma tek tıkla.</p>
-        </article>
-        <article class="card reveal">
-          <span class="icon">📈</span>
-          <h3>Canlı fan devri</h3>
-          <p>CPU ve GPU fanı, sıcaklıklar, 2 dakikalık geçmiş ve oturum zirvesi. Fanın oyunda gerçekten sonuna kadar dönüp dönmediğini sayılarla gör.</p>
-        </article>
-        <article class="card reveal">
-          <span class="icon">🧩</span>
-          <h3>Modele özel güncellemeler</h3>
-          <p>Laptopunun modelini kendisi okur ve ASUS'un resmi sunucusundan BIOS ve sürücüleri listeler. Kurulu BIOS'unu en yenisiyle karşılaştırır.</p>
-        </article>
-        <article class="card reveal">
-          <span class="icon">🎛️</span>
-          <h3>Akıllı fan eğrisi</h3>
-          <p>BIOS'un izin verdiği modellerde sürükle-bırak eğri düzenleyici açılır. İzin vermeyenlerde etkisiz bir ayar göstermek yerine nedenini açıklar.</p>
-        </article>
-        <article class="card reveal">
-          <span class="icon">🪶</span>
-          <h3>Hafif</h3>
-          <p>Arka planda servis yok, kurulum yok, yönetici izni yok. Kapatınca hiçbir şey çalışmaya devam etmez.</p>
-        </article>
-        <article class="card reveal">
-          <span class="icon">🔒</span>
-          <h3>Gizlilik</h3>
-          <p>ASUS'a yalnızca model adı gider. Seri numarası okunmaz. Hiçbir dosyayı kendi başına indirip çalıştırmaz.</p>
-        </article>
+      <div class="sec-head">
+        <p class="kicker mono">02 — Özellikler</p>
+        <h2 class="mh"><span class="ml"><span>Az şey yapar,</span></span><span class="ml"><span>doğru yapar.</span></span></h2>
       </div>
-    </section>
-
-    <section class="shot reveal">
-      <img src="img/screenshot-updates.png" alt="Pervane güncellemeler sekmesi: BIOS güncel, ASUS'tan alınan sürücü listesi" width="1040" height="820" loading="lazy">
+      <ol class="list">
+        <li class="reveal"><span class="no mono">01</span><h3>Performans modu</h3><p>Sessiz, Dengeli, Turbo. Oyunda en yüksek soğutma tek tıkla, seçtiğin mod Fanatic'te vurgulanır.</p></li>
+        <li class="reveal"><span class="no mono">02</span><h3>Canlı fan devri</h3><p>CPU ve GPU fanı, sıcaklıklar, 2 dakikalık geçmiş ve oturum zirvesi.</p></li>
+        <li class="reveal"><span class="no mono">03</span><h3>Modele özel güncellemeler</h3><p>Modelini kendisi okur, ASUS'un resmi sunucusundan BIOS ve sürücüleri listeler.</p></li>
+        <li class="reveal"><span class="no mono">04</span><h3>Akıllı fan eğrisi</h3><p>BIOS izin veriyorsa sürükle-bırak eğri düzenleyici açılır. Vermiyorsa etkisiz bir ayar göstermek yerine nedenini açıklar.</p></li>
+        <li class="reveal"><span class="no mono">05</span><h3>Hafif</h3><p>Arka planda servis yok, kurulum yok, yönetici izni yok. Kapatınca hiçbir şey çalışmaya devam etmez.</p></li>
+        <li class="reveal"><span class="no mono">06</span><h3>Gizlilik</h3><p>ASUS'a yalnızca model adı gider. Seri numarası okunmaz. Hiçbir dosyayı kendi başına indirip çalıştırmaz.</p></li>
+      </ol>
     </section>
 
     <section id="fark" class="compare">
-      <h2 class="reveal">Armoury Crate olmadan.</h2>
+      <div class="sec-head">
+        <p class="kicker mono">03 — Fark</p>
+        <h2 class="mh"><span class="ml"><span>Armoury Crate</span></span><span class="ml"><span>olmadan.</span></span></h2>
+      </div>
       <div class="table-wrap reveal">
         <table>
           <thead>
-            <tr><th></th><th>Armoury Crate</th><th>G-Helper</th><th class="us">Pervane</th></tr>
+            <tr><th></th><th>Armoury Crate</th><th>G-Helper</th><th class="us">Fanatic</th></tr>
           </thead>
           <tbody>
             <tr><td>Kurulum ve arka plan servisleri</td><td>Ağır</td><td>Yok</td><td class="us">Yok</td></tr>
@@ -112,22 +159,30 @@
       </div>
     </section>
 
-    <section id="durust" class="honest reveal">
-      <h2>Dürüst bir not</h2>
-      <p>TUF Gaming F15 (FX506HC) üzerinde test ederken şunu bulduk: bu modelin BIOS'u <strong>özel fan eğrisi komutunu reddediyor</strong>. Yani G-Helper dahil hiçbir programın çizdiği eğri bu laptopta uygulanmıyor. Fan hızını BIOS, seçtiğin performans moduna göre kendisi belirliyor.</p>
-      <p>Pervane bunu gizlemiyor. Açılışta BIOS'u test eder ve sana gerçekten işe yarayan kontrolleri gösterir. Hiçbir yazılım donanımın sınırını aşamaz. Sert bir yüzey, temiz hava girişleri ve soğutucu altlık, her ayardan daha fazla fark yaratır.</p>
+    <section id="durust" class="honest">
+      <div class="honest-in reveal">
+        <p class="kicker mono">04 — Dürüst bir not</p>
+        <svg class="reject" viewBox="0 0 300 80" aria-hidden="true">
+          <path class="r-curve" pathLength="1" d="M0 70 C60 68 90 60 130 40 S220 8 300 6"/>
+          <path class="r-x" d="M118 12 L182 68 M182 12 L118 68"/>
+        </svg>
+        <p class="tag mono">TUF Gaming F15 · FX506HC · BIOS: eğri komutu reddedildi</p>
+        <p class="quote">TUF Gaming F15 (FX506HC) üzerinde test ederken şunu bulduk: bu modelin BIOS'u <strong>özel fan eğrisi komutunu reddediyor</strong>. Yani G-Helper dahil hiçbir programın çizdiği eğri bu laptopta uygulanmıyor. Fan hızını BIOS, seçtiğin performans moduna göre kendisi belirliyor.</p>
+        <p class="rest">Fanatic bunu gizlemiyor. Açılışta BIOS'u test eder ve sana gerçekten işe yarayan kontrolleri gösterir. Hiçbir yazılım donanımın sınırını aşamaz. Sert bir yüzey, temiz hava girişleri ve soğutucu altlık, her ayardan daha fazla fark yaratır.</p>
+      </div>
     </section>
 
-    <section id="indir" class="download reveal">
-      <img src="img/logo.svg" alt="" width="88" height="88">
-      <h2>Pervane'yi indir</h2>
-      <p>G-Helper'ı ve Armoury Crate'i kapat, <code>Pervane.exe</code>'yi çalıştır, oyunda Turbo'yu seç.</p>
-      <a class="btn" data-download href="#">⬇ Son sürümü indir</a>
+    <section id="indir" class="download">
+      <img class="reveal" src="img/logo.svg" alt="" width="88" height="88">
+      <p class="exe" aria-hidden="true">Fanatic.exe</p>
+      <h2 class="mh"><span class="ml"><span>Fanatic'i indir</span></span></h2>
+      <p class="reveal">G-Helper'ı ve Armoury Crate'i kapat, <code>Fanatic.exe</code>'yi çalıştır, oyunda Turbo'yu seç.</p>
+      <a class="btn mag reveal" data-download href="#"><span>Son sürümü indir</span></a>
     </section>
   </main>
 
   <footer>
-    <p>Pervane bağımsız ve açık kaynaklı bir projedir (MIT). ASUS, TUF, ROG ve Armoury Crate, ASUSTeK Computer Inc.'in ticari markalarıdır. Pervane ASUS ile bağlantılı değildir ve ASUS tarafından desteklenmez.</p>
+    <p>Fanatic bağımsız ve açık kaynaklı bir projedir (MIT). ASUS, TUF, ROG ve Armoury Crate, ASUSTeK Computer Inc.'in ticari markalarıdır. Fanatic ASUS ile bağlantılı değildir ve ASUS tarafından desteklenmez.</p>
   </footer>
 
   <button class="music" type="button" aria-pressed="false" hidden>
@@ -136,7 +191,7 @@
   </button>
   <audio id="bgm" src="muzik/circe.mp3" preload="none" loop></audio>
 
-  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="main.js"></script>
+  <script defer src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script defer src="main.js"></script>
 </body>
 </html>
