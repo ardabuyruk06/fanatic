@@ -1,4 +1,4 @@
-# Pervane derleme betiği. Windows'taki hazır C# derleyicisini kullanır, hiçbir şey kurmaz.
+﻿# Pervane derleme betiği. Windows'taki hazır C# derleyicisini kullanır, hiçbir şey kurmaz.
 #   ./build.ps1         -> bin/Pervane.exe ve bin/Tests.exe
 #   ./build.ps1 -Run    -> derler ve testleri çalıştırır
 param([switch]$Run)

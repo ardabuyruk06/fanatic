@@ -120,6 +120,41 @@ namespace Pervane.UI
             statusLabel.ForeColor = color;
         }
 
+        // Pencereyi ekran dışında açar, birkaç saniye veri toplar, kendini PNG'ye çizer ve kapanır.
+        public void CaptureOffscreen(string path, bool updates, int seconds)
+        {
+            StartPosition = FormStartPosition.Manual;
+            Location = new Point(-30000, -30000);
+            ShowInTaskbar = false;
+            Shown += delegate
+            {
+                ShowTab(!updates);
+                var timer = new Timer { Interval = seconds * 1000 };
+                timer.Tick += delegate
+                {
+                    timer.Stop();
+                    var origin = PointToScreen(Point.Empty);
+                    var client = new Rectangle(origin.X - Left, origin.Y - Top, ClientSize.Width, ClientSize.Height);
+                    using (var full = new Bitmap(Width, Height))
+                    {
+                        DrawToBitmap(full, new Rectangle(Point.Empty, Size));
+                        using (var bmp = full.Clone(client, full.PixelFormat))
+                            bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                    Close();
+                };
+                timer.Start();
+            };
+        }
+
+        // Ctrl+1: Fan, Ctrl+2: Güncellemeler
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == (Keys.Control | Keys.D1)) { ShowTab(true); return true; }
+            if (keyData == (Keys.Control | Keys.D2)) { ShowTab(false); return true; }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);

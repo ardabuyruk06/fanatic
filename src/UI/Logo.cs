@@ -25,7 +25,7 @@ namespace Pervane.UI
             g.ScaleTransform(s, s);
 
             using (var blade = new GraphicsPath())
-            using (var brush = new LinearGradientBrush(new RectangleF(35, 10, 40, 45), Color.FromArgb(0xFF, 0x9A, 0x4D), Color.FromArgb(0xFF, 0x5A, 0x0A), 90f))
+            using (var brush = new SolidBrush(Color.FromArgb(0xFF, 0x6A, 0x1A)))
             {
                 blade.AddBezier(50f, 50f, 64.7f, 41.6f, 68.9f, 20.6f, 56.3f, 14.3f);
                 blade.AddBezier(56.3f, 14.3f, 45.8f, 12.2f, 39.5f, 35.3f, 50f, 50f);
