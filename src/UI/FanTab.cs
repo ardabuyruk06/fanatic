@@ -181,6 +181,12 @@ namespace Fanatic.UI
             return acpi.GetDefaultCurve(gpu, settings.Mode) ?? FanCurve.FullSpeed();
         }
 
+        // Tepsi menüsünden de çağrılır. index: 0 Sessiz, 1 Dengeli, 2 Turbo
+        public void SelectMode(int index) { SetMode(index); }
+
+        // Pencere gizliyken sensör okuması durur (ekran kartı uyanmasın, CPU harcanmasın).
+        public volatile bool Paused;
+
         void SetMode(int index)
         {
             if (!acpi.SetMode(ModeValues[index]))
@@ -245,6 +251,7 @@ namespace Fanatic.UI
             while (running && gen == generation)
             {
                 var sw = System.Diagnostics.Stopwatch.StartNew();
+                if (Paused) { Thread.Sleep(1000); continue; }
                 int cpuRpm = acpi.GetFanRpm(false);
                 int gpuRpm = acpi.GetFanRpm(true);
                 int cpuTemp = Sensors.CpuTemp();

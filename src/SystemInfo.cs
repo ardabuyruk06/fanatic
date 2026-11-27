@@ -63,6 +63,8 @@ namespace Fanatic
             new[] { "ghelper", "G-Helper" },
             new[] { "armourycrate", "Armoury Crate" },
             new[] { "armourycrate.usersessionhelper", "Armoury Crate" },
+            // Pencere kapalıyken de çalışan ve modu yeniden uygulayabilen servis
+            new[] { "armourycratecontrolinterface", "Armoury Crate servisi" },
         };
 
         public static List<string> FindConflicts(IEnumerable<string> processNames)

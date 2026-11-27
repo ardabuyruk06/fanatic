@@ -21,6 +21,8 @@ namespace Fanatic
             // Belgeler için ekran görüntüsü: Fanatic.exe --capture yol.png [fan|updates|system] [saniye]
             if (args.Length >= 2 && args[0] == "--capture")
                 form.CaptureOffscreen(args[1], args.Length < 3 ? 0 : args[2] == "updates" ? 1 : args[2] == "system" ? 2 : 0, args.Length >= 4 ? int.Parse(args[3]) : 8);
+            else if (Array.IndexOf(args, "--tray") >= 0)
+                form.StartInTray();
             Application.Run(form);
         }
     }

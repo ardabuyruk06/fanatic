@@ -13,6 +13,12 @@ namespace Fanatic.Tests
             {
                 Console.WriteLine("ATKACPI bağlı: " + acpi.IsConnected);
                 Console.WriteLine("Özel fan eğrisi desteği: " + acpi.SupportsFanCurves);
+                Console.WriteLine("Şarj sınırı: " + acpi.Supports(AsusAcpi.BatteryLimitId) + "  Klavye ışığı: " + acpi.Supports(AsusAcpi.KeyboardLight) + "  Overdrive: " + acpi.GetOverdrive());
+                int hz = Display.CurrentRate();
+                Console.WriteLine("Ekran: " + hz + " Hz, seçenekler " + string.Join("/", Display.RefreshRates()) + "; aynı hıza ayarla -> " + (Display.SetRate(hz) ?? "başarılı"));
+                var samples = new System.Collections.Generic.List<int>();
+                for (int i = 0; i < 3; i++) { samples.Add(acpi.GetFanRpm(false)); System.Threading.Thread.Sleep(500); }
+                Console.WriteLine("Fan testi (3 örnek): " + FanTest.Describe(FanTest.Evaluate(samples)) + " " + string.Join(",", samples));
                 Console.WriteLine("CPU " + Sensors.CpuTemp() + " °C, " + acpi.GetFanRpm(false) + " RPM");
                 Console.WriteLine("GPU " + Sensors.GpuTemp() + " °C, " + acpi.GetFanRpm(true) + " RPM");
                 var c = acpi.GetDefaultCurve(false, AsusAcpi.ModeTurbo);

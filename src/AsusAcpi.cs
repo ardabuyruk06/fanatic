@@ -19,6 +19,10 @@ namespace Fanatic
 
         public const int ModeBalanced = 0, ModeTurbo = 1, ModeSilent = 2;
 
+        public const uint BatteryLimitId = 0x00120057;   // şarj sınırı (%)
+        public const uint PanelOverdrive = 0x00050019;   // ekran overdrive (0/1)
+        public const uint KeyboardLight = 0x00050021;    // klavye ışığı (0x80 | 0..3)
+
         const uint GENERIC_READ = 0x80000000, GENERIC_WRITE = 0x40000000;
         const uint FILE_SHARE_READ = 1, FILE_SHARE_WRITE = 2, OPEN_EXISTING = 3;
 
@@ -118,6 +122,34 @@ namespace Fanatic
         {
             get { return IsConnected && FanCurve.IsValid(DeviceGetBuffer(DevsCPUFanCurve, 0)); }
         }
+
+        // Durum aygıtları (mod, batarya, overdrive, klavye) için DSTS'deki 0x00010000 "var" biti.
+        // 0xFFFFFFFE / 0xFFFFFFFF ASUS'ta "desteklenmiyor" demektir.
+        public static bool IsPresent(int deviceGetValue)
+        {
+            int raw = deviceGetValue + 65536;
+            if (deviceGetValue == -1 || raw == -1 || raw == -2) return false;
+            return (raw & 0x00010000) != 0;
+        }
+
+        public bool Supports(uint id) { return IsConnected && IsPresent(DeviceGet(id)); }
+
+        public static int ClampBatteryLimit(int pct) { return Math.Max(40, Math.Min(100, pct)); }
+
+        public bool SetBatteryLimit(int pct) { return DeviceSet(BatteryLimitId, ClampBatteryLimit(pct)) == 1; }
+
+        // Overdrive: 1 açık, 0 kapalı, -1 okunamadı.
+        public int GetOverdrive()
+        {
+            int v = DeviceGet(PanelOverdrive);
+            return IsPresent(v) ? ((v + 65536) & 1) : -1;
+        }
+
+        public bool SetOverdrive(bool on) { return DeviceSet(PanelOverdrive, on ? 1 : 0) == 1; }
+
+        public static int KeyboardValue(int level) { return 0x80 | Math.Max(0, Math.Min(3, level)); }
+
+        public bool SetKeyboardLevel(int level) { return DeviceSet(KeyboardLight, KeyboardValue(level)) == 1; }
 
         public bool SetMode(int mode)
         {

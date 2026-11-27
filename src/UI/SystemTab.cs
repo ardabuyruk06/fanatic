@@ -41,15 +41,16 @@ namespace Fanatic.UI
             BackColor = Theme.Bg;
             Dock = DockStyle.Fill;
 
-            var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2, BackColor = Theme.Bg };
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
-            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 42));
+            var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 2, BackColor = Theme.Bg };
+            for (int i = 0; i < 3; i++) grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
+            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 54));
+            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 46));
             grid.Controls.Add(Wrap(BuildInfo(bios), 0, 0), 0, 0);
             grid.Controls.Add(Wrap(BuildDisplay(), 1, 0), 1, 0);
+            grid.Controls.Add(Wrap(BuildBattery(), 2, 0), 2, 0);
             grid.Controls.Add(Wrap(BuildFanTest(), 0, 1), 0, 1);
-            grid.Controls.Add(Wrap(BuildAsus(), 1, 1), 1, 1);
+            grid.Controls.Add(Wrap(BuildKeyboard(), 1, 1), 1, 1);
+            grid.Controls.Add(Wrap(BuildAsus(), 2, 1), 2, 1);
             Controls.Add(grid);
         }
 
@@ -58,7 +59,7 @@ namespace Fanatic.UI
             var card = new Card
             {
                 Dock = DockStyle.Fill,
-                Margin = new Padding(col == 0 ? 0 : Theme.S(6), row == 0 ? 0 : Theme.S(6), col == 0 ? Theme.S(6) : 0, row == 0 ? Theme.S(6) : 0),
+                Margin = new Padding(col == 0 ? 0 : Theme.S(6), row == 0 ? 0 : Theme.S(6), col == 2 ? 0 : Theme.S(6), row == 0 ? Theme.S(6) : 0),
                 Padding = new Padding(Theme.S(20)),
             };
             body.Dock = DockStyle.Fill;
@@ -78,7 +79,7 @@ namespace Fanatic.UI
 
         static Label Line(string text, Color color)
         {
-            return new Label { Text = text, Font = Theme.Body, ForeColor = color, AutoSize = true, MaximumSize = new Size(Theme.S(440), 0), Margin = new Padding(0, Theme.S(2), 0, Theme.S(2)) };
+            return new Label { Text = text, Font = Theme.Body, ForeColor = color, AutoSize = true, MaximumSize = new Size(Theme.S(285), 0), Margin = new Padding(0, Theme.S(2), 0, Theme.S(2)) };
         }
 
         // ---- Laptop bilgisi ve model girişi ----
@@ -99,12 +100,12 @@ namespace Fanatic.UI
 
             s.Controls.Add(new Label
             {
-                Text = "MODELİ ELLE GİR", Font = Theme.Small, ForeColor = Theme.Muted, AutoSize = true, Margin = new Padding(0, Theme.S(16), 0, Theme.S(6)),
+                Text = "MODELİ ELLE GİR", Font = Theme.Small, ForeColor = Theme.Muted, AutoSize = true, Margin = new Padding(0, Theme.S(10), 0, Theme.S(4)),
             });
-            s.Controls.Add(Line("Model yanlış algılandıysa (ör. FX506HC) buraya yazın. Güncellemeler bu modelle aranır.", Theme.Muted));
+            s.Controls.Add(Line("Yanlışsa doğrusunu yazın; güncellemeler bununla aranır.", Theme.Muted));
 
             var row = new FlowLayoutPanel { AutoSize = true, BackColor = Theme.Panel, Margin = new Padding(0, Theme.S(6), 0, 0), WrapContents = false };
-            modelBox.Width = Theme.S(160);
+            modelBox.Width = Theme.S(92);
             modelBox.Font = Theme.Bold;
             modelBox.BackColor = Theme.Panel2;
             modelBox.ForeColor = Theme.Text;
@@ -114,8 +115,8 @@ namespace Fanatic.UI
             modelBox.Margin = new Padding(0, Theme.S(6), Theme.S(8), 0);
             modelBox.Text = settings.ModelOverride ?? "";
             modelBox.KeyDown += delegate (object o, KeyEventArgs e) { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; SaveModel(); } };
-            var save = new FlatButton("Kaydet") { Width = Theme.S(96), Margin = new Padding(0, 0, Theme.S(8), 0) };
-            var auto = new FlatButton("Otomatik") { Width = Theme.S(110), Margin = new Padding(0) };
+            var save = new FlatButton("Kaydet") { Width = Theme.S(76), Margin = new Padding(0, 0, Theme.S(8), 0) };
+            var auto = new FlatButton("Otomatik") { Width = Theme.S(86), Margin = new Padding(0) };
             save.Click += delegate { SaveModel(); };
             auto.Click += delegate { modelBox.Text = ""; SaveModel(); };
             row.Controls.Add(modelBox);
@@ -157,7 +158,7 @@ namespace Fanatic.UI
 
         static string Clean(string s)
         {
-            return string.IsNullOrWhiteSpace(s) ? "okunamadı" : System.Text.RegularExpressions.Regex.Replace(s.Trim(), @"\s+", " ");
+            return string.IsNullOrWhiteSpace(s) ? "okunamadı" : System.Text.RegularExpressions.Regex.Replace(s.Replace("(R)", "").Replace("(TM)", "").Replace(" CPU", "").Trim(), @"\s+", " ");
         }
 
         static string RamText()
@@ -174,7 +175,7 @@ namespace Fanatic.UI
             s.Controls.Add(Heading("Ekran yenileme hızı"));
             s.Controls.Add(Line("Oyunda yüksek hız akıcılık verir; pilde düşük hız pil süresini uzatır.", Theme.Muted));
             rateButtons.AutoSize = true;
-            rateButtons.MaximumSize = new Size(Theme.S(460), 0);
+            rateButtons.MaximumSize = new Size(Theme.S(290), 0);
             rateButtons.BackColor = Theme.Panel;
             rateButtons.Margin = new Padding(0, Theme.S(12), 0, Theme.S(8));
             rateInfo.AutoSize = true;
@@ -183,6 +184,17 @@ namespace Fanatic.UI
             s.Controls.Add(rateButtons);
             s.Controls.Add(rateInfo);
             RefreshRates();
+
+            int od = acpi.GetOverdrive();
+            var overdrive = new FlatButton(OverdriveText(od == 1)) { Width = Theme.S(200), Selected = od == 1, Enabled = od >= 0, Margin = new Padding(0, Theme.S(14), 0, Theme.S(6)) };
+            overdrive.Click += delegate
+            {
+                bool on = !overdrive.Selected;
+                if (acpi.SetOverdrive(on)) { overdrive.Selected = on; overdrive.Text = OverdriveText(on); status("Ekran overdrive " + (on ? "açıldı" : "kapatıldı") + ".", Theme.Good); }
+                else status("BIOS overdrive ayarını kabul etmedi.", Theme.Bad);
+            };
+            s.Controls.Add(overdrive);
+            s.Controls.Add(Line(od < 0 ? "Bu ekran overdrive desteklemiyor." : "Overdrive hızlı hareketlerdeki gölgelenmeyi azaltır.", Theme.Muted));
             return s;
         }
 
@@ -194,7 +206,7 @@ namespace Fanatic.UI
             foreach (var hz in rates)
             {
                 int rate = hz;
-                var b = new FlatButton(hz + " Hz") { Width = Theme.S(92), Selected = hz == current, Margin = new Padding(0, 0, Theme.S(8), Theme.S(8)) };
+                var b = new FlatButton(hz + " Hz") { Width = Theme.S(84), Selected = hz == current, Margin = new Padding(0, 0, Theme.S(8), Theme.S(8)) };
                 b.Click += delegate { ApplyRate(rate); };
                 rateButtons.Controls.Add(b);
             }
@@ -207,6 +219,84 @@ namespace Fanatic.UI
             if (error == null) status("Ekran " + hz + " Hz'e ayarlandı.", Theme.Good);
             else status(error, Theme.Bad);
             RefreshRates();
+        }
+
+        static string OverdriveText(bool on) { return "Overdrive: " + (on ? "Açık" : "Kapalı"); }
+
+        // ---- Batarya şarj sınırı ----
+        readonly Label batteryInfo = new Label();
+        readonly List<FlatButton> limitButtons = new List<FlatButton>();
+
+        Control BuildBattery()
+        {
+            var s = Stack();
+            s.Controls.Add(Heading("Batarya şarj sınırı"));
+            bool supported = acpi.Supports(AsusAcpi.BatteryLimitId);
+            s.Controls.Add(Line(supported
+                ? "Laptop çoğunlukla prizdeyse %80 sınırı batarya ömrünü uzatır. Yolda tam şarj için %100 seçin."
+                : "Bu modelin BIOS'u şarj sınırını desteklemiyor.", Theme.Muted));
+            var row = new FlowLayoutPanel { AutoSize = true, BackColor = Theme.Panel, Margin = new Padding(0, Theme.S(12), 0, Theme.S(8)), MaximumSize = new Size(Theme.S(290), 0) };
+            foreach (var pct in new[] { 60, 80, 100 })
+            {
+                int p = pct;
+                var b = new FlatButton("%" + pct) { Width = Theme.S(80), Enabled = supported, Selected = settings.BatteryLimit == pct, Margin = new Padding(0, 0, Theme.S(8), Theme.S(8)) };
+                b.Click += delegate { SetLimit(p); };
+                limitButtons.Add(b);
+                row.Controls.Add(b);
+            }
+            s.Controls.Add(row);
+            batteryInfo.AutoSize = true;
+            batteryInfo.MaximumSize = new Size(Theme.S(285), 0);
+            batteryInfo.Font = Theme.Small;
+            batteryInfo.ForeColor = Theme.Muted;
+            s.Controls.Add(batteryInfo);
+            ShowBattery();
+            return s;
+        }
+
+        void SetLimit(int pct)
+        {
+            if (!acpi.SetBatteryLimit(pct)) { status("BIOS şarj sınırını kabul etmedi.", Theme.Bad); return; }
+            settings.BatteryLimit = pct;
+            try { settings.Save(Settings.DefaultPath()); } catch (Exception) { }
+            foreach (var b in limitButtons) b.Selected = b.Text == "%" + pct;
+            ShowBattery();
+            status("Şarj sınırı %" + pct + " olarak ayarlandı.", Theme.Good);
+        }
+
+        void ShowBattery()
+        {
+            var charge = SystemInfo.ReadWmi("Win32_Battery", "EstimatedChargeRemaining");
+            batteryInfo.Text = "Şu an: " + (charge == "" ? "okunamadı" : "%" + charge + " dolu") +
+                (settings.BatteryLimit > 0 ? "   ·   Sınır: %" + settings.BatteryLimit : "") +
+                "\r\nBazı modeller sınırı yeniden başlatınca sıfırlar. \"Windows ile başlat\" açıksa Fanatic her açılışta yeniden uygular.";
+        }
+
+        // ---- Klavye ışığı ----
+        Control BuildKeyboard()
+        {
+            var s = Stack();
+            s.Controls.Add(Heading("Klavye ışığı"));
+            bool supported = acpi.Supports(AsusAcpi.KeyboardLight);
+            s.Controls.Add(Line(supported ? "Klavye arka ışığının parlaklığı." : "Bu model klavye ışığı kontrolünü desteklemiyor.", Theme.Muted));
+            var row = new FlowLayoutPanel { AutoSize = true, BackColor = Theme.Panel, Margin = new Padding(0, Theme.S(12), 0, 0), MaximumSize = new Size(Theme.S(290), 0) };
+            var names = new[] { "Kapalı", "Düşük", "Orta", "Yüksek" };
+            var buttons = new List<FlatButton>();
+            for (int i = 0; i < 4; i++)
+            {
+                int level = i;
+                var b = new FlatButton(names[i]) { Width = Theme.S(84), Enabled = supported, Margin = new Padding(0, 0, Theme.S(8), Theme.S(8)) };
+                b.Click += delegate
+                {
+                    if (!acpi.SetKeyboardLevel(level)) { status("BIOS klavye ışığı ayarını kabul etmedi.", Theme.Bad); return; }
+                    foreach (var other in buttons) other.Selected = other == b;
+                    status("Klavye ışığı: " + names[level] + ".", Theme.Good);
+                };
+                buttons.Add(b);
+                row.Controls.Add(b);
+            }
+            s.Controls.Add(row);
+            return s;
         }
 
         // ---- Fan testi ----
@@ -277,12 +367,12 @@ namespace Fanatic.UI
         Control BuildAsus()
         {
             var s = Stack();
-            s.Controls.Add(Heading("MyASUS ve ASUS destek"));
+            s.Controls.Add(Heading("MyASUS ve başlangıç"));
             bool installed = Directory.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Packages", MyAsusPackage));
             s.Controls.Add(Line(installed
                 ? "MyASUS kurulu. Garanti, donanım tanılama ve ASUS hesabınız için açabilirsiniz."
                 : "MyASUS kurulu değil. Garanti sorgusu ve donanım tanılama için Microsoft Store'dan kurabilirsiniz.", Theme.Muted));
-            var row = new FlowLayoutPanel { AutoSize = true, BackColor = Theme.Panel, Margin = new Padding(0, Theme.S(12), 0, 0), WrapContents = true, MaximumSize = new Size(Theme.S(460), 0) };
+            var row = new FlowLayoutPanel { AutoSize = true, BackColor = Theme.Panel, Margin = new Padding(0, Theme.S(12), 0, 0), WrapContents = true, MaximumSize = new Size(Theme.S(290), 0) };
             var my = new FlatButton(installed ? "MyASUS'u aç" : "MyASUS'u kur") { Primary = true, Width = Theme.S(150), Margin = new Padding(0, 0, Theme.S(8), Theme.S(8)) };
             var support = new FlatButton("ASUS destek merkezi") { Width = Theme.S(190), Margin = new Padding(0, 0, 0, Theme.S(8)) };
             my.Click += delegate
@@ -294,8 +384,23 @@ namespace Fanatic.UI
             row.Controls.Add(my);
             row.Controls.Add(support);
             s.Controls.Add(row);
+
+            bool auto = AutoStart.IsEnabled();
+            var startup = new FlatButton(StartupText(auto)) { Width = Theme.S(250), Selected = auto, Margin = new Padding(0, Theme.S(10), 0, 0) };
+            startup.Click += delegate
+            {
+                bool on = !startup.Selected;
+                var error = AutoStart.Set(on, Application.ExecutablePath);
+                if (error != null) { status(error, Theme.Bad); return; }
+                startup.Selected = on;
+                startup.Text = StartupText(on);
+                status(on ? "Fanatic Windows açılınca sistem tepsisinde başlayacak." : "Windows ile başlatma kapatıldı.", Theme.Good);
+            };
+            s.Controls.Add(startup);
             return s;
         }
+
+        static string StartupText(bool on) { return "Windows ile başlat: " + (on ? "Açık" : "Kapalı"); }
 
         void Launch(string file, string args, string okMessage)
         {

@@ -10,7 +10,8 @@ namespace Fanatic
         public int Mode = AsusAcpi.ModeTurbo;
         public int[] CpuCurve;
         public int[] GpuCurve;
-        public string ModelOverride;   // elle girilen model; null = otomatik
+        public string ModelOverride;
+        public int BatteryLimit;       // 0 = hiç ayarlanmadı, aksi halde 40..100   // elle girilen model; null = otomatik
 
         public static string DefaultPath()
         {
@@ -30,6 +31,7 @@ namespace Fanatic
             }
             if (s.Mode < 0 || s.Mode > 2) s.Mode = AsusAcpi.ModeTurbo;
             if (s.ModelOverride != null && SystemInfo.NormalizeModel(s.ModelOverride) != s.ModelOverride) s.ModelOverride = null;
+            if (s.BatteryLimit != 0 && (s.BatteryLimit < 40 || s.BatteryLimit > 100)) s.BatteryLimit = 0;
             if (!ValidCurve(s.CpuCurve)) s.CpuCurve = null;
             if (!ValidCurve(s.GpuCurve)) s.GpuCurve = null;
             return s;

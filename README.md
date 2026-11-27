@@ -47,6 +47,14 @@ Fanatic bu ikisine dürüstçe cevap veriyor.
 - **Ekran yenileme hızı:** ekranın desteklediği hızlar (ör. 60 / 144 Hz) arasında tek tıkla geçiş.
 - **Fan testi:** 15 saniye boyunca iki fanın devrini ölçer ve dönüp dönmediklerini söyler. Fan ayarlarını değiştirmez.
 - **MyASUS:** kuruluysa açar, değilse Microsoft Store sayfasını açar. ASUS destek merkezine de bağlantı verir.
+- **Batarya şarj sınırı:** %60 / %80 / %100. Laptop çoğunlukla prizdeyse %80 batarya ömrünü uzatır.
+- **Klavye ışığı:** kapalı, düşük, orta, yüksek.
+- **Ekran overdrive:** hızlı hareketlerdeki gölgelenmeyi azaltan panel ayarı, aç/kapat.
+- **Windows ile başlat:** Fanatic açılışta sistem tepsisinde sessizce başlar ve kayıtlı şarj sınırını yeniden uygular.
+
+**Sistem tepsisi:** Pencereyi küçültünce Fanatic tepsiye iner ve sensör okumayı durdurur. Sağ tık menüsünden Sessiz / Dengeli / Turbo arasında geçiş yapabilirsiniz.
+
+Kısayollar: `Ctrl+1` Fan, `Ctrl+2` Güncellemeler, `Ctrl+3` Sistem.
 
 ![Fanatic sistem sekmesi](assets/screenshot-system.png)
 

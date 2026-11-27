@@ -16,6 +16,9 @@ namespace Fanatic.UI
         readonly Panel content = new Panel();
         readonly Label statusLabel = new Label();
         readonly string subtitle;
+        readonly NotifyIcon tray = new NotifyIcon();
+        readonly Settings settings;
+        bool startHidden;
 
         public MainForm()
         {
@@ -25,8 +28,8 @@ namespace Fanatic.UI
             ForeColor = Theme.Text;
             Font = Theme.Body;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(Theme.S(1040), Theme.S(820));
-            MinimumSize = new Size(Theme.S(900), Theme.S(760));
+            ClientSize = new Size(Theme.S(1040), Theme.S(880));
+            MinimumSize = new Size(Theme.S(980), Theme.S(820));
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
 
             string model = SystemInfo.ReadModel();
@@ -34,7 +37,7 @@ namespace Fanatic.UI
             subtitle = (model == "" ? "Model okunamadı" : model) + "   ·   BIOS " + (bios < 0 ? "?" : bios.ToString()) + "   ·   ASUS laptoplar için fan ve güncelleme aracı";
 
             acpi = new AsusAcpi();
-            var settings = Settings.Load(Settings.DefaultPath());
+            settings = Settings.Load(Settings.DefaultPath());
             Action<string, Color> setStatus = SetStatus;
             fanTab = new FanTab(acpi, settings, setStatus);
             string effective = string.IsNullOrEmpty(settings.ModelOverride) ? model : settings.ModelOverride;
@@ -82,6 +85,7 @@ namespace Fanatic.UI
             Controls.Add(header);
 
             ShowTab(0);
+            BuildTray();
         }
 
         Control BuildBanner(string names)
@@ -90,7 +94,7 @@ namespace Fanatic.UI
             var text = new Label
             {
                 Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Theme.Bg, Font = Theme.Bold,
-                Text = names + " şu an açık. Fanatic ile aynı anda kullanmayın; ikisi de fan modunu değiştirir.",
+                Text = names + " çalışıyor. Fanatic ile aynı anda kullanmayın; fan modunu ve ayarları değiştirebilir.",
             };
             var close = new Label
             {
@@ -131,12 +135,70 @@ namespace Fanatic.UI
             statusLabel.ForeColor = color;
         }
 
+        void BuildTray()
+        {
+            tray.Icon = Icon ?? SystemIcons.Application;
+            tray.Text = "Fanatic";
+            var menu = new ContextMenuStrip();
+            menu.Items.Add("Fanatic'i aç", null, delegate { RestoreFromTray(); });
+            menu.Items.Add(new ToolStripSeparator());
+            var names = new[] { "Sessiz", "Dengeli", "Turbo" };
+            for (int i = 0; i < 3; i++)
+            {
+                int index = i;
+                menu.Items.Add(names[i], null, delegate { fanTab.SelectMode(index); }).Enabled = acpi.IsConnected;
+            }
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add("Çıkış", null, delegate { Close(); });
+            tray.ContextMenuStrip = menu;
+            tray.DoubleClick += delegate { RestoreFromTray(); };
+            tray.Visible = true;
+        }
+
+        void RestoreFromTray()
+        {
+            Show();
+            if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+            fanTab.Paused = false;
+            Activate();
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            if (WindowState == FormWindowState.Minimized && tray.Visible)
+            {
+                Hide();
+                fanTab.Paused = true;
+            }
+        }
+
+        // Windows ile başlarken (--tray): pencere açılmaz, tepsiye iner; kayıtlı şarj sınırı yeniden uygulanır.
+        public void StartInTray()
+        {
+            startHidden = true;
+            fanTab.Paused = true;
+            if (settings.BatteryLimit > 0 && acpi.Supports(AsusAcpi.BatteryLimitId)) acpi.SetBatteryLimit(settings.BatteryLimit);
+        }
+
+        protected override void SetVisibleCore(bool value)
+        {
+            if (startHidden && !IsHandleCreated)
+            {
+                CreateHandle();
+                value = false;
+                startHidden = false;
+            }
+            base.SetVisibleCore(value);
+        }
+
         // Pencereyi ekran dışında açar, birkaç saniye veri toplar, kendini PNG'ye çizer ve kapanır.
         public void CaptureOffscreen(string path, int tab, int seconds)
         {
             StartPosition = FormStartPosition.Manual;
             Location = new Point(-30000, -30000);
             ShowInTaskbar = false;
+            tray.Visible = false;
             Shown += delegate
             {
                 ShowTab(tab);
@@ -175,6 +237,8 @@ namespace Fanatic.UI
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            tray.Visible = false;
+            tray.Dispose();
             fanTab.Dispose();
             updatesTab.Dispose();
             systemTab.Dispose();
