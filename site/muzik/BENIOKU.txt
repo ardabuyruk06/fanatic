@@ -1,0 +1,7 @@
+Arka plan müziği için bu klasöre "circe.mp3" adıyla bir ses dosyası koyun.
+
+- Dosya varsa sitenin sağ altında "Müzik" düğmesi görünür.
+- Müzik kısık sesle (%12) ve yalnızca ziyaretçi düğmeye basınca çalar.
+  Tarayıcılar sesli otomatik oynatmayı zaten engeller.
+- Herkese açık bir siteye yalnızca kullanım hakkınız olan bir müzik koyun.
+  Telifli bir şarkıyı izinsiz yayımlamak, GitHub'ın sayfayı kaldırmasına yol açabilir.

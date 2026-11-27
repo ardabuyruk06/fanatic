@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pervane: ASUS laptoplar için fan ve güncelleme aracı</title>
+  <meta name="description" content="Yalnızca ASUS laptoplar için. Armoury Crate gerektirmez. Performans modu, canlı fan devri ve modele özel BIOS/sürücü güncellemeleri tek bir .exe'de.">
+  <meta name="theme-color" content="#14161A">
+  <link rel="icon" href="favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#top"><img src="img/logo.svg" alt="" width="32" height="32"> Pervane</a>
+    <nav>
+      <a href="#ozellikler">Özellikler</a>
+      <a href="#fark">Fark</a>
+      <a href="#durust">Dürüst not</a>
+      <a class="btn btn-small" data-download href="#indir">İndir</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow reveal">Yalnızca ASUS laptoplar için</p>
+        <h1 class="reveal">Fanının gerçekte<br>ne yaptığını gör.</h1>
+        <p class="lead reveal">Armoury Crate gerektirmez. Performans modu, canlı fan devri ve modeline özel BIOS ve sürücü güncellemeleri. Tek bir <code>.exe</code>, kurulum yok.</p>
+        <div class="cta reveal">
+          <a class="btn" data-download href="#indir">⬇ Pervane.exe'yi indir</a>
+          <a class="btn btn-ghost" data-repo-link href="#">Kaynak kodu</a>
+        </div>
+        <p class="meta reveal">Windows 10/11 · ~70 KB · Türkçe · MIT lisansı</p>
+      </div>
+      <div class="hero-art reveal" aria-hidden="true">
+        <svg class="spinner" viewBox="0 0 100 100">
+          <defs><path id="blade" d="M50 50 C64.7 41.6 68.9 20.6 56.3 14.3 C45.8 12.2 39.5 35.3 50 50 Z"/></defs>
+          <g class="blades" fill="#FF6A1A">
+            <use href="#blade"/>
+            <use href="#blade" transform="rotate(120 50 50)"/>
+            <use href="#blade" transform="rotate(240 50 50)"/>
+          </g>
+          <circle cx="50" cy="50" r="8" fill="#14161A"/>
+          <circle cx="50" cy="50" r="6.4" fill="none" stroke="#FF6A1A" stroke-width="3.2"/>
+        </svg>
+        <div class="glow"></div>
+      </div>
+    </section>
+
+    <section class="shot reveal">
+      <img src="img/screenshot.png" alt="Pervane fan sekmesi: performans modu, CPU ve GPU sıcaklığı, fan devri ve 2 dakikalık grafik" width="1040" height="820" loading="lazy">
+    </section>
+
+    <section id="ozellikler" class="features">
+      <h2 class="reveal">Az şey yapar, doğru yapar.</h2>
+      <div class="grid">
+        <article class="card reveal">
+          <span class="icon">⚡</span>
+          <h3>Performans modu</h3>
+          <p>Sessiz, Dengeli, Turbo. Fn+F5 ile aynı şey, ama neyin seçildiğini görürsün. Oyunda en yüksek soğutma tek tıkla.</p>
+        </article>
+        <article class="card reveal">
+          <span class="icon">📈</span>
+          <h3>Canlı fan devri</h3>
+          <p>CPU ve GPU fanı, sıcaklıklar, 2 dakikalık geçmiş ve oturum zirvesi. Fanın oyunda gerçekten sonuna kadar dönüp dönmediğini sayılarla gör.</p>
+        </article>
+        <article class="card reveal">
+          <span class="icon">🧩</span>
+          <h3>Modele özel güncellemeler</h3>
+          <p>Laptopunun modelini kendisi okur ve ASUS'un resmi sunucusundan BIOS ve sürücüleri listeler. Kurulu BIOS'unu en yenisiyle karşılaştırır.</p>
+        </article>
+        <article class="card reveal">
+          <span class="icon">🎛️</span>
+          <h3>Akıllı fan eğrisi</h3>
+          <p>BIOS'un izin verdiği modellerde sürükle-bırak eğri düzenleyici açılır. İzin vermeyenlerde etkisiz bir ayar göstermek yerine nedenini açıklar.</p>
+        </article>
+        <article class="card reveal">
+          <span class="icon">🪶</span>
+          <h3>Hafif</h3>
+          <p>Arka planda servis yok, kurulum yok, yönetici izni yok. Kapatınca hiçbir şey çalışmaya devam etmez.</p>
+        </article>
+        <article class="card reveal">
+          <span class="icon">🔒</span>
+          <h3>Gizlilik</h3>
+          <p>ASUS'a yalnızca model adı gider. Seri numarası okunmaz. Hiçbir dosyayı kendi başına indirip çalıştırmaz.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="shot reveal">
+      <img src="img/screenshot-updates.png" alt="Pervane güncellemeler sekmesi: BIOS güncel, ASUS'tan alınan sürücü listesi" width="1040" height="820" loading="lazy">
+    </section>
+
+    <section id="fark" class="compare">
+      <h2 class="reveal">Armoury Crate olmadan.</h2>
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr><th></th><th>Armoury Crate</th><th>G-Helper</th><th class="us">Pervane</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Kurulum ve arka plan servisleri</td><td>Ağır</td><td>Yok</td><td class="us">Yok</td></tr>
+            <tr><td>Modele özel güncelleme listesi</td><td>Var</td><td>Bazı modellerde boş</td><td class="us">Var</td></tr>
+            <tr><td>Fan eğrisi desteğini test eder</td><td>—</td><td>Hayır</td><td class="us">Evet</td></tr>
+            <tr><td>Canlı RPM geçmişi ve zirve</td><td>—</td><td>Anlık değer</td><td class="us">2 dk grafik</td></tr>
+            <tr><td>RGB, batarya, GPU modları</td><td>Var</td><td>Var</td><td class="us">Yok, bilinçli olarak</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="durust" class="honest reveal">
+      <h2>Dürüst bir not</h2>
+      <p>TUF Gaming F15 (FX506HC) üzerinde test ederken şunu bulduk: bu modelin BIOS'u <strong>özel fan eğrisi komutunu reddediyor</strong>. Yani G-Helper dahil hiçbir programın çizdiği eğri bu laptopta uygulanmıyor. Fan hızını BIOS, seçtiğin performans moduna göre kendisi belirliyor.</p>
+      <p>Pervane bunu gizlemiyor. Açılışta BIOS'u test eder ve sana gerçekten işe yarayan kontrolleri gösterir. Hiçbir yazılım donanımın sınırını aşamaz. Sert bir yüzey, temiz hava girişleri ve soğutucu altlık, her ayardan daha fazla fark yaratır.</p>
+    </section>
+
+    <section id="indir" class="download reveal">
+      <img src="img/logo.svg" alt="" width="88" height="88">
+      <h2>Pervane'yi indir</h2>
+      <p>G-Helper'ı ve Armoury Crate'i kapat, <code>Pervane.exe</code>'yi çalıştır, oyunda Turbo'yu seç.</p>
+      <a class="btn" data-download href="#">⬇ Son sürümü indir</a>
+    </section>
+  </main>
+
+  <footer>
+    <p>Pervane bağımsız ve açık kaynaklı bir projedir (MIT). ASUS, TUF, ROG ve Armoury Crate, ASUSTeK Computer Inc.'in ticari markalarıdır. Pervane ASUS ile bağlantılı değildir ve ASUS tarafından desteklenmez.</p>
+  </footer>
+
+  <button class="music" type="button" aria-pressed="false" hidden>
+    <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="label">Müzik</span>
+  </button>
+  <audio id="bgm" src="muzik/circe.mp3" preload="none" loop></audio>
+
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
