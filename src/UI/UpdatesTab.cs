@@ -1,0 +1,246 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace Pervane.UI
+{
+    class UpdatesTab : UserControl
+    {
+        readonly string model;
+        readonly int installedBios;
+        readonly Action<string, Color> status;
+
+        readonly Card biosCard = new Card();
+        readonly Label biosTitle = new Label();
+        readonly Label biosDetail = new Label();
+        readonly FlatButton biosDownload = new FlatButton("BIOS'u indir") { Primary = true, Width = Theme.S(140), Visible = false };
+        readonly FlatButton refresh = new FlatButton("Yenile");
+        readonly FlatButton download = new FlatButton("Seçileni indir") { Width = Theme.S(150), Enabled = false };
+        readonly Label info = new Label();
+        readonly ListView list = new ListView();
+        UpdateItem latestBios;
+        bool loaded, busy;
+
+        public UpdatesTab(string model, int installedBios, Action<string, Color> status)
+        {
+            this.model = model;
+            this.installedBios = installedBios;
+            this.status = status;
+            BackColor = Theme.Bg;
+            Dock = DockStyle.Fill;
+
+            // BIOS kartı
+            biosCard.Dock = DockStyle.Top;
+            biosCard.Height = Theme.S(92);
+            biosTitle.Font = Theme.H2;
+            biosTitle.AutoSize = true;
+            biosTitle.BackColor = Color.Transparent;
+            biosTitle.ForeColor = Theme.Text;
+            biosTitle.Location = new Point(Theme.S(18), Theme.S(18));
+            biosTitle.Text = "BIOS";
+            biosDetail.Font = Theme.Body;
+            biosDetail.AutoSize = true;
+            biosDetail.BackColor = Color.Transparent;
+            biosDetail.ForeColor = Theme.Muted;
+            biosDetail.Location = new Point(Theme.S(18), Theme.S(50));
+            biosDetail.Text = "Kurulu sürüm: " + (installedBios < 0 ? "okunamadı" : installedBios.ToString());
+            biosDownload.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            biosDownload.Location = new Point(biosCard.Width - biosDownload.Width - Theme.S(18), Theme.S(28));
+            biosDownload.Click += delegate { if (latestBios != null) Open(latestBios.Url); };
+            biosCard.Controls.Add(biosTitle);
+            biosCard.Controls.Add(biosDetail);
+            biosCard.Controls.Add(biosDownload);
+
+            // Araç çubuğu
+            var bar = new Panel { Dock = DockStyle.Top, Height = Theme.S(56), BackColor = Theme.Bg, Padding = new Padding(0, Theme.S(12), 0, Theme.S(8)) };
+            refresh.Dock = DockStyle.Right;
+            download.Dock = DockStyle.Right;
+            info.Dock = DockStyle.Fill;
+            info.ForeColor = Theme.Muted;
+            info.TextAlign = ContentAlignment.MiddleLeft;
+            info.Text = "Model: " + (model == "" ? "okunamadı" : model);
+            refresh.Click += delegate { LoadUpdates(); };
+            download.Click += delegate { OpenSelected(); };
+            bar.Controls.Add(info);
+            bar.Controls.Add(new Panel { Dock = DockStyle.Right, Width = Theme.S(8), BackColor = Theme.Bg });
+            bar.Controls.Add(refresh);
+            bar.Controls.Add(new Panel { Dock = DockStyle.Right, Width = Theme.S(8), BackColor = Theme.Bg });
+            bar.Controls.Add(download);
+
+            // Liste
+            list.Dock = DockStyle.Fill;
+            list.View = View.Details;
+            list.FullRowSelect = true;
+            list.MultiSelect = false;
+            list.HeaderStyle = ColumnHeaderStyle.Nonclickable;
+            list.BorderStyle = BorderStyle.None;
+            list.BackColor = Theme.Panel;
+            list.ForeColor = Theme.Text;
+            list.Font = Theme.Body;
+            list.OwnerDraw = true;
+            list.Columns.Add("Başlık", Theme.S(420));
+            list.Columns.Add("Sürüm", Theme.S(170));
+            list.Columns.Add("Tarih", Theme.S(110));
+            list.Columns.Add("Boyut", Theme.S(100));
+            list.DrawColumnHeader += DrawHeader;
+            list.DrawItem += delegate (object s, DrawListViewItemEventArgs e) { e.DrawDefault = false; };
+            list.DrawSubItem += DrawCell;
+            list.SelectedIndexChanged += delegate { download.Enabled = list.SelectedItems.Count > 0; };
+            list.DoubleClick += delegate { OpenSelected(); };
+            list.Resize += delegate { FitColumns(); };
+            Theme.DoubleBuffer(list);
+
+            var listHost = new Card { Dock = DockStyle.Fill, Padding = new Padding(Theme.S(6)) };
+            listHost.Controls.Add(list);
+
+            Controls.Add(listHost);
+            Controls.Add(bar);
+            Controls.Add(biosCard);
+        }
+
+        void FitColumns()
+        {
+            int others = list.Columns[1].Width + list.Columns[2].Width + list.Columns[3].Width;
+            list.Columns[0].Width = Math.Max(Theme.S(200), list.ClientSize.Width - others - 2);
+        }
+
+        public void EnsureLoaded()
+        {
+            if (!loaded) LoadUpdates();
+        }
+
+        void LoadUpdates()
+        {
+            if (busy) return;
+            if (model == "")
+            {
+                info.Text = "Laptop modeli okunamadı; ASUS'tan liste alınamıyor.";
+                info.ForeColor = Theme.Bad;
+                return;
+            }
+            busy = true;
+            loaded = true;
+            refresh.Enabled = false;
+            info.ForeColor = Theme.Muted;
+            info.Text = "ASUS'tan " + model + " için güncellemeler alınıyor…";
+            var worker = new BackgroundWorker();
+            worker.DoWork += delegate (object s, DoWorkEventArgs e)
+            {
+                e.Result = new[]
+                {
+                    AsusUpdates.Fetch(AsusUpdates.BiosUrl(model), 20000),
+                    AsusUpdates.Fetch(AsusUpdates.DriversUrl(model), 60000),
+                };
+            };
+            worker.RunWorkerCompleted += delegate (object s, RunWorkerCompletedEventArgs e)
+            {
+                busy = false;
+                refresh.Enabled = true;
+                if (IsDisposed) return;
+                Show((FetchResult[])e.Result);
+            };
+            worker.RunWorkerAsync();
+        }
+
+        void Show(FetchResult[] results)
+        {
+            var bios = results[0];
+            var drivers = results[1];
+            latestBios = AsusUpdates.LatestBios(bios.Items);
+            ShowBios(bios.Error);
+
+            list.BeginUpdate();
+            list.Items.Clear();
+            list.Groups.Clear();
+            var all = bios.Items.Concat(drivers.Items).ToList();
+            foreach (var category in all.Select(i => i.Category).Distinct())
+            {
+                var group = new ListViewGroup(category);
+                list.Groups.Add(group);
+                foreach (var item in all.Where(i => i.Category == category).OrderByDescending(i => i.ReleaseDate))
+                {
+                    var row = new ListViewItem(new[] { item.Title, item.Version, item.ReleaseDate, item.FileSize }, group) { Tag = item };
+                    list.Items.Add(row);
+                }
+            }
+            list.EndUpdate();
+            FitColumns();
+
+            if (drivers.Error != null || bios.Error != null)
+            {
+                info.ForeColor = Theme.Bad;
+                info.Text = drivers.Error ?? bios.Error;
+                status("Güncellemeler alınamadı. İnternet bağlantınızı kontrol edip Yenile'ye basın.", Theme.Bad);
+            }
+            else
+            {
+                info.ForeColor = Theme.Muted;
+                info.Text = model + " · " + drivers.Items.Count + " sürücü, " + bios.Items.Count + " BIOS dosyası · " + DateTime.Now.ToString("HH:mm") + " itibarıyla";
+                status("Güncelleme listesi ASUS'tan alındı.", Theme.Good);
+            }
+        }
+
+        void ShowBios(string error)
+        {
+            if (latestBios == null)
+            {
+                biosTitle.Text = "BIOS bilgisi alınamadı";
+                biosTitle.ForeColor = Theme.Bad;
+                biosDetail.Text = error ?? "ASUS bu model için BIOS listesi döndürmedi.";
+                biosDownload.Visible = false;
+                return;
+            }
+            int latest = latestBios.VersionNumber();
+            bool upToDate = installedBios >= latest;
+            biosTitle.Text = upToDate ? "✓  BIOS güncel" : "BIOS güncellemesi var";
+            biosTitle.ForeColor = upToDate ? Theme.Good : Theme.Accent;
+            biosDetail.Text = "Kurulu: " + (installedBios < 0 ? "okunamadı" : installedBios.ToString()) +
+                              "   ·   En yeni: " + latest + " (" + latestBios.ReleaseDate + ", " + latestBios.FileSize + ")";
+            biosDownload.Visible = !upToDate;
+            biosDownload.Location = new Point(biosCard.Width - biosDownload.Width - Theme.S(18), Theme.S(28));
+        }
+
+        void OpenSelected()
+        {
+            if (list.SelectedItems.Count == 0) return;
+            var item = (UpdateItem)list.SelectedItems[0].Tag;
+            Open(item.Url);
+        }
+
+        void Open(string url)
+        {
+            if (string.IsNullOrEmpty(url) || !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                status("Bu dosya için indirme bağlantısı yok.", Theme.Bad);
+                return;
+            }
+            try
+            {
+                Process.Start(url);
+                status("İndirme bağlantısı tarayıcıda açıldı.", Theme.Good);
+            }
+            catch (Exception e) { status("Tarayıcı açılamadı: " + e.Message, Theme.Bad); }
+        }
+
+        void DrawHeader(object sender, DrawListViewColumnHeaderEventArgs e)
+        {
+            using (var b = new SolidBrush(Theme.Panel2)) e.Graphics.FillRectangle(b, e.Bounds);
+            var r = new Rectangle(e.Bounds.X + Theme.S(8), e.Bounds.Y, e.Bounds.Width - Theme.S(8), e.Bounds.Height);
+            TextRenderer.DrawText(e.Graphics, e.Header.Text, Theme.Small, r, Theme.Muted, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
+        }
+
+        void DrawCell(object sender, DrawListViewSubItemEventArgs e)
+        {
+            Color bg = e.Item.Selected ? Theme.Mix(Theme.Panel, Theme.Accent, 0.25f) : Theme.Panel;
+            using (var b = new SolidBrush(bg)) e.Graphics.FillRectangle(b, e.Bounds);
+            var color = e.ColumnIndex == 0 ? Theme.Text : Theme.Muted;
+            var r = new Rectangle(e.Bounds.X + Theme.S(8), e.Bounds.Y, e.Bounds.Width - Theme.S(10), e.Bounds.Height);
+            TextRenderer.DrawText(e.Graphics, e.SubItem.Text, Theme.Body, r, color,
+                TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
+        }
+    }
+}

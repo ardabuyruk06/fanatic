@@ -1,0 +1,137 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace Pervane.UI
+{
+    class MainForm : Form
+    {
+        readonly AsusAcpi acpi;
+        readonly FanTab fanTab;
+        readonly UpdatesTab updatesTab;
+        readonly FlatButton fanButton = new FlatButton("Fan");
+        readonly FlatButton updatesButton = new FlatButton("Güncellemeler") { };
+        readonly Panel content = new Panel();
+        readonly Label statusLabel = new Label();
+        readonly string subtitle;
+
+        public MainForm()
+        {
+            Theme.Init(this);
+            Text = "Pervane";
+            BackColor = Theme.Bg;
+            ForeColor = Theme.Text;
+            Font = Theme.Body;
+            StartPosition = FormStartPosition.CenterScreen;
+            ClientSize = new Size(Theme.S(1040), Theme.S(820));
+            MinimumSize = new Size(Theme.S(900), Theme.S(760));
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
+
+            string model = SystemInfo.ReadModel();
+            int bios = SystemInfo.ParseBiosVersion(SystemInfo.ReadBiosRaw());
+            subtitle = (model == "" ? "Model okunamadı" : model) + "   ·   BIOS " + (bios < 0 ? "?" : bios.ToString()) + "   ·   ASUS laptoplar için fan ve güncelleme aracı";
+
+            acpi = new AsusAcpi();
+            var settings = Settings.Load(Settings.DefaultPath());
+            Action<string, Color> setStatus = SetStatus;
+            fanTab = new FanTab(acpi, settings, setStatus);
+            updatesTab = new UpdatesTab(model, bios, setStatus);
+
+            content.Dock = DockStyle.Fill;
+            content.BackColor = Theme.Bg;
+            content.Padding = new Padding(Theme.S(24), Theme.S(8), Theme.S(24), Theme.S(12));
+
+            var header = new Panel { Dock = DockStyle.Top, Height = Theme.S(88), BackColor = Theme.Bg };
+            header.Paint += PaintHeader;
+            fanButton.Anchor = updatesButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            fanButton.Width = Theme.S(96);
+            updatesButton.Width = Theme.S(150);
+            header.Controls.Add(fanButton);
+            header.Controls.Add(updatesButton);
+            header.Resize += delegate
+            {
+                updatesButton.Location = new Point(header.Width - Theme.S(24) - updatesButton.Width, Theme.S(26));
+                fanButton.Location = new Point(updatesButton.Left - Theme.S(8) - fanButton.Width, Theme.S(26));
+            };
+            fanButton.Click += delegate { ShowTab(true); };
+            updatesButton.Click += delegate { ShowTab(false); };
+
+            var statusBar = new Panel { Dock = DockStyle.Bottom, Height = Theme.S(32), BackColor = Theme.Panel, Padding = new Padding(Theme.S(24), 0, Theme.S(24), 0) };
+            statusLabel.Dock = DockStyle.Fill;
+            statusLabel.TextAlign = ContentAlignment.MiddleLeft;
+            statusLabel.Font = Theme.Small;
+            statusLabel.ForeColor = Theme.Muted;
+            statusLabel.Text = acpi.IsConnected
+                ? (acpi.SupportsFanCurves ? "Hazır. Özel fan eğrisi destekleniyor." : "Hazır. Bu modelde fanı performans modu yönetir.")
+                : "ASUS donanım sürücüsü bulunamadı; fan kontrolü kapalı.";
+            statusBar.Controls.Add(statusLabel);
+
+            Controls.Add(content);
+            Controls.Add(statusBar);
+            var conflicts = SystemInfo.RunningConflicts();
+            if (conflicts.Count > 0) Controls.Add(BuildBanner(string.Join(" ve ", conflicts)));
+            Controls.Add(header);
+
+            ShowTab(true);
+        }
+
+        Control BuildBanner(string names)
+        {
+            var banner = new Panel { Dock = DockStyle.Top, Height = Theme.S(40), BackColor = Theme.Warn, Padding = new Padding(Theme.S(24), 0, Theme.S(16), 0) };
+            var text = new Label
+            {
+                Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.FromArgb(0x24, 0x1A, 0x00), Font = Theme.Bold,
+                Text = names + " şu an açık. Pervane ile aynı anda kullanmayın; ikisi de fan modunu değiştirir.",
+            };
+            var close = new Label
+            {
+                Dock = DockStyle.Right, Width = Theme.S(80), TextAlign = ContentAlignment.MiddleRight, Cursor = Cursors.Hand,
+                ForeColor = Color.FromArgb(0x24, 0x1A, 0x00), Font = Theme.Small, Text = "Kapat ✕",
+            };
+            close.Click += delegate { banner.Visible = false; };
+            banner.Controls.Add(text);
+            banner.Controls.Add(close);
+            return banner;
+        }
+
+        void PaintHeader(object sender, PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            Theme.Prepare(g);
+            Logo.Draw(g, new RectangleF(Theme.S(24), Theme.S(18), Theme.S(52), Theme.S(52)), true);
+            TextRenderer.DrawText(g, "Pervane", Theme.Title, new Point(Theme.S(88), Theme.S(16)), Theme.Text);
+            TextRenderer.DrawText(g, subtitle, Theme.Small, new Point(Theme.S(91), Theme.S(52)), Theme.Muted);
+        }
+
+        void ShowTab(bool fan)
+        {
+            fanButton.Selected = fan;
+            updatesButton.Selected = !fan;
+            content.SuspendLayout();
+            content.Controls.Clear();
+            content.Controls.Add(fan ? (Control)fanTab : updatesTab);
+            content.ResumeLayout();
+            if (!fan) updatesTab.EnsureLoaded();
+        }
+
+        void SetStatus(string text, Color color)
+        {
+            statusLabel.Text = DateTime.Now.ToString("HH:mm:ss") + "   " + text;
+            statusLabel.ForeColor = color;
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Theme.DarkTitleBar(Handle);
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            fanTab.Dispose();
+            updatesTab.Dispose();
+            acpi.Dispose();
+            base.OnFormClosed(e);
+        }
+    }
+}

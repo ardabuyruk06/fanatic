@@ -1,0 +1,184 @@
+using System;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+
+namespace Pervane.UI
+{
+    static class Theme
+    {
+        public static readonly Color Bg = Color.FromArgb(0x14, 0x16, 0x1A);
+        public static readonly Color Panel = Color.FromArgb(0x1E, 0x21, 0x28);
+        public static readonly Color Panel2 = Color.FromArgb(0x27, 0x2B, 0x34);
+        public static readonly Color Border = Color.FromArgb(0x30, 0x35, 0x40);
+        public static readonly Color Text = Color.FromArgb(0xE6, 0xE8, 0xEB);
+        public static readonly Color Muted = Color.FromArgb(0x8A, 0x93, 0xA3);
+        public static readonly Color Accent = Color.FromArgb(0xFF, 0x6A, 0x1A);
+        public static readonly Color Gpu = Color.FromArgb(0x2E, 0xA8, 0xFF);
+        public static readonly Color Good = Color.FromArgb(0x3D, 0xDC, 0x84);
+        public static readonly Color Warn = Color.FromArgb(0xFF, 0xC5, 0x3D);
+        public static readonly Color Bad = Color.FromArgb(0xFF, 0x5C, 0x5C);
+
+        public static readonly Font Body = new Font("Segoe UI", 10f);
+        public static readonly Font Small = new Font("Segoe UI", 8.5f);
+        public static readonly Font Bold = new Font("Segoe UI Semibold", 10f);
+        public static readonly Font H2 = new Font("Segoe UI Semibold", 12f);
+        public static readonly Font Title = new Font("Segoe UI Semibold", 17f);
+        public static readonly Font Big = new Font("Segoe UI Semibold", 22f);
+
+        public static float ScaleFactor = 1f;
+        public static int S(float v) { return (int)Math.Round(v * ScaleFactor); }
+
+        public static void Init(Control c)
+        {
+            using (var g = c.CreateGraphics()) ScaleFactor = g.DpiX / 96f;
+        }
+
+        public static void Prepare(Graphics g)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+        }
+
+        public static void Fill(Graphics g, Rectangle r, Color c, int radius)
+        {
+            using (var p = Logo.RoundedRect(r, radius))
+            using (var b = new SolidBrush(c))
+                g.FillPath(b, p);
+        }
+
+        public static Color Mix(Color a, Color b, float t)
+        {
+            return Color.FromArgb((int)(a.R + (b.R - a.R) * t), (int)(a.G + (b.G - a.G) * t), (int)(a.B + (b.B - a.B) * t));
+        }
+
+        [DllImport("dwmapi.dll")]
+        static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+
+        public static void DarkTitleBar(IntPtr hwnd)
+        {
+            try
+            {
+                int on = 1;
+                DwmSetWindowAttribute(hwnd, 20, ref on, 4);
+            }
+            catch (Exception) { }
+        }
+
+        public static void DoubleBuffer(Control c)
+        {
+            typeof(Control).GetProperty("DoubleBuffered", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .SetValue(c, true, null);
+        }
+    }
+
+    // Yuvarlak köşeli, koyu kart. Arka planı OnPaintBackground'da çizer ki şeffaf etiketler doğru görünsün.
+    class Card : Panel
+    {
+        public Color Fill = Theme.Panel;
+
+        public Card()
+        {
+            DoubleBuffered = true;
+            ResizeRedraw = true;
+            BackColor = Theme.Bg;
+            Padding = new Padding(Theme.S(16));
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            e.Graphics.Clear(Parent != null ? Parent.BackColor : Theme.Bg);
+            Theme.Prepare(e.Graphics);
+            Theme.Fill(e.Graphics, new Rectangle(0, 0, Width - 1, Height - 1), Fill, Theme.S(12));
+        }
+    }
+
+    class FlatButton : Control
+    {
+        bool hover, selected;
+        public string SubText;
+        public Color AccentColor = Theme.Accent;
+        public bool Primary;
+
+        public bool Selected { get { return selected; } set { selected = value; Invalidate(); } }
+
+        public FlatButton(string text)
+        {
+            Text = text;
+            Font = Theme.Bold;
+            ForeColor = Theme.Text;
+            Cursor = Cursors.Hand;
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint
+                     | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+            Size = new Size(Theme.S(120), Theme.S(36));
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { hover = false; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            Theme.Prepare(g);
+            var r = new Rectangle(0, 0, Width - 1, Height - 1);
+            Color fill = Primary ? AccentColor : selected ? Theme.Mix(Theme.Panel2, AccentColor, 0.18f) : Theme.Panel2;
+            if (hover && Enabled) fill = Theme.Mix(fill, Color.White, 0.08f);
+            if (!Enabled) fill = Theme.Mix(fill, Theme.Bg, 0.5f);
+            Theme.Fill(g, r, fill, Theme.S(8));
+            if (selected)
+                using (var p = Logo.RoundedRect(new RectangleF(1, 1, Width - 3, Height - 3), Theme.S(8)))
+                using (var pen = new Pen(AccentColor, Theme.S(2)))
+                    g.DrawPath(pen, p);
+
+            var textColor = Enabled ? (Primary ? Color.White : Theme.Text) : Theme.Muted;
+            if (string.IsNullOrEmpty(SubText))
+            {
+                TextRenderer.DrawText(g, Text, Font, r, textColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            }
+            else
+            {
+                var top = new Rectangle(0, Height / 2 - Theme.S(20), Width, Theme.S(22));
+                var bottom = new Rectangle(0, Height / 2 + Theme.S(1), Width, Theme.S(20));
+                TextRenderer.DrawText(g, Text, Theme.H2, top, selected ? AccentColor : textColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                TextRenderer.DrawText(g, SubText, Theme.Small, bottom, Theme.Muted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            }
+        }
+    }
+
+    // Tek bir canlı değer kutucuğu: başlık, büyük değer, alt satır.
+    class StatTile : Control
+    {
+        public string Caption = "", Value = "—", Unit = "", Footer = "";
+        public Color ValueColor = Theme.Text;
+
+        public StatTile()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+            BackColor = Theme.Bg;
+        }
+
+        public void Set(string value, string footer, Color color)
+        {
+            Value = value; Footer = footer; ValueColor = color;
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.Clear(Theme.Bg);
+            Theme.Prepare(g);
+            Theme.Fill(g, new Rectangle(0, 0, Width - 1, Height - 1), Theme.Panel, Theme.S(12));
+            int pad = Theme.S(14);
+            TextRenderer.DrawText(g, Caption, Theme.Small, new Point(pad, pad), Theme.Muted);
+            var size = TextRenderer.MeasureText(g, Value, Theme.Big);
+            TextRenderer.DrawText(g, Value, Theme.Big, new Point(pad - Theme.S(4), pad + Theme.S(16)), ValueColor);
+            TextRenderer.DrawText(g, Unit, Theme.Body, new Point(pad - Theme.S(8) + size.Width, pad + Theme.S(30)), Theme.Muted);
+            TextRenderer.DrawText(g, Footer, Theme.Small, new Point(pad, Height - pad - Theme.S(14)), Theme.Muted);
+        }
+    }
+}

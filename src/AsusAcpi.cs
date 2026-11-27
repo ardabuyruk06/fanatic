@@ -43,7 +43,14 @@ namespace Pervane
 
         public bool IsConnected { get { return handle != IntPtr.Zero && handle != new IntPtr(-1); } }
 
+        readonly object sync = new object();
+
         byte[] CallMethod(uint methodId, byte[] args)
+        {
+            lock (sync) return CallMethodUnlocked(methodId, args);
+        }
+
+        byte[] CallMethodUnlocked(uint methodId, byte[] args)
         {
             var buf = new byte[8 + args.Length];
             BitConverter.GetBytes(methodId).CopyTo(buf, 0);
