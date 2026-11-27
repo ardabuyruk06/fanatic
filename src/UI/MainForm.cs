@@ -9,6 +9,8 @@ namespace Fanatic.UI
         readonly AsusAcpi acpi;
         readonly FanTab fanTab;
         readonly UpdatesTab updatesTab;
+        readonly SystemTab systemTab;
+        readonly FlatButton systemButton = new FlatButton("Sistem");
         readonly FlatButton fanButton = new FlatButton("Fan");
         readonly FlatButton updatesButton = new FlatButton("Güncellemeler") { };
         readonly Panel content = new Panel();
@@ -35,7 +37,9 @@ namespace Fanatic.UI
             var settings = Settings.Load(Settings.DefaultPath());
             Action<string, Color> setStatus = SetStatus;
             fanTab = new FanTab(acpi, settings, setStatus);
-            updatesTab = new UpdatesTab(model, bios, setStatus);
+            string effective = string.IsNullOrEmpty(settings.ModelOverride) ? model : settings.ModelOverride;
+            updatesTab = new UpdatesTab(effective, bios, setStatus);
+            systemTab = new SystemTab(acpi, settings, model, bios, delegate (string m) { updatesTab.SetModel(m); }, setStatus);
 
             content.Dock = DockStyle.Fill;
             content.BackColor = Theme.Bg;
@@ -43,19 +47,23 @@ namespace Fanatic.UI
 
             var header = new Panel { Dock = DockStyle.Top, Height = Theme.S(88), BackColor = Theme.Bg };
             header.Paint += PaintHeader;
-            fanButton.Anchor = updatesButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            fanButton.Anchor = updatesButton.Anchor = systemButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             fanButton.Width = Theme.S(96);
             updatesButton.Width = Theme.S(150);
-            fanButton.Height = updatesButton.Height = Theme.S(36);
+            systemButton.Width = Theme.S(100);
+            fanButton.Height = updatesButton.Height = systemButton.Height = Theme.S(36);
             header.Controls.Add(fanButton);
             header.Controls.Add(updatesButton);
+            header.Controls.Add(systemButton);
             header.Resize += delegate
             {
-                updatesButton.Location = new Point(header.Width - Theme.S(24) - updatesButton.Width, Theme.S(26));
+                systemButton.Location = new Point(header.Width - Theme.S(24) - systemButton.Width, Theme.S(26));
+                updatesButton.Location = new Point(systemButton.Left - Theme.S(8) - updatesButton.Width, Theme.S(26));
                 fanButton.Location = new Point(updatesButton.Left - Theme.S(8) - fanButton.Width, Theme.S(26));
             };
-            fanButton.Click += delegate { ShowTab(true); };
-            updatesButton.Click += delegate { ShowTab(false); };
+            fanButton.Click += delegate { ShowTab(0); };
+            updatesButton.Click += delegate { ShowTab(1); };
+            systemButton.Click += delegate { ShowTab(2); };
 
             var statusBar = new Panel { Dock = DockStyle.Bottom, Height = Theme.S(32), BackColor = Theme.Panel, Padding = new Padding(Theme.S(24), 0, Theme.S(24), 0) };
             statusLabel.Dock = DockStyle.Fill;
@@ -73,7 +81,7 @@ namespace Fanatic.UI
             if (conflicts.Count > 0) Controls.Add(BuildBanner(string.Join(" ve ", conflicts)));
             Controls.Add(header);
 
-            ShowTab(true);
+            ShowTab(0);
         }
 
         Control BuildBanner(string names)
@@ -104,15 +112,17 @@ namespace Fanatic.UI
             TextRenderer.DrawText(g, subtitle, Theme.Small, new Point(Theme.S(91), Theme.S(52)), Theme.Muted);
         }
 
-        void ShowTab(bool fan)
+        // 0: Fan, 1: Güncellemeler, 2: Sistem
+        void ShowTab(int tab)
         {
-            fanButton.Selected = fan;
-            updatesButton.Selected = !fan;
+            fanButton.Selected = tab == 0;
+            updatesButton.Selected = tab == 1;
+            systemButton.Selected = tab == 2;
             content.SuspendLayout();
             content.Controls.Clear();
-            content.Controls.Add(fan ? (Control)fanTab : updatesTab);
+            content.Controls.Add(tab == 0 ? (Control)fanTab : tab == 1 ? (Control)updatesTab : systemTab);
             content.ResumeLayout();
-            if (!fan) updatesTab.EnsureLoaded();
+            if (tab == 1) updatesTab.EnsureLoaded();
         }
 
         void SetStatus(string text, Color color)
@@ -122,14 +132,14 @@ namespace Fanatic.UI
         }
 
         // Pencereyi ekran dışında açar, birkaç saniye veri toplar, kendini PNG'ye çizer ve kapanır.
-        public void CaptureOffscreen(string path, bool updates, int seconds)
+        public void CaptureOffscreen(string path, int tab, int seconds)
         {
             StartPosition = FormStartPosition.Manual;
             Location = new Point(-30000, -30000);
             ShowInTaskbar = false;
             Shown += delegate
             {
-                ShowTab(!updates);
+                ShowTab(tab);
                 var timer = new Timer { Interval = seconds * 1000 };
                 timer.Tick += delegate
                 {
@@ -148,11 +158,12 @@ namespace Fanatic.UI
             };
         }
 
-        // Ctrl+1: Fan, Ctrl+2: Güncellemeler
+        // Ctrl+1: Fan, Ctrl+2: Güncellemeler, Ctrl+3: Sistem
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
-            if (keyData == (Keys.Control | Keys.D1)) { ShowTab(true); return true; }
-            if (keyData == (Keys.Control | Keys.D2)) { ShowTab(false); return true; }
+            if (keyData == (Keys.Control | Keys.D1)) { ShowTab(0); return true; }
+            if (keyData == (Keys.Control | Keys.D2)) { ShowTab(1); return true; }
+            if (keyData == (Keys.Control | Keys.D3)) { ShowTab(2); return true; }
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
@@ -166,6 +177,7 @@ namespace Fanatic.UI
         {
             fanTab.Dispose();
             updatesTab.Dispose();
+            systemTab.Dispose();
             acpi.Dispose();
             base.OnFormClosed(e);
         }

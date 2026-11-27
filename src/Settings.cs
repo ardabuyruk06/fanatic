@@ -10,6 +10,7 @@ namespace Fanatic
         public int Mode = AsusAcpi.ModeTurbo;
         public int[] CpuCurve;
         public int[] GpuCurve;
+        public string ModelOverride;   // elle girilen model; null = otomatik
 
         public static string DefaultPath()
         {
@@ -28,6 +29,7 @@ namespace Fanatic
                 return new Settings();
             }
             if (s.Mode < 0 || s.Mode > 2) s.Mode = AsusAcpi.ModeTurbo;
+            if (s.ModelOverride != null && SystemInfo.NormalizeModel(s.ModelOverride) != s.ModelOverride) s.ModelOverride = null;
             if (!ValidCurve(s.CpuCurve)) s.CpuCurve = null;
             if (!ValidCurve(s.GpuCurve)) s.GpuCurve = null;
             return s;

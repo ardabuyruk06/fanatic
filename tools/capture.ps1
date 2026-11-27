@@ -6,4 +6,5 @@ $exe = Join-Path $root 'bin\Fanatic.exe'
 $assets = Join-Path $root 'assets'
 Start-Process $exe -ArgumentList '--capture', "`"$assets\screenshot.png`"", 'fan', '20' -Wait
 Start-Process $exe -ArgumentList '--capture', "`"$assets\screenshot-updates.png`"", 'updates', '12' -Wait
+Start-Process $exe -ArgumentList '--capture', "`"$assets\screenshot-system.png`"", 'system', '4' -Wait
 Write-Host 'assets/screenshot.png ve assets/screenshot-updates.png güncellendi.'

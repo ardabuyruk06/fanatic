@@ -25,6 +25,14 @@ namespace Fanatic
             return m.Success ? int.Parse(m.Groups[1].Value) : -1;
         }
 
+        // Kullanıcının elle girdiği model: harf ve rakam, en fazla 20 karakter; "_" sonrası atılır. Geçersizse "".
+        public static string NormalizeModel(string input)
+        {
+            if (string.IsNullOrWhiteSpace(input)) return "";
+            var m = input.Trim().Split('_')[0].ToUpperInvariant();
+            return Regex.IsMatch(m, "^[A-Z0-9]{2,20}$") ? m : "";
+        }
+
         public static string ReadModel()
         {
             return ParseModel(ReadWmi("Win32_ComputerSystem", "Model"));
@@ -35,7 +43,7 @@ namespace Fanatic
             return ReadWmi("Win32_BIOS", "SMBIOSBIOSVersion");
         }
 
-        static string ReadWmi(string cls, string prop)
+        public static string ReadWmi(string cls, string prop)
         {
             try
             {

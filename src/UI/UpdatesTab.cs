@@ -10,7 +10,7 @@ namespace Fanatic.UI
 {
     class UpdatesTab : UserControl
     {
-        readonly string model;
+        string model;
         readonly int installedBios;
         readonly Action<string, Color> status;
 
@@ -106,6 +106,17 @@ namespace Fanatic.UI
         {
             int others = list.Columns[1].Width + list.Columns[2].Width + list.Columns[3].Width;
             list.Columns[0].Width = Math.Max(Theme.S(200), list.ClientSize.Width - others - 2);
+        }
+
+        // Elle girilen model değişince: liste yeni modelle yeniden alınır.
+        public void SetModel(string newModel)
+        {
+            if (newModel == model) return;
+            model = newModel;
+            loaded = false;
+            info.ForeColor = Theme.Muted;
+            info.Text = "Model: " + (model == "" ? "okunamadı" : model);
+            if (Parent != null) LoadUpdates();
         }
 
         public void EnsureLoaded()

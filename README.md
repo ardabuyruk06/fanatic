@@ -41,6 +41,15 @@ Fanatic bu ikisine dürüstçe cevap veriyor.
 
 ![Fanatic güncellemeler sekmesi](assets/screenshot-updates.png)
 
+**Sistem**
+- **Laptop bilgisi:** model, BIOS, işlemci, ekran kartı ve bellek.
+- **Modeli elle girme:** model yanlış algılanırsa doğrusunu yazarsınız (ör. `FX506HC`); güncellemeler o modelle aranır.
+- **Ekran yenileme hızı:** ekranın desteklediği hızlar (ör. 60 / 144 Hz) arasında tek tıkla geçiş.
+- **Fan testi:** 15 saniye boyunca iki fanın devrini ölçer ve dönüp dönmediklerini söyler. Fan ayarlarını değiştirmez.
+- **MyASUS:** kuruluysa açar, değilse Microsoft Store sayfasını açar. ASUS destek merkezine de bağlantı verir.
+
+![Fanatic sistem sekmesi](assets/screenshot-system.png)
+
 ## Kullanım
 
 1. [Releases](../../releases/latest) sayfasından `Fanatic.exe`'yi indirin ve çalıştırın. Kurulum gerekmez.
