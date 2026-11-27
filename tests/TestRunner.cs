@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 
-namespace Pervane.Tests
+namespace Fanatic.Tests
 {
     public class AssertFailed : Exception
     {

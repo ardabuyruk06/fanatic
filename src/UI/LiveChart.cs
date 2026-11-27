@@ -4,7 +4,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace Pervane.UI
+namespace Fanatic.UI
 {
     // Son N örneği çizen basit çizgi grafiği (örneğin son 2 dakikanın fan devri).
     class LiveChart : Control

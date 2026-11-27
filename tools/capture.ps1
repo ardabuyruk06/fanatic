@@ -2,7 +2,7 @@
 #   ./tools/capture.ps1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$exe = Join-Path $root 'bin\Pervane.exe'
+$exe = Join-Path $root 'bin\Fanatic.exe'
 $assets = Join-Path $root 'assets'
 Start-Process $exe -ArgumentList '--capture', "`"$assets\screenshot.png`"", 'fan', '20' -Wait
 Start-Process $exe -ArgumentList '--capture', "`"$assets\screenshot-updates.png`"", 'updates', '12' -Wait

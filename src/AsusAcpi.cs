@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace Pervane
+namespace Fanatic
 {
     // ASUS BIOS'una (ATKACPI sürücüsü) konuşan ince katman. G-Helper ile aynı arayüz ve aynı paket düzeni.
     public class AsusAcpi : IDisposable
@@ -47,7 +47,11 @@ namespace Pervane
 
         byte[] CallMethod(uint methodId, byte[] args)
         {
-            lock (sync) return CallMethodUnlocked(methodId, args);
+            lock (sync)
+            {
+                if (!IsConnected) return null;
+                return CallMethodUnlocked(methodId, args);
+            }
         }
 
         byte[] CallMethodUnlocked(uint methodId, byte[] args)
@@ -108,16 +112,11 @@ namespace Pervane
             return FanCurve.RawToRpm(DeviceGet(gpu ? GPU_Fan : CPU_Fan));
         }
 
-        // DSTS yanıtındaki 0x00010000 biti: BIOS bu özelliği destekliyor.
-        public static bool IsPresent(int deviceGetValue)
-        {
-            return deviceGetValue != -1 && ((deviceGetValue + 65536) & 0x00010000) != 0;
-        }
-
-        // FX506HC (BIOS 316) gibi bazı modeller özel fan eğrisini desteklemez; BIOS yazmayı reddeder.
+        // Eğri aygıtı DSTS'de durum değil 16 baytlık varsayılan eğriyi döndürür (G-Helper, Linux asus-wmi).
+        // Geçerli bir eğri gelmiyorsa (FX506HC/BIOS 316: tamamen sıfır) BIOS özel eğriyi desteklemiyor.
         public bool SupportsFanCurves
         {
-            get { return IsConnected && IsPresent(DeviceGet(DevsCPUFanCurve)); }
+            get { return IsConnected && FanCurve.IsValid(DeviceGetBuffer(DevsCPUFanCurve, 0)); }
         }
 
         public bool SetMode(int mode)
@@ -138,13 +137,16 @@ namespace Pervane
         public bool SetCurve(bool gpu, FanCurve c)
         {
             if (!IsConnected) return false;
-            return DeviceSet(gpu ? DevsGPUFanCurve : DevsCPUFanCurve, c.Fixed().ToBytes()) == 1;
+            return DeviceSet(gpu ? DevsGPUFanCurve : DevsCPUFanCurve, c.ForBios().ToBytes()) == 1;
         }
 
         public void Dispose()
         {
-            if (IsConnected) CloseHandle(handle);
-            handle = IntPtr.Zero;
+            lock (sync)
+            {
+                if (IsConnected) CloseHandle(handle);
+                handle = IntPtr.Zero;
+            }
         }
     }
 }

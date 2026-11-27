@@ -1,6 +1,6 @@
 using System;
 
-namespace Pervane.Tests
+namespace Fanatic.Tests
 {
     // Gerçek donanım ve internetle elle kontrol. Yalnızca okur, hiçbir şey yazmaz.
     public static class LiveChecks

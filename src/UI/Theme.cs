@@ -5,21 +5,22 @@ using System.Drawing.Text;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace Pervane.UI
+namespace Fanatic.UI
 {
     static class Theme
     {
-        public static readonly Color Bg = Color.FromArgb(0x14, 0x16, 0x1A);
-        public static readonly Color Panel = Color.FromArgb(0x1E, 0x21, 0x28);
-        public static readonly Color Panel2 = Color.FromArgb(0x27, 0x2B, 0x34);
-        public static readonly Color Border = Color.FromArgb(0x30, 0x35, 0x40);
-        public static readonly Color Text = Color.FromArgb(0xE6, 0xE8, 0xEB);
-        public static readonly Color Muted = Color.FromArgb(0x8A, 0x93, 0xA3);
-        public static readonly Color Accent = Color.FromArgb(0xFF, 0x6A, 0x1A);
-        public static readonly Color Gpu = Color.FromArgb(0x2E, 0xA8, 0xFF);
-        public static readonly Color Good = Color.FromArgb(0x3D, 0xDC, 0x84);
-        public static readonly Color Warn = Color.FromArgb(0xFF, 0xC5, 0x3D);
-        public static readonly Color Bad = Color.FromArgb(0xFF, 0x5C, 0x5C);
+        // Yalnızca siyah, gri tonları ve beyaz.
+        public static readonly Color Bg = Color.FromArgb(0x0D, 0x0D, 0x0E);
+        public static readonly Color Panel = Color.FromArgb(0x16, 0x16, 0x18);
+        public static readonly Color Panel2 = Color.FromArgb(0x20, 0x20, 0x23);
+        public static readonly Color Border = Color.FromArgb(0x2B, 0x2B, 0x2F);
+        public static readonly Color Text = Color.FromArgb(0xED, 0xED, 0xEF);
+        public static readonly Color Muted = Color.FromArgb(0x86, 0x86, 0x8C);
+        public static readonly Color Accent = Color.FromArgb(0xF4, 0xF4, 0xF5);   // vurgu: beyaz
+        public static readonly Color Gpu = Color.FromArgb(0x8E, 0x8E, 0x94);      // GPU serisi: gri
+        public static readonly Color Good = Color.FromArgb(0xC9, 0xC9, 0xCD);
+        public static readonly Color Warn = Color.FromArgb(0xE2, 0xE2, 0xE5);
+        public static readonly Color Bad = Color.FromArgb(0xFF, 0xFF, 0xFF);
 
         public static readonly Font Body = new Font("Segoe UI", 10f);
         public static readonly Font Small = new Font("Segoe UI", 8.5f);
@@ -134,7 +135,7 @@ namespace Pervane.UI
                 using (var pen = new Pen(AccentColor, Theme.S(2)))
                     g.DrawPath(pen, p);
 
-            var textColor = Enabled ? (Primary ? Color.White : Theme.Text) : Theme.Muted;
+            var textColor = Enabled ? (Primary ? Theme.Bg : Theme.Text) : Theme.Muted;
             if (string.IsNullOrEmpty(SubText))
             {
                 TextRenderer.DrawText(g, Text, Font, r, textColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);

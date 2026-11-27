@@ -1,5 +1,5 @@
-﻿# Pervane derleme betiği. Windows'taki hazır C# derleyicisini kullanır, hiçbir şey kurmaz.
-#   ./build.ps1         -> bin/Pervane.exe ve bin/Tests.exe
+﻿# Fanatic derleme betiği. Windows'taki hazır C# derleyicisini kullanır, hiçbir şey kurmaz.
+#   ./build.ps1         -> bin/Fanatic.exe ve bin/Tests.exe
 #   ./build.ps1 -Run    -> derler ve testleri çalıştırır
 param([switch]$Run)
 
@@ -23,9 +23,9 @@ function Invoke-Csc($argList) {
 }
 
 if (Test-Path $program) {
-    $app = $common + @('/target:winexe', "/out:$bin\Pervane.exe")
+    $app = $common + @('/target:winexe', "/out:$bin\Fanatic.exe")
     $manifest = Join-Path $root 'app.manifest'
-    $icon = Join-Path $root 'assets\pervane.ico'
+    $icon = Join-Path $root 'assets\fanatic.ico'
     if (Test-Path $manifest) { $app += "/win32manifest:$manifest" }
     if (Test-Path $icon) { $app += "/win32icon:$icon" }
     Invoke-Csc ($app + $lib + $program)

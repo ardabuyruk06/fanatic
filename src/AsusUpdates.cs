@@ -6,7 +6,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 
-namespace Pervane
+namespace Fanatic
 {
     public class UpdateItem
     {
@@ -95,7 +95,7 @@ namespace Pervane
                 using (var wc = new TimeoutWebClient(timeoutMs))
                 {
                     wc.Encoding = Encoding.UTF8;
-                    wc.Headers[HttpRequestHeader.UserAgent] = "Pervane";
+                    wc.Headers[HttpRequestHeader.UserAgent] = "Fanatic";
                     r.Items = Parse(wc.DownloadString(url));
                 }
             }

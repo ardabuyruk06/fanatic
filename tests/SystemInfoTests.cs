@@ -1,7 +1,7 @@
 using System.Linq;
-using T = Pervane.Tests.TestRunner;
+using T = Fanatic.Tests.TestRunner;
 
-namespace Pervane.Tests
+namespace Fanatic.Tests
 {
     public static class SystemInfoTests
     {

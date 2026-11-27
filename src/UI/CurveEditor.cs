@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace Pervane.UI
+namespace Fanatic.UI
 {
     // Fareyle sürüklenen 8 noktalı fan eğrisi. X: 20..110 °C, Y: 0..100 %.
     class CurveEditor : Control

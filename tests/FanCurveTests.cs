@@ -1,7 +1,7 @@
 using System.Linq;
-using T = Pervane.Tests.TestRunner;
+using T = Fanatic.Tests.TestRunner;
 
-namespace Pervane.Tests
+namespace Fanatic.Tests
 {
     public static class FanCurveTests
     {
@@ -40,6 +40,19 @@ namespace Pervane.Tests
             T.Eq(4800, FanCurve.RawToRpm(0x00010030), "0x00010030");
             T.Eq(-1, FanCurve.RawToRpm(0x0000FFFF), "0x0000FFFF");
             T.Eq(-1, FanCurve.RawToRpm(-65536), "-65536");
+        }
+    
+        public static void TestForBiosCapsAt99()
+        {
+            var c = FanCurve.FullSpeed().ForBios();
+            T.True(c.Speeds.All(x => x == 99), "BIOS'a en fazla %99 gider");
+            T.True(FanCurve.IsValid(c.ToBytes()), "geçerli kalır");
+        }
+
+        public static void TestSupportedBuffer()
+        {
+            T.True(!FanCurve.IsValid(new byte[16]), "FX506HC: tamamen sıfır tampon = destek yok");
+            T.True(!FanCurve.IsValid(new byte[] { 0xFE, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }), "0xFFFFFFFE = destek yok");
         }
     }
 }

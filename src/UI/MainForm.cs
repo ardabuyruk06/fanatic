@@ -2,7 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace Pervane.UI
+namespace Fanatic.UI
 {
     class MainForm : Form
     {
@@ -18,7 +18,7 @@ namespace Pervane.UI
         public MainForm()
         {
             Theme.Init(this);
-            Text = "Pervane";
+            Text = "Fanatic";
             BackColor = Theme.Bg;
             ForeColor = Theme.Text;
             Font = Theme.Body;
@@ -46,6 +46,7 @@ namespace Pervane.UI
             fanButton.Anchor = updatesButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             fanButton.Width = Theme.S(96);
             updatesButton.Width = Theme.S(150);
+            fanButton.Height = updatesButton.Height = Theme.S(36);
             header.Controls.Add(fanButton);
             header.Controls.Add(updatesButton);
             header.Resize += delegate
@@ -80,13 +81,13 @@ namespace Pervane.UI
             var banner = new Panel { Dock = DockStyle.Top, Height = Theme.S(40), BackColor = Theme.Warn, Padding = new Padding(Theme.S(24), 0, Theme.S(16), 0) };
             var text = new Label
             {
-                Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.FromArgb(0x24, 0x1A, 0x00), Font = Theme.Bold,
-                Text = names + " şu an açık. Pervane ile aynı anda kullanmayın; ikisi de fan modunu değiştirir.",
+                Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Theme.Bg, Font = Theme.Bold,
+                Text = names + " şu an açık. Fanatic ile aynı anda kullanmayın; ikisi de fan modunu değiştirir.",
             };
             var close = new Label
             {
                 Dock = DockStyle.Right, Width = Theme.S(80), TextAlign = ContentAlignment.MiddleRight, Cursor = Cursors.Hand,
-                ForeColor = Color.FromArgb(0x24, 0x1A, 0x00), Font = Theme.Small, Text = "Kapat ✕",
+                ForeColor = Theme.Bg, Font = Theme.Small, Text = "Kapat ✕",
             };
             close.Click += delegate { banner.Visible = false; };
             banner.Controls.Add(text);
@@ -99,7 +100,7 @@ namespace Pervane.UI
             var g = e.Graphics;
             Theme.Prepare(g);
             Logo.Draw(g, new RectangleF(Theme.S(24), Theme.S(18), Theme.S(52), Theme.S(52)), true);
-            TextRenderer.DrawText(g, "Pervane", Theme.Title, new Point(Theme.S(88), Theme.S(16)), Theme.Text);
+            TextRenderer.DrawText(g, "Fanatic", Theme.Title, new Point(Theme.S(88), Theme.S(16)), Theme.Text);
             TextRenderer.DrawText(g, subtitle, Theme.Small, new Point(Theme.S(91), Theme.S(52)), Theme.Muted);
         }
 

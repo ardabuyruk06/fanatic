@@ -6,7 +6,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace Pervane.UI
+namespace Fanatic.UI
 {
     class UpdatesTab : UserControl
     {
@@ -195,6 +195,15 @@ namespace Pervane.UI
                 return;
             }
             int latest = latestBios.VersionNumber();
+            if (installedBios < 0)
+            {
+                biosTitle.Text = "Kurulu BIOS sürümü okunamadı";
+                biosTitle.ForeColor = Theme.Text;
+                biosDetail.Text = "En yeni: " + latest + " (" + latestBios.ReleaseDate + "). BIOS ekranından elle karşılaştırın.";
+                biosDownload.Visible = true;
+                biosDownload.Location = new Point(biosCard.Width - biosDownload.Width - Theme.S(18), Theme.S(28));
+                return;
+            }
             bool upToDate = installedBios >= latest;
             biosTitle.Text = upToDate ? "✓  BIOS güncel" : "BIOS güncellemesi var";
             biosTitle.ForeColor = upToDate ? Theme.Good : Theme.Accent;

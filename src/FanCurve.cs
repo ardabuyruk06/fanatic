@@ -1,6 +1,6 @@
 using System;
 
-namespace Pervane
+namespace Fanatic
 {
     // ASUS fan eğrisi: 8 sıcaklık noktası (°C) ve her biri için fan hızı (%).
     // BIOS'a 16 bayt olarak gider: önce 8 sıcaklık, sonra 8 hız.
@@ -68,6 +68,14 @@ namespace Pervane
                 c.Temps[i] = (byte)(30 + i * 10);
                 c.Speeds[i] = 100;
             }
+            return c;
+        }
+
+        // BIOS'a gidecek hali: düzeltilmiş ve hızlar en fazla %99 (G-Helper gibi; bazı BIOS'lar 100'de sorun çıkarır).
+        public FanCurve ForBios()
+        {
+            var c = Fixed();
+            for (int i = 0; i < Points; i++) c.Speeds[i] = (byte)Math.Min(99, (int)c.Speeds[i]);
             return c;
         }
 

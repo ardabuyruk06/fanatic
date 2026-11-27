@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Management;
 
-namespace Pervane
+namespace Fanatic
 {
     // Sıcaklıklar. ASUS ACPI bu modelde sıcaklık vermediği için Windows ve NVIDIA kaynakları kullanılır.
     public static class Sensors
@@ -12,20 +12,25 @@ namespace Pervane
         {
             try
             {
-                using (var s = new ManagementObjectSearcher("SELECT Temperature FROM Win32_PerfFormattedData_Counters_ThermalZoneInformation"))
-                {
-                    int best = -1;
-                    foreach (ManagementObject o in s.Get())
-                        best = Math.Max(best, KelvinToCelsius(Convert.ToInt32(o["Temperature"])));
-                    return best;
-                }
+                int best = -1;
+                using (var col = CpuSearcher.Get())
+                    foreach (ManagementObject o in col)
+                        using (o) best = Math.Max(best, KelvinToCelsius(Convert.ToInt32(o["Temperature"])));
+                return best;
             }
             catch (Exception) { return -1; }
         }
 
+        static readonly ManagementObjectSearcher CpuSearcher =
+            new ManagementObjectSearcher("SELECT Temperature FROM Win32_PerfFormattedData_Counters_ThermalZoneInformation");
+
+        static bool nvidiaMissing;
+
         // NVIDIA ekran kartı sıcaklığı, sürücüyle gelen nvidia-smi aracından. Okunamazsa -1.
+        // Her çağrı Optimus ekran kartını uyandırır; çağıran seyrek çağırmalı. 3 sn'de cevap yoksa süreç öldürülür.
         public static int GpuTemp()
         {
+            if (nvidiaMissing) return -1;
             try
             {
                 var psi = new ProcessStartInfo("nvidia-smi", "--query-gpu=temperature.gpu --format=csv,noheader,nounits")
@@ -36,11 +41,16 @@ namespace Pervane
                 };
                 using (var p = Process.Start(psi))
                 {
-                    var output = p.StandardOutput.ReadToEnd();
-                    if (!p.WaitForExit(3000)) return -1;
-                    return ParseNvidiaSmi(output);
+                    var read = p.StandardOutput.ReadToEndAsync();
+                    if (!p.WaitForExit(3000))
+                    {
+                        try { p.Kill(); } catch (Exception) { }
+                        return -1;
+                    }
+                    return read.Wait(1000) ? ParseNvidiaSmi(read.Result) : -1;
                 }
             }
+            catch (System.ComponentModel.Win32Exception) { nvidiaMissing = true; return -1; }
             catch (Exception) { return -1; }
         }
 

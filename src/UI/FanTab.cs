@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace Pervane.UI
+namespace Fanatic.UI
 {
     class FanTab : UserControl
     {
@@ -28,6 +28,8 @@ namespace Pervane.UI
 
         int peakCpu = -1, peakGpu = -1;
         volatile bool running;
+        volatile int generation;
+        bool modeChosen;   // bu oturumda kullanıcı bir mod seçti mi
 
         public FanTab(AsusAcpi acpi, Settings settings, Action<string, Color> status)
         {
@@ -164,7 +166,7 @@ namespace Pervane.UI
                       "•  Oyunda en yüksek soğutma için Turbo modunu seçin (Fn+F5 ile de değişir).\r\n" +
                       "•  Yukarıdaki grafik oyun sırasında fanın gerçekte kaç devre çıktığını gösterir; kutucuklardaki \"zirve\" en yüksek değeri tutar.\r\n" +
                       "•  Sert ve düz bir yüzey, temiz hava girişleri ve soğutucu altlık, hiçbir yazılımın yapamadığı kadar fark yaratır."
-                    : "Pervane yalnızca ASUS laptoplarda çalışır. ASUS System Control Interface sürücüsünün kurulu olduğundan emin olun. " +
+                    : "Fanatic yalnızca ASUS laptoplarda çalışır. ASUS System Control Interface sürücüsünün kurulu olduğundan emin olun. " +
                       "Güncellemeler sekmesi yine de kullanılabilir.",
             };
             card.Controls.Add(body);
@@ -188,13 +190,15 @@ namespace Pervane.UI
             }
             for (int i = 0; i < 3; i++) modeButtons[i].Selected = i == index;
             settings.Mode = ModeValues[index];
+            modeChosen = true;
             SaveSettings();
             status(ModeNames[index] + " modu uygulandı." + (curvesSupported ? " Kendi eğrinizi geri yüklemek için Uygula'ya basın." : ""), Theme.Good);
         }
 
         void ApplyCurves()
         {
-            bool ok = acpi.SetMode(settings.Mode);
+            // Mod yalnızca bu oturumda seçildiyse yeniden gönderilir; kullanıcının modu sessizce değişmesin.
+            bool ok = !modeChosen || acpi.SetMode(settings.Mode);
             ok &= acpi.SetCurve(false, cpuEditor.Curve);
             ok &= acpi.SetCurve(true, gpuEditor.Curve);
             settings.CpuCurve = cpuEditor.Curve.Fixed().ToBytes().Select(b => (int)b).ToArray();
@@ -223,7 +227,8 @@ namespace Pervane.UI
         {
             base.OnHandleCreated(e);
             running = true;
-            var t = new Thread(SampleLoop) { IsBackground = true, Name = "Pervane sensörleri" };
+            int gen = ++generation;
+            var t = new Thread(delegate () { SampleLoop(gen); }) { IsBackground = true, Name = "Fanatic sensörleri" };
             t.Start();
         }
 
@@ -233,20 +238,22 @@ namespace Pervane.UI
             base.OnHandleDestroyed(e);
         }
 
-        void SampleLoop()
+        // Saniyede bir örnek. GPU sıcaklığı 5 sn'de bir: nvidia-smi her çağrıda ekran kartını uyandırır.
+        void SampleLoop(int gen)
         {
             int tick = 0, gpuTemp = -1;
-            while (running)
+            while (running && gen == generation)
             {
+                var sw = System.Diagnostics.Stopwatch.StartNew();
                 int cpuRpm = acpi.GetFanRpm(false);
                 int gpuRpm = acpi.GetFanRpm(true);
                 int cpuTemp = Sensors.CpuTemp();
-                if (tick++ % 2 == 0) gpuTemp = Sensors.GpuTemp();
+                if (tick++ % 5 == 0) gpuTemp = Sensors.GpuTemp();
                 int gt = gpuTemp;
                 if (!running) break;
                 try { BeginInvoke(new Action(delegate { Show(cpuRpm, gpuRpm, cpuTemp, gt); })); }
                 catch (InvalidOperationException) { break; }
-                Thread.Sleep(1000);
+                Thread.Sleep(Math.Max(0, 1000 - (int)sw.ElapsedMilliseconds));
             }
         }
 

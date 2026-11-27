@@ -1,4 +1,4 @@
-﻿# src/UI/Logo.cs içindeki çizimden assets/pervane.ico ve assets/logo.png üretir.
+﻿# src/UI/Logo.cs içindeki çizimden assets/fanatic.ico ve assets/logo.png üretir.
 #   ./tools/make-icon.ps1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -9,7 +9,7 @@ function New-LogoPng([int]$size) {
     $bmp = New-Object System.Drawing.Bitmap $size, $size
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.Clear([System.Drawing.Color]::Transparent)
-    [Pervane.UI.Logo]::Draw($g, (New-Object System.Drawing.RectangleF 0, 0, $size, $size), $true)
+    [Fanatic.UI.Logo]::Draw($g, (New-Object System.Drawing.RectangleF 0, 0, $size, $size), $true)
     $g.Dispose()
     $ms = New-Object System.IO.MemoryStream
     $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
@@ -33,6 +33,6 @@ for ($i = 0; $i -lt $sizes.Count; $i++) {
 }
 foreach ($img in $images) { $w.Write($img) }
 $w.Flush()
-[System.IO.File]::WriteAllBytes((Join-Path $root 'assets\pervane.ico'), $out.ToArray())
+[System.IO.File]::WriteAllBytes((Join-Path $root 'assets\fanatic.ico'), $out.ToArray())
 [System.IO.File]::WriteAllBytes((Join-Path $root 'assets\logo.png'), (New-LogoPng 512))
-Write-Host 'assets/pervane.ico ve assets/logo.png oluşturuldu.'
+Write-Host 'assets/fanatic.ico ve assets/logo.png oluşturuldu.'

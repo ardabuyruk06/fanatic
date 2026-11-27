@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Web.Script.Serialization;
 
-namespace Pervane
+namespace Fanatic
 {
     public class Settings
     {
@@ -13,7 +13,7 @@ namespace Pervane
 
         public static string DefaultPath()
         {
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Pervane", "ayarlar.json");
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Fanatic", "ayarlar.json");
         }
 
         public static Settings Load(string path)

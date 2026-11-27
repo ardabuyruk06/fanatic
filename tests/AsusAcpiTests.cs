@@ -1,6 +1,6 @@
-using T = Pervane.Tests.TestRunner;
+using T = Fanatic.Tests.TestRunner;
 
-namespace Pervane.Tests
+namespace Fanatic.Tests
 {
     public static class AsusAcpiTests
     {
@@ -18,12 +18,6 @@ namespace Pervane.Tests
             }
         }
 
-        public static void TestPresenceBit()
-        {
-            T.True(AsusAcpi.IsPresent(0x00010003 - 65536), "0x00010003 var");
-            T.True(!AsusAcpi.IsPresent(0 - 65536), "0x00000000 yok");
-            T.True(!AsusAcpi.IsPresent(-1), "-1 yok");
-        }
     }
 
     public static class SensorsTests

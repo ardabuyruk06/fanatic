@@ -5,7 +5,7 @@ using System.Linq;
 using System.Management;
 using System.Text.RegularExpressions;
 
-namespace Pervane
+namespace Fanatic
 {
     public static class SystemInfo
     {
