@@ -1,0 +1,48 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Web.Script.Serialization;
+
+namespace Pervane
+{
+    public class Settings
+    {
+        public int Mode = AsusAcpi.ModeTurbo;
+        public int[] CpuCurve;
+        public int[] GpuCurve;
+
+        public static string DefaultPath()
+        {
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Pervane", "ayarlar.json");
+        }
+
+        public static Settings Load(string path)
+        {
+            Settings s;
+            try
+            {
+                s = new JavaScriptSerializer().Deserialize<Settings>(File.ReadAllText(path)) ?? new Settings();
+            }
+            catch (Exception)
+            {
+                return new Settings();
+            }
+            if (s.Mode < 0 || s.Mode > 2) s.Mode = AsusAcpi.ModeTurbo;
+            if (!ValidCurve(s.CpuCurve)) s.CpuCurve = null;
+            if (!ValidCurve(s.GpuCurve)) s.GpuCurve = null;
+            return s;
+        }
+
+        static bool ValidCurve(int[] c)
+        {
+            return c != null && c.Length == 16 && c.All(v => v >= 0 && v <= 255)
+                && FanCurve.IsValid(c.Select(v => (byte)v).ToArray());
+        }
+
+        public void Save(string path)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllText(path, new JavaScriptSerializer().Serialize(this));
+        }
+    }
+}
