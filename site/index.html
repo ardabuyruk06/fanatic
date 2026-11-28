@@ -3,28 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com 'sha256-fb3tuMqDsSBP9Ad8iy/vF4ji2fSkWpb3z+RAz6bEDck='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>Fanatic: ASUS laptoplar için fan ve güncelleme aracı</title>
-  <meta name="description" content="Yalnızca ASUS laptoplar için. Armoury Crate gerektirmez. Performans modu, canlı fan devri ve modele özel BIOS/sürücü güncellemeleri tek bir .exe'de.">
+  <meta name="description" content="Yalnızca ASUS laptoplar için, Armoury Crate gerektirmez. Performans modu, canlı fan devri ve modele özel BIOS ve sürücü güncellemeleri tek bir .exe içinde.">
+  <!-- Google Search Console: aşağıdaki content değerini GSC'nin verdiği doğrulama koduyla değiştirin (bkz. GSC-KURULUM.md). -->
+  <meta name="google-site-verification" content="GSC-DOGRULAMA-KODU">
   <meta name="theme-color" content="#070707">
+  <link rel="canonical" href="https://KULLANICI.github.io/fanatic/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fanatic">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:title" content="Fanatic: ASUS laptoplar için fan ve güncelleme aracı">
+  <meta property="og:description" content="Yalnızca ASUS laptoplar için, Armoury Crate gerektirmez. Performans modu, canlı fan devri ve modele özel BIOS ve sürücü güncellemeleri tek bir .exe içinde.">
+  <meta property="og:url" content="https://KULLANICI.github.io/fanatic/">
+  <meta property="og:image" content="https://KULLANICI.github.io/fanatic/img/screenshot.png">
+  <meta property="og:image:width" content="1040">
+  <meta property="og:image:height" content="880">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Fanatic: ASUS laptoplar için fan ve güncelleme aracı">
+  <meta name="twitter:description" content="Yalnızca ASUS laptoplar için, Armoury Crate gerektirmez. Performans modu, canlı fan devri ve modele özel BIOS ve sürücü güncellemeleri tek bir .exe içinde.">
+  <meta name="twitter:image" content="https://KULLANICI.github.io/fanatic/img/screenshot.png">
   <link rel="icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
   <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('js');setTimeout(function(){if(!window.__fanReady)document.documentElement.classList.remove('js')},4000)}</script>
   <link rel="stylesheet" href="style.css">
-</head>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Fanatic", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "inLanguage": "tr", "url": "https://KULLANICI.github.io/fanatic/", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "license": "https://opensource.org/licenses/MIT"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "tr", "mainEntity": [{"@type": "Question", "name": "Hangi laptoplarda çalışır?", "acceptedAnswer": {"@type": "Answer", "text": "Yalnızca ASUS laptoplarda ve Windows 10/11'de. Geliştirme ve testler TUF Gaming F15 FX506HC üzerinde yapıldı. Bazı özellikler BIOS'a bağlıdır, yani her modelde aynı olmayabilir. Model otomatik bulunamazsa Sistem sekmesinden elle girebilirsin."}}, {"@type": "Question", "name": "G-Helper ve Armoury Crate ile birlikte kullanılır mı?", "acceptedAnswer": {"@type": "Answer", "text": "Önerilmez. Üçü de aynı performans modunu değiştirebilir ve birbirinin ayarını ezebilir. Armoury Crate penceresi kapalı olsa bile ArmouryCrateControlInterface arka planda çalışıp modu yeniden uygulayabilir. Fanatic bunu görürse seni uyarır."}}, {"@type": "Question", "name": "Fan eğrisi neden bazı modellerde görünmüyor?", "acceptedAnswer": {"@type": "Answer", "text": "Çünkü bazı BIOS'lar özel fan eğrisi komutunu reddediyor. FX506HC'de komut 0 döndü ve fan devri değişmedi. Etkisiz bir editör göstermek yerine Fanatic bunu algılar ve yalnızca BIOS izin veriyorsa eğri düzenleyiciyi açar."}}, {"@type": "Question", "name": "Güvenli mi, ne gönderiyor?", "acceptedAnswer": {"@type": "Answer", "text": "ASUS'un destek sunucusuna yalnızca model adı gider. Seri numarası okunmaz, telemetri yoktur, ayarlar %AppData%\\Fanatic içinde kalır. Kaynak kodu açıktır (MIT)."}}, {"@type": "Question", "name": "Windows \"bilinmeyen yayımcı\" uyarısı neden çıkıyor?", "acceptedAnswer": {"@type": "Answer", "text": "Fanatic.exe henüz kod imzalı değil, bu yüzden SmartScreen uyarı verebilir. Ek bilgi, ardından Yine de çalıştır ile devam edebilirsin. Kaynak kodu açık olduğu için ne yaptığını kendin inceleyebilirsin."}}]}</script>
+  </head>
 <body>
   <div class="glow" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
+  <a class="topbar" data-download href="tesekkurler.html"><span>Fanatic 1.0</span> · <span>ücretsiz</span> · <b>İndir →</b></a>
   <header class="nav">
     <a class="brand" href="#top"><img src="img/logo.svg" alt="" width="28" height="28"> Fanatic</a>
-    <nav>
-      <a class="hide-s" href="#canli">Canlı</a>
+    <nav aria-label="Ana menü">
       <a class="hide-s" href="#ozellikler">Özellikler</a>
-      <a class="hide-s" href="#fark">Fark</a>
-      <a class="hide-s" href="#durust">Dürüst not</a>
-      <a class="btn btn-small" data-download href="#indir"><span>İndir</span></a>
+      <a class="hide-s" href="vaka-calismalari/">Vaka çalışmaları</a>
+      <a class="hide-s" href="#sss">SSS</a>
+      <a class="hide-s" href="gizlilik.html">Gizlilik</a>
+      <a class="btn btn-small" data-download href="tesekkurler.html"><span>İndir</span></a>
     </nav>
   </header>
 
@@ -64,10 +85,10 @@
         <div class="hero-copy reveal">
           <p class="lead">Fanının gerçekte ne yaptığını gör. Performans modu, canlı fan devri ve modeline özel BIOS ve sürücü güncellemeleri. Tek bir <code>.exe</code>, kurulum yok.</p>
           <div class="cta">
-            <a class="btn mag" data-download href="#indir"><span>Fanatic.exe'yi indir</span></a>
-            <a class="btn btn-ghost mag" data-repo-link href="#"><span>Kaynak kodu</span></a>
+            <a class="btn mag" data-download href="tesekkurler.html"><span>Fanatic.exe'yi indir</span></a>
+            <a class="btn btn-ghost mag" data-repo-link href="https://github.com/KULLANICI/fanatic" target="_blank" rel="noopener noreferrer"><span>Kaynak kodu</span></a>
           </div>
-          <p class="meta mono">~70 KB · Türkçe · MIT lisansı</p>
+          <p class="meta mono">~90 KB · Türkçe · MIT lisansı</p>
         </div>
 
         <div class="live reveal mono" aria-hidden="true">
@@ -83,8 +104,8 @@
 
     <div class="marquee mono" aria-hidden="true">
       <div class="track">
-        <span>Sessiz</span><span>Dengeli</span><span>Turbo</span><span>BIOS 316</span><span>3800 RPM</span><span>2 dk geçmiş</span><span>~70 KB</span><span>Servis yok</span>
-        <span>Sessiz</span><span>Dengeli</span><span>Turbo</span><span>BIOS 316</span><span>3800 RPM</span><span>2 dk geçmiş</span><span>~70 KB</span><span>Servis yok</span>
+        <span>Sessiz</span><span>Dengeli</span><span>Turbo</span><span>BIOS 316</span><span>3800 RPM</span><span>2 dk geçmiş</span><span>~90 KB</span><span>Servis yok</span>
+        <span>Sessiz</span><span>Dengeli</span><span>Turbo</span><span>BIOS 316</span><span>3800 RPM</span><span>2 dk geçmiş</span><span>~90 KB</span><span>Servis yok</span>
       </div>
     </div>
 
@@ -110,14 +131,14 @@
           </div>
         </div>
         <div class="stage-shots">
-          <div class="shot s1"><img src="img/screenshot.png" alt="Fanatic fan sekmesi: performans modu, CPU ve GPU sıcaklığı, fan devri ve 2 dakikalık grafik" width="1040" height="820" loading="lazy"></div>
-          <div class="shot s2"><img src="img/screenshot-updates.png" alt="Fanatic güncellemeler sekmesi: BIOS güncel, ASUS'tan alınan sürücü listesi" width="1040" height="820" loading="lazy"></div>
+          <div class="shot s1"><picture><source srcset="img/screenshot.webp" type="image/webp"><img src="img/screenshot.png" alt="Fanatic fan sekmesi: performans modu, CPU ve GPU sıcaklığı, fan devri ve 2 dakikalık grafik" width="1040" height="880" loading="lazy" decoding="async"></picture></div>
+          <div class="shot s2"><picture><source srcset="img/screenshot-updates.webp" type="image/webp"><img src="img/screenshot-updates.png" alt="Fanatic güncellemeler sekmesi: BIOS güncel, ASUS'tan alınan sürücü listesi" width="1040" height="880" loading="lazy" decoding="async"></picture></div>
         </div>
       </div>
     </section>
 
     <section class="nums">
-      <div class="num reveal"><b data-count="70">70</b><span class="unit mono">KB</span><p>tek .exe</p></div>
+      <div class="num reveal"><b data-count="90">90</b><span class="unit mono">KB</span><p>tek .exe</p></div>
       <div class="num reveal"><b data-count="0">0</b><span class="unit mono">servis</span><p>arka planda</p></div>
       <div class="num reveal"><b data-count="3">3</b><span class="unit mono">mod</span><p>sessiz, dengeli, turbo</p></div>
       <div class="num reveal"><b data-count="2">2</b><span class="unit mono">dk</span><p>grafik geçmişi</p></div>
@@ -131,11 +152,14 @@
       <ol class="list">
         <li class="reveal"><span class="no mono">01</span><h3>Performans modu</h3><p>Sessiz, Dengeli, Turbo. Oyunda en yüksek soğutma tek tıkla, seçtiğin mod Fanatic'te vurgulanır.</p></li>
         <li class="reveal"><span class="no mono">02</span><h3>Canlı fan devri</h3><p>CPU ve GPU fanı, sıcaklıklar, 2 dakikalık geçmiş ve oturum zirvesi.</p></li>
-        <li class="reveal"><span class="no mono">03</span><h3>Modele özel güncellemeler</h3><p>Modelini kendisi okur, ASUS'un resmi sunucusundan BIOS ve sürücüleri listeler.</p></li>
-        <li class="reveal"><span class="no mono">04</span><h3>Akıllı fan eğrisi</h3><p>BIOS izin veriyorsa sürükle-bırak eğri düzenleyici açılır. Vermiyorsa etkisiz bir ayar göstermek yerine nedenini açıklar.</p></li>
+        <li class="reveal"><span class="no mono">03</span><h3>Modele özel güncellemeler</h3><p>Modelini kendisi okur, ASUS'un resmi sunucusundan BIOS ve sürücüleri listeler. <a href="vaka-calismalari/gorunmeyen-guncellemeler.html"><u>Vaka çalışması</u></a></p></li>
+        <li class="reveal"><span class="no mono">04</span><h3>Akıllı fan eğrisi</h3><p>BIOS izin veriyorsa sürükle-bırak eğri düzenleyici açılır. Vermiyorsa etkisiz bir ayar göstermek yerine nedenini açıklar. <a href="vaka-calismalari/fx506hc-fan-egrisi.html"><u>Vaka çalışması</u></a></p></li>
         <li class="reveal"><span class="no mono">05</span><h3>Hafif</h3><p>Arka planda servis yok, kurulum yok, yönetici izni yok. Kapatınca hiçbir şey çalışmaya devam etmez.</p></li>
-        <li class="reveal"><span class="no mono">06</span><h3>Gizlilik</h3><p>ASUS'a yalnızca model adı gider. Seri numarası okunmaz. Hiçbir dosyayı kendi başına indirip çalıştırmaz.</p></li>
+        <li class="reveal"><span class="no mono">06</span><h3>Gizlilik</h3><p>ASUS'a yalnızca model adı gider. Seri numarası okunmaz. Hiçbir dosyayı kendi başına indirip çalıştırmaz. <a href="gizlilik.html"><u>Gizlilik politikası</u></a></p></li>
+        <li class="reveal"><span class="no mono">07</span><h3>Sistem sekmesi</h3><p>Laptop bilgisi, elle model girişi, ekran yenileme hızı (48–144 Hz), panel overdrive, batarya şarj sınırı (%60 / %80 / %100), klavye ışığı, 15 saniyelik fan testi, MyASUS bağlantısı, Windows ile başlat ve sistem tepsisi simgesi.</p></li>
+        <li class="reveal"><span class="no mono">08</span><h3>Yakında</h3><p>20'den fazla klavye RGB efekti ve güncelleme bildirimleri.</p></li>
       </ol>
+      <div class="sys-shot reveal"><picture><source srcset="img/screenshot-system.webp" type="image/webp"><img src="img/screenshot-system.png" alt="Fanatic sistem sekmesi: laptop bilgisi, ekran yenileme hızı, batarya şarj sınırı ve klavye ışığı" width="1040" height="880" loading="lazy" decoding="async"></picture></div>
     </section>
 
     <section id="fark" class="compare">
@@ -153,7 +177,8 @@
             <tr><td>Modele özel güncelleme listesi</td><td>Var</td><td>Bazı modellerde boş</td><td class="us">Var</td></tr>
             <tr><td>Fan eğrisi desteğini test eder</td><td>—</td><td>Hayır</td><td class="us">Evet</td></tr>
             <tr><td>Canlı RPM geçmişi ve zirve</td><td>—</td><td>Anlık değer</td><td class="us">2 dk grafik</td></tr>
-            <tr><td>RGB, batarya, GPU modları</td><td>Var</td><td>Var</td><td class="us">Yok, bilinçli olarak</td></tr>
+            <tr><td>Batarya şarj sınırı, klavye ışığı, ekran yenileme hızı</td><td>Var</td><td>Var</td><td class="us">Var (Sistem sekmesi)</td></tr>
+            <tr><td>20+ klavye RGB efekti</td><td>Var</td><td>Var</td><td class="us">Yakında</td></tr>
           </tbody>
         </table>
       </div>
@@ -168,23 +193,77 @@
         </svg>
         <p class="tag mono">TUF Gaming F15 · FX506HC · BIOS: eğri komutu reddedildi</p>
         <p class="quote">TUF Gaming F15 (FX506HC) üzerinde test ederken şunu bulduk: bu modelin BIOS'u <strong>özel fan eğrisi komutunu reddediyor</strong>. Yani G-Helper dahil hiçbir programın çizdiği eğri bu laptopta uygulanmıyor. Fan hızını BIOS, seçtiğin performans moduna göre kendisi belirliyor.</p>
-        <p class="rest">Fanatic bunu gizlemiyor. Açılışta BIOS'u test eder ve sana gerçekten işe yarayan kontrolleri gösterir. Hiçbir yazılım donanımın sınırını aşamaz. Sert bir yüzey, temiz hava girişleri ve soğutucu altlık, her ayardan daha fazla fark yaratır.</p>
+        <p class="rest">Fanatic bunu gizlemiyor. Açılışta BIOS'u test eder ve sana gerçekten işe yarayan kontrolleri gösterir. Hiçbir yazılım donanımın sınırını aşamaz. Sert bir yüzey, temiz hava girişleri ve soğutucu altlık, her ayardan daha fazla fark yaratır. <a href="vaka-calismalari/fx506hc-fan-egrisi.html"><u>Ölçümlerin tamamını oku</u></a>.</p>
       </div>
     </section>
 
+    <section id="vakalar" class="cases-home">
+      <div class="sec-head">
+        <p class="kicker mono">05 — Vaka çalışmaları</p>
+        <h2 class="mh"><span class="ml"><span>Varsayım değil,</span></span><span class="ml"><span>ölçüm.</span></span></h2>
+      </div>
+      <ol class="list"><li class="reveal"><span class="no mono">01</span><h3><a href="vaka-calismalari/fx506hc-fan-egrisi.html">FX506HC fan eğrisi</a></h3><p>TUF Gaming F15 FX506HC üzerinde çizilen fan eğrileri hiçbir şeyi değiştirmedi. Nedenini ölçerek bulduk.</p></li><li class="reveal"><span class="no mono">02</span><h3><a href="vaka-calismalari/gorunmeyen-guncellemeler.html">Görünmeyen güncellemeler</a></h3><p>G-Helper bu laptop için hiç güncelleme göstermiyordu. ASUS'un kendi sunucusuna sorunca başka bir tablo çıktı.</p></li><li class="reveal"><span class="no mono">03</span><h3><a href="vaka-calismalari/arka-plan-servisi.html">Arka plan servisi</a></h3><p>Armoury Crate'i kapattın sanıyorsun. Arka planda ise onunla ilgili bir süreç çalışmaya devam edebiliyor.</p></li></ol>
+      <p class="more reveal"><a class="btn btn-ghost" href="vaka-calismalari/"><span>Tüm vaka çalışmaları</span></a></p>
+    </section>
+
+    <section id="yorumlar-bolumu" class="reviews">
+      <div class="sec-head">
+        <p class="kicker mono">06 — Deneyenlerin yorumları</p>
+        <h2 class="mh"><span class="ml"><span>Sen ne</span></span><span class="ml"><span>düşünüyorsun?</span></span></h2>
+      </div>
+      <div id="yorumlar" class="yorum-box">
+        <div class="yorum-empty">
+          <strong>İlk yorumu sen yaz</strong>
+          <p>Fanatic'i denedin mi? Hangi modelde, ne işe yaradı ya da yaramadı? Yorumların burada yayımlanır.</p>
+          <a class="btn btn-ghost" href="https://github.com/KULLANICI/fanatic/discussions" target="_blank" rel="noopener noreferrer"><span>İlk yorumu sen yaz</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="sss" class="faq">
+      <div class="sec-head">
+        <p class="kicker mono">07 — SSS</p>
+        <h2 class="mh"><span class="ml"><span>Sık sorulan</span></span><span class="ml"><span>sorular.</span></span></h2>
+      </div>
+      <div class="faq-list reveal"><details><summary>Hangi laptoplarda çalışır?</summary><div class="ans">Yalnızca ASUS laptoplarda ve Windows 10/11'de. Geliştirme ve testler TUF Gaming F15 FX506HC üzerinde yapıldı. Bazı özellikler BIOS'a bağlıdır, yani her modelde aynı olmayabilir. Model otomatik bulunamazsa Sistem sekmesinden elle girebilirsin. Ayrıntılar için <a href="vaka-calismalari/fx506hc-fan-egrisi.html">FX506HC vaka çalışmasına</a> bak.</div></details><details><summary>G-Helper ve Armoury Crate ile birlikte kullanılır mı?</summary><div class="ans">Önerilmez. Üçü de aynı performans modunu değiştirebilir ve birbirinin ayarını ezebilir. Armoury Crate penceresi kapalı olsa bile ArmouryCrateControlInterface arka planda çalışıp modu yeniden uygulayabilir. Fanatic bunu görürse seni uyarır. <a href="vaka-calismalari/arka-plan-servisi.html">Vaka çalışmasını</a> oku.</div></details><details><summary>Fan eğrisi neden bazı modellerde görünmüyor?</summary><div class="ans">Çünkü bazı BIOS'lar özel fan eğrisi komutunu reddediyor. FX506HC'de komut 0 döndü ve fan devri değişmedi. Etkisiz bir editör göstermek yerine Fanatic bunu algılar ve yalnızca BIOS izin veriyorsa eğri düzenleyiciyi açar. Tüm test için <a href="vaka-calismalari/fx506hc-fan-egrisi.html">vaka çalışmasına</a> bak.</div></details><details><summary>Güvenli mi, ne gönderiyor?</summary><div class="ans">ASUS'un destek sunucusuna yalnızca model adı gider. Seri numarası okunmaz, telemetri yoktur, ayarlar <code>%AppData%\Fanatic</code> içinde kalır. Kaynak kodu açıktır (MIT). Tam liste için <a href="gizlilik.html">gizlilik politikasına</a> bak. Sürücü listesinin neye benzediğini <a href="vaka-calismalari/gorunmeyen-guncellemeler.html">bu vaka çalışmasında</a> görebilirsin.</div></details><details><summary>Windows "bilinmeyen yayımcı" uyarısı neden çıkıyor?</summary><div class="ans">Fanatic.exe henüz kod imzalı değil, bu yüzden SmartScreen uyarı verebilir. <strong>Ek bilgi → Yine de çalıştır</strong> ile devam edebilirsin. Kaynak kodu açık olduğu için ne yaptığını kendin inceleyebilirsin. <a href="tesekkurler.html">İlk çalıştırma adımları</a> burada.</div></details></div>
+    </section>
+
     <section id="indir" class="download">
-      <img class="reveal" src="img/logo.svg" alt="" width="88" height="88">
+      <img class="reveal" src="img/logo.svg" alt="" width="88" height="88" loading="lazy" decoding="async">
       <p class="exe" aria-hidden="true">Fanatic.exe</p>
       <h2 class="mh"><span class="ml"><span>Fanatic'i indir</span></span></h2>
       <p class="reveal">G-Helper'ı ve Armoury Crate'i kapat, <code>Fanatic.exe</code>'yi çalıştır, oyunda Turbo'yu seç.</p>
-      <a class="btn mag reveal" data-download href="#"><span>Son sürümü indir</span></a>
+      <a class="btn mag reveal" data-download href="tesekkurler.html"><span>Son sürümü indir</span></a>
     </section>
   </main>
 
   <footer>
+    <div class="foot-grid">
+      <div><h4>Fanatic</h4><p>ASUS laptoplar için ücretsiz, tek dosyalık fan ve güncelleme aracı. Windows 10/11 · MIT lisansı.</p></div>
+      <div><h4>Sayfalar</h4><ul>
+        <li><a href="index.html">Ana sayfa</a></li>
+        <li><a href="index.html#ozellikler">Özellikler</a></li>
+        <li><a href="index.html#fark">Fark</a></li>
+        <li><a href="index.html#durust">Dürüst not</a></li>
+        <li><a href="vaka-calismalari/">Vaka çalışmaları</a></li>
+        <li><a href="index.html#sss">SSS</a></li>
+        <li><a href="gizlilik.html">Gizlilik</a></li>
+      </ul></div>
+      <div><h4>Vaka çalışmaları</h4><ul>
+        <li><a href="vaka-calismalari/fx506hc-fan-egrisi.html">FX506HC fan eğrisi</a></li>
+        <li><a href="vaka-calismalari/gorunmeyen-guncellemeler.html">Görünmeyen güncellemeler</a></li>
+        <li><a href="vaka-calismalari/arka-plan-servisi.html">Arka plan servisi</a></li>
+      </ul>
+      <h4 style="margin-top:20px">Proje</h4><ul>
+        <li><a href="https://github.com/KULLANICI/fanatic" target="_blank" rel="noopener noreferrer">Kaynak kodu</a></li>
+        <li><a href="https://github.com/KULLANICI/fanatic/releases" target="_blank" rel="noopener noreferrer">Sürümler</a></li>
+        <li><a href="https://github.com/KULLANICI/fanatic/discussions" target="_blank" rel="noopener noreferrer">Tartışmalar</a></li>
+        <li><a href="https://github.com/KULLANICI/fanatic/issues" target="_blank" rel="noopener noreferrer">Sorun bildir</a></li>
+      </ul></div>
+    </div>
     <p>Fanatic bağımsız ve açık kaynaklı bir projedir (MIT). ASUS, TUF, ROG ve Armoury Crate, ASUSTeK Computer Inc.'in ticari markalarıdır. Fanatic ASUS ile bağlantılı değildir ve ASUS tarafından desteklenmez.</p>
   </footer>
-
+  <div class="mbar"><a class="btn" data-download href="tesekkurler.html"><span>Fanatic.exe'yi indir</span></a></div>
   <button class="music" type="button" aria-pressed="false" hidden>
     <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="label">Müzik</span>

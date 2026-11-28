@@ -1,0 +1,10 @@
+[
+  {
+    "_not": "Bu dosya yalnızca örnektir, sitede gösterilmez. Gerçek yorumları yorumlar.json içine, aynı alanlarla ekle. ad ve yorum zorunlu; model, tarih ve kaynak (https:// bağlantısı) isteğe bağlı. Yalnızca gerçek, izin alınmış yorumları ekle.",
+    "ad": "ÖRNEK AD",
+    "model": "ÖRNEK MODEL (ör. TUF Gaming F15 FX506HC)",
+    "yorum": "ÖRNEK YORUM METNİ",
+    "tarih": "2026-01-01",
+    "kaynak": "https://github.com/KULLANICI/fanatic/discussions/1"
+  }
+]
