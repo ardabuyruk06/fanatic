@@ -11,7 +11,9 @@ namespace Fanatic
         public int[] CpuCurve;
         public int[] GpuCurve;
         public string ModelOverride;
-        public int BatteryLimit;       // 0 = hiç ayarlanmadı, aksi halde 40..100   // elle girilen model; null = otomatik
+        public int BatteryLimit;
+        public string[] SeenUpdates;   // bildirilmiş/görülmüş güncellemeler; null = hiç kontrol edilmedi
+        public bool FirstRunDone;       // 0 = hiç ayarlanmadı, aksi halde 40..100   // elle girilen model; null = otomatik
 
         public static string DefaultPath()
         {

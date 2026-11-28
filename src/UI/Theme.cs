@@ -28,6 +28,14 @@ namespace Fanatic.UI
         public static readonly Font H2 = new Font("Segoe UI Semibold", 12f);
         public static readonly Font Title = new Font("Segoe UI Semibold", 17f);
         public static readonly Font Big = new Font("Segoe UI Semibold", 22f);
+        public static readonly Font Mono = MonoFont(9.5f);
+
+        public static Font MonoFont(float size)
+        {
+            foreach (var name in new[] { "Cascadia Mono", "Consolas" })
+                using (var f = new Font(name, size)) if (f.Name == name) return new Font(name, size);
+            return new Font(FontFamily.GenericMonospace, size);
+        }
 
         public static float ScaleFactor = 1f;
         public static int S(float v) { return (int)Math.Round(v * ScaleFactor); }

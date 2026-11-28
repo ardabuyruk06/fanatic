@@ -10,7 +10,7 @@ namespace Fanatic
 {
     public class UpdateItem
     {
-        public string Category, Title, Version, ReleaseDate, FileSize, Url;
+        public string Category, Title, Version, ReleaseDate, FileSize, Url, Sha256;
 
         public int VersionNumber()
         {
@@ -72,6 +72,7 @@ namespace Fanatic
                         Version = Str(Get(file, "Version")),
                         ReleaseDate = Str(Get(file, "ReleaseDate")),
                         FileSize = Str(Get(file, "FileSize")),
+                        Sha256 = Str(Get(file, "sha256")),
                         Url = dl == null ? "" : Str(Get(dl, "Global")),
                     });
                 }

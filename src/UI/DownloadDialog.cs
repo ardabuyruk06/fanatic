@@ -1,0 +1,171 @@
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Threading;
+using System.Windows.Forms;
+
+namespace Fanatic.UI
+{
+    // İndirme izni: kullanıcı ne indirileceğini, nereden ve nereye gideceğini görür, onaylarsa indirilir.
+    // İndirilen dosya çalıştırılmaz; yalnızca klasörde gösterilir.
+    class DownloadDialog : Form
+    {
+        readonly UpdateItem item;
+        readonly Label info = new Label();
+        readonly Label progressText = new Label();
+        readonly ProgressStrip strip = new ProgressStrip();
+        readonly FlatButton primary = new FlatButton("İndir") { Primary = true, Width = Theme.S(130) };
+        readonly FlatButton secondary = new FlatButton("Vazgeç") { Width = Theme.S(110) };
+        volatile bool cancel;
+        bool running;
+        string downloadedPath;
+
+        public DownloadDialog(UpdateItem item)
+        {
+            this.item = item;
+            Text = "İndirme izni";
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = MinimizeBox = false;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterParent;
+            BackColor = Theme.Bg;
+            ForeColor = Theme.Text;
+            Font = Theme.Body;
+            ClientSize = new Size(Theme.S(560), Theme.S(330));
+            Padding = new Padding(Theme.S(28));
+
+            var title = new Label { Text = item.Title, Font = Theme.H2, AutoSize = true, MaximumSize = new Size(Theme.S(500), 0), Location = new Point(Theme.S(28), Theme.S(24)) };
+            Uri u;
+            string host = Uri.TryCreate(item.Url, UriKind.Absolute, out u) ? u.Host : "?";
+            bool hasHash = !string.IsNullOrWhiteSpace(item.Sha256);
+            info.Text =
+                "Sürüm        " + item.Version + "   ·   " + item.ReleaseDate + "\r\n" +
+                "Boyut        " + item.FileSize + "\r\n" +
+                "Kaynak       " + host + "\r\n" +
+                "Hedef        " + Path.Combine(SafeDownload.DownloadsFolder(), SafeDownload.SafeFileName(item.Url)) + "\r\n" +
+                "Doğrulama    " + (hasHash ? "SHA-256 ile doğrulanacak" : "ASUS özet vermedi; doğrulama yapılamayacak");
+            info.Font = Theme.Mono;
+            info.ForeColor = Theme.Muted;
+            info.AutoSize = true;
+            info.MaximumSize = new Size(Theme.S(504), 0);
+            info.Location = new Point(Theme.S(28), Theme.S(70));
+
+            strip.Location = new Point(Theme.S(28), Theme.S(196));
+            strip.Size = new Size(Theme.S(504), Theme.S(6));
+            progressText.AutoSize = true;
+            progressText.Font = Theme.Small;
+            progressText.ForeColor = Theme.Muted;
+            progressText.Location = new Point(Theme.S(28), Theme.S(210));
+            progressText.Text = "Dosya bilgisayarınızda çalıştırılmaz. İndirme sonrası klasörde gösterilir.";
+
+            primary.Location = new Point(ClientSize.Width - Theme.S(28) - primary.Width, ClientSize.Height - Theme.S(28) - primary.Height);
+            secondary.Location = new Point(primary.Left - Theme.S(10) - secondary.Width, primary.Top);
+            primary.Click += delegate { OnPrimary(); };
+            secondary.Click += delegate { OnSecondary(); };
+            if (!SafeDownload.IsAllowedUrl(item.Url))
+            {
+                primary.Enabled = false;
+                progressText.Text = "Bu bağlantı ASUS'un güvenli sunucusuna ait değil; indirilemez.";
+            }
+
+            Controls.AddRange(new Control[] { title, info, strip, progressText, primary, secondary });
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Theme.DarkTitleBar(Handle);
+        }
+
+        void OnPrimary()
+        {
+            if (downloadedPath != null)
+            {
+                // Dosyayı klasörde seç; çalıştırma.
+                var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+                try { Process.Start(explorer, "/select,\"" + downloadedPath + "\""); } catch (Exception) { }
+                Close();
+                return;
+            }
+            if (running) return;
+            running = true;
+            primary.Enabled = false;
+            secondary.Text = "İptal";
+            var t = new Thread(delegate ()
+            {
+                var r = SafeDownload.Download(item.Url, SafeDownload.DownloadsFolder(), item.Sha256,
+                    delegate (long done, long total) { Post(delegate { ShowProgress(done, total); }); },
+                    delegate { return cancel; });
+                Post(delegate { Finish(r); });
+            }) { IsBackground = true, Name = "Fanatic indirme" };
+            t.Start();
+        }
+
+        void OnSecondary()
+        {
+            if (running) { cancel = true; return; }
+            Close();
+        }
+
+        long lastShown;
+        void ShowProgress(long done, long total)
+        {
+            if (done - lastShown < 256 * 1024 && done != total) return;
+            lastShown = done;
+            strip.Value = total > 0 ? (float)done / total : 0;
+            progressText.Text = (done / 1048576.0).ToString("0.0") + " MB" + (total > 0 ? " / " + (total / 1048576.0).ToString("0.0") + " MB" : "");
+        }
+
+        void Finish(DownloadResult r)
+        {
+            running = false;
+            secondary.Text = "Kapat";
+            if (r.Error != null)
+            {
+                strip.Value = 0;
+                progressText.ForeColor = Theme.Text;
+                progressText.Text = r.Error;
+                primary.Enabled = SafeDownload.IsAllowedUrl(item.Url);
+                primary.Text = "Tekrar dene";
+                cancel = false;
+                return;
+            }
+            downloadedPath = r.Path;
+            strip.Value = 1;
+            progressText.ForeColor = Theme.Text;
+            progressText.Text = (r.Verified ? "İndirildi ve SHA-256 doğrulandı." : "İndirildi (ASUS özet vermediği için doğrulanamadı).") + "  " + Path.GetFileName(r.Path);
+            primary.Text = "Klasörde göster";
+            primary.Enabled = true;
+        }
+
+        void Post(Action a)
+        {
+            try { if (!IsDisposed) BeginInvoke(a); } catch (InvalidOperationException) { }
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            cancel = true;
+            base.OnFormClosing(e);
+        }
+    }
+
+    class ProgressStrip : Control
+    {
+        float value;
+        public float Value { get { return value; } set { this.value = Math.Max(0, Math.Min(1, value)); Invalidate(); } }
+
+        public ProgressStrip()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.Clear(Theme.Panel2);
+            using (var b = new SolidBrush(Theme.Accent))
+                e.Graphics.FillRectangle(b, 0, 0, Width * value, Height);
+        }
+    }
+}
