@@ -22,7 +22,8 @@ namespace Fanatic
         {
             if (string.IsNullOrEmpty(smbios)) return -1;
             var m = Regex.Match(smbios, @"\.(\d+)\s*$");
-            return m.Success ? int.Parse(m.Groups[1].Value) : -1;
+            int v;
+            return m.Success && int.TryParse(m.Groups[1].Value, out v) ? v : -1;
         }
 
         // Kullanıcının elle girdiği model: harf ve rakam, en fazla 20 karakter; "_" sonrası atılır. Geçersizse "".

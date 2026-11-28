@@ -49,7 +49,7 @@ namespace Fanatic
             var c = new FanCurve();
             for (int i = 0; i < Points; i++)
             {
-                int t = Math.Max(MinTemp, Math.Min(MaxTemp, (int)Temps[i]));
+                int t = Math.Max(MinTemp + i, Math.Min(MaxTemp - (Points - 1 - i), (int)Temps[i]));
                 if (i > 0 && t <= c.Temps[i - 1]) t = c.Temps[i - 1] + 1;
                 c.Temps[i] = (byte)t;
 
@@ -75,7 +75,14 @@ namespace Fanatic
         public FanCurve ForBios()
         {
             var c = Fixed();
-            for (int i = 0; i < Points; i++) c.Speeds[i] = (byte)Math.Min(99, (int)c.Speeds[i]);
+            for (int i = 0; i < Points; i++)
+            {
+                int s = Math.Min(99, (int)c.Speeds[i]);
+                if (c.Temps[i] >= 90) s = Math.Max(s, 50);          // güvenlik tabanı: sıcakken fan kapanamaz
+                if (i == Points - 1) s = Math.Max(s, 60);
+                if (i > 0) s = Math.Max(s, c.Speeds[i - 1]);
+                c.Speeds[i] = (byte)s;
+            }
             return c;
         }
 

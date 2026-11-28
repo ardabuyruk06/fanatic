@@ -140,13 +140,14 @@ namespace Fanatic.UI
             refresh.Enabled = false;
             info.ForeColor = Theme.Muted;
             info.Text = "ASUS'tan " + model + " için güncellemeler alınıyor…";
+            string requested = model;   // sonuç gelene kadar model değişirse eski sonuç gösterilmez
             var worker = new BackgroundWorker();
             worker.DoWork += delegate (object s, DoWorkEventArgs e)
             {
                 e.Result = new[]
                 {
-                    AsusUpdates.Fetch(AsusUpdates.BiosUrl(model), 20000),
-                    AsusUpdates.Fetch(AsusUpdates.DriversUrl(model), 60000),
+                    AsusUpdates.Fetch(AsusUpdates.BiosUrl(requested), 20000),
+                    AsusUpdates.Fetch(AsusUpdates.DriversUrl(requested), 60000),
                 };
             };
             worker.RunWorkerCompleted += delegate (object s, RunWorkerCompletedEventArgs e)
@@ -154,6 +155,7 @@ namespace Fanatic.UI
                 busy = false;
                 refresh.Enabled = true;
                 if (IsDisposed) return;
+                if (requested != model) { LoadUpdates(); return; }
                 var results = (FetchResult[])e.Result;
                 if (results[0].Error == null && results[1].Error == null) lastLoaded = DateTime.Now;
                 Show(results);

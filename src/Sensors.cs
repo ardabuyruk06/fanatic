@@ -26,6 +26,18 @@ namespace Fanatic
 
         static bool nvidiaMissing;
 
+        // Yalnızca bilinen tam yollar: exe'nin klasörüne bırakılmış sahte bir nvidia-smi.exe çalıştırılamaz.
+        static string NvidiaSmiPath()
+        {
+            var candidates = new[]
+            {
+                System.IO.Path.Combine(Environment.SystemDirectory, "nvidia-smi.exe"),
+                System.IO.Path.Combine(Environment.GetEnvironmentVariable("ProgramW6432") ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"NVIDIA Corporation\NVSMI\nvidia-smi.exe"),
+            };
+            foreach (var c in candidates) if (System.IO.File.Exists(c)) return c;
+            throw new System.ComponentModel.Win32Exception(2);
+        }
+
         // NVIDIA ekran kartı sıcaklığı, sürücüyle gelen nvidia-smi aracından. Okunamazsa -1.
         // Her çağrı Optimus ekran kartını uyandırır; çağıran seyrek çağırmalı. 3 sn'de cevap yoksa süreç öldürülür.
         public static int GpuTemp()
@@ -33,7 +45,7 @@ namespace Fanatic
             if (nvidiaMissing) return -1;
             try
             {
-                var psi = new ProcessStartInfo(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "nvidia-smi.exe"), "--query-gpu=temperature.gpu --format=csv,noheader,nounits")
+                var psi = new ProcessStartInfo(NvidiaSmiPath(), "--query-gpu=temperature.gpu --format=csv,noheader,nounits")
                 {
                     UseShellExecute = false,
                     RedirectStandardOutput = true,

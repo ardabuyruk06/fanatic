@@ -3,13 +3,21 @@ using System.Net;
 using System.Threading;
 using System.Windows.Forms;
 
+[assembly: System.Runtime.InteropServices.DefaultDllImportSearchPaths(System.Runtime.InteropServices.DllImportSearchPath.System32)]
+
 namespace Fanatic
 {
     static class Program
     {
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        static extern bool SetDefaultDllDirectories(uint flags);
+
         [STAThread]
         static void Main(string[] args)
         {
+            // DLL'ler yalnızca System32'den yüklensin (exe'nin yanına bırakılmış sahte DLL'ler yüklenmez).
+            try { SetDefaultDllDirectories(0x00000800); } catch (Exception) { }
+
             // .NET Framework 4 varsayılan olarak TLS 1.2 kullanmaz; ASUS sunucusu bunu ister.
             ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
             Application.EnableVisualStyles();

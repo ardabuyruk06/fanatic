@@ -15,7 +15,8 @@ namespace Fanatic
         public int VersionNumber()
         {
             var m = Regex.Match(Version ?? "", @"\d+");
-            return m.Success ? int.Parse(m.Value) : -1;
+            int v;
+            return m.Success && int.TryParse(m.Value, out v) ? v : -1;
         }
     }
 
@@ -88,16 +89,37 @@ namespace Fanatic
             return best;
         }
 
+        const int MaxJsonBytes = 16 * 1024 * 1024;
+
+        // ASUS listesini okur: yalnızca https://rog.asus.com, yönlendirme yok, en fazla 16 MB, toplam süre sınırlı.
         public static FetchResult Fetch(string url, int timeoutMs)
         {
             var r = new FetchResult();
             try
             {
-                using (var wc = new TimeoutWebClient(timeoutMs))
+                var req = (HttpWebRequest)WebRequest.Create(url);
+                req.AllowAutoRedirect = false;
+                req.Timeout = timeoutMs;
+                req.ReadWriteTimeout = timeoutMs;
+                req.UserAgent = "Fanatic";
+                req.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+                using (var resp = (HttpWebResponse)req.GetResponse())
                 {
-                    wc.Encoding = Encoding.UTF8;
-                    wc.Headers[HttpRequestHeader.UserAgent] = "Fanatic";
-                    r.Items = Parse(wc.DownloadString(url));
+                    if ((int)resp.StatusCode != 200) { r.Error = "ASUS sunucusu " + (int)resp.StatusCode + " döndürdü."; return r; }
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    var ms = new System.IO.MemoryStream();
+                    var buffer = new byte[65536];
+                    using (var input = resp.GetResponseStream())
+                    {
+                        int n;
+                        while ((n = input.Read(buffer, 0, buffer.Length)) > 0)
+                        {
+                            if (ms.Length + n > MaxJsonBytes) { r.Error = "ASUS yanıtı beklenenden büyük; okunmadı."; return r; }
+                            if (clock.ElapsedMilliseconds > timeoutMs * 2L) { r.Error = "ASUS sunucusu çok yavaş yanıt verdi."; return r; }
+                            ms.Write(buffer, 0, n);
+                        }
+                    }
+                    r.Items = Parse(Encoding.UTF8.GetString(ms.ToArray()));
                 }
             }
             catch (WebException e)
@@ -119,22 +141,5 @@ namespace Fanatic
 
         static string Str(object o) { return o == null ? "" : o.ToString(); }
 
-        class TimeoutWebClient : WebClient
-        {
-            readonly int timeout;
-            public TimeoutWebClient(int timeout) { this.timeout = timeout; }
-            protected override WebRequest GetWebRequest(Uri address)
-            {
-                var req = base.GetWebRequest(address);
-                req.Timeout = timeout;
-                var http = req as HttpWebRequest;
-                if (http != null)
-                {
-                    http.ReadWriteTimeout = timeout;
-                    http.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
-                }
-                return req;
-            }
-        }
     }
 }

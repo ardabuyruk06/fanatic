@@ -1,34 +1,56 @@
 using System;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Fanatic
 {
     public class DownloadResult
     {
-        public string Path;     // başarılıysa indirilen dosya
-        public string Error;    // başarısızsa Türkçe hata
-        public bool Verified;   // SHA-256 eşleşti mi
+        public string Path;       // başarılıysa indirilen dosya
+        public string Error;      // başarısızsa Türkçe hata
+        public bool Verified;     // SHA-256 eşleşti mi
+        public string FinalHost;  // yönlendirmelerden sonra dosyanın geldiği sunucu
     }
 
     // ASUS dosyalarını kullanıcı onayından sonra indirir. Hiçbir dosyayı çalıştırmaz.
-    // Kurallar: yalnızca https + *.asus.com, yönlendirmelerin her adımı kontrol edilir, boyut sınırı,
-    // güvenli dosya adı, .part dosyasına yazıp SHA-256 doğrulanınca yeniden adlandırma.
+    // Kurallar: yalnızca https ve bilinen ASUS indirme sunucuları; her yönlendirme yeniden kontrol edilir;
+    // boyut ASUS'un bildirdiğine göre sınırlanır; güvenli dosya adı + uzantı izin listesi; BIOS'ta SHA-256 zorunlu;
+    // özet akış sırasında hesaplanır; dosyaya "internetten indirildi" (Mark-of-the-Web) işareti yazılır.
     public static class SafeDownload
     {
-        public const long MaxBytes = 3L * 1024 * 1024 * 1024;   // 3 GB üstü reddedilir
+        public const long MaxBytes = 3L * 1024 * 1024 * 1024;
+
+        static readonly string[] Hosts = { "dlcdnets.asus.com", "dlcdn.asus.com", "dlcdnet.asus.com", "dlcdnrog.asus.com" };
+        static readonly string[] Extensions = { ".zip", ".exe", ".7z", ".cab", ".cap" };
+        static readonly Regex DeviceName = new Regex(@"^(CON|PRN|AUX|NUL|COM\d|LPT\d)$", RegexOptions.IgnoreCase);
 
         public static bool IsAllowedUrl(string url)
         {
             Uri u;
             if (string.IsNullOrEmpty(url) || !Uri.TryCreate(url, UriKind.Absolute, out u)) return false;
             if (u.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(u.UserInfo) || !u.IsDefaultPort) return false;
-            var host = u.Host.ToLowerInvariant();
-            return host == "asus.com" || host.EndsWith(".asus.com", StringComparison.Ordinal);
+            return Hosts.Contains(u.IdnHost.ToLowerInvariant());
+        }
+
+        // Ekranda gösterilecek metinden yön değiştirme (bidi) ve kontrol karakterlerini atar.
+        public static string CleanText(string s)
+        {
+            if (s == null) return "";
+            var sb = new StringBuilder();
+            foreach (var c in s)
+            {
+                var cat = char.GetUnicodeCategory(c);
+                if (cat == UnicodeCategory.Format || cat == UnicodeCategory.Control) continue;
+                sb.Append(c);
+            }
+            return Regex.Replace(sb.ToString(), @"\s+", " ").Trim();
         }
 
         public static string SafeFileName(string url)
@@ -36,14 +58,31 @@ namespace Fanatic
             string name = "";
             Uri u;
             if (Uri.TryCreate(url, UriKind.Absolute, out u))
-            {
-                var path = Uri.UnescapeDataString(u.AbsolutePath);
-                name = path.Split('/', '\\').LastOrDefault() ?? "";
-            }
-            foreach (var c in System.IO.Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
-            name = name.Trim(' ', '.');
-            if (name.Length > 120) name = name.Substring(name.Length - 120);
+                name = Uri.UnescapeDataString(u.AbsolutePath).Split('/', '\\').LastOrDefault() ?? "";
+            var sb = new StringBuilder();
+            foreach (var c in name)
+                sb.Append((c < 128 && (char.IsLetterOrDigit(c) || "._ ()-".IndexOf(c) >= 0)) ? c : '_');
+            name = sb.ToString().Trim(' ', '.');
+            if (name.Length > 120) name = name.Substring(name.Length - 120).Trim(' ', '.');
             return name == "" ? "indirme.bin" : name;
+        }
+
+        public static bool IsAllowedExtension(string fileName)
+        {
+            var ext = System.IO.Path.GetExtension(fileName ?? "").ToLowerInvariant();
+            var baseName = System.IO.Path.GetFileNameWithoutExtension(fileName ?? "");
+            return Extensions.Contains(ext) && !DeviceName.IsMatch(baseName);
+        }
+
+        public static bool IsValidSha256(string s)
+        {
+            return s != null && Regex.IsMatch(s.Trim(), "^[0-9A-Fa-f]{64}$");
+        }
+
+        public static bool RequiresHash(UpdateItem item)
+        {
+            return (item.Category ?? "").IndexOf("BIOS", StringComparison.OrdinalIgnoreCase) >= 0
+                || (item.Title ?? "").IndexOf("BIOS", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         // "11.04 MB" -> bayt; bilinmiyorsa -1
@@ -57,35 +96,58 @@ namespace Fanatic
             return (long)(v * mult);
         }
 
+        // ASUS boyutu yuvarlar: %2 ya da en az 1 MB pay.
+        public static long SizeLimit(string fileSizeText)
+        {
+            long expected = ParseSize(fileSizeText);
+            if (expected <= 0) return MaxBytes;
+            return Math.Min(MaxBytes, expected + Math.Max(expected / 50, 1048576));
+        }
+
         public static bool Sha256Matches(string path, string expectedHex)
         {
-            if (string.IsNullOrWhiteSpace(expectedHex)) return false;
+            if (!IsValidSha256(expectedHex)) return false;
             using (var sha = SHA256.Create())
             using (var f = File.OpenRead(path))
-            {
-                var hex = BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "");
-                return string.Equals(hex, expectedHex.Trim(), StringComparison.OrdinalIgnoreCase);
-            }
+                return string.Equals(BitConverter.ToString(sha.ComputeHash(f)).Replace("-", ""), expectedHex.Trim(), StringComparison.OrdinalIgnoreCase);
         }
 
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid id, uint flags, IntPtr token, out IntPtr path);
+
+        // Windows'un gerçek İndirilenler klasörü (OneDrive'a ya da başka sürücüye taşınmış olabilir) + \Fanatic
         public static string DownloadsFolder()
         {
-            var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            return System.IO.Path.Combine(profile, "Downloads", "Fanatic");
+            string root = null;
+            IntPtr p;
+            if (SHGetKnownFolderPath(new Guid("374DE290-123F-4565-9164-39C4925E467B"), 0, IntPtr.Zero, out p) == 0)
+            {
+                root = Marshal.PtrToStringUni(p);
+                Marshal.FreeCoTaskMem(p);
+            }
+            if (string.IsNullOrEmpty(root))
+                root = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+            return System.IO.Path.Combine(root, "Fanatic");
         }
 
-        public static DownloadResult Download(string url, string destDir, string expectedSha, Action<long, long> progress, Func<bool> cancelled)
+        public static DownloadResult Download(UpdateItem item, string destDir, Action<long, long> progress, Func<bool> cancelled)
         {
             var result = new DownloadResult();
             string part = null;
             try
             {
-                if (!IsAllowedUrl(url)) { result.Error = "Bu bağlantı ASUS'un güvenli sunucusuna ait değil; indirilmedi."; return result; }
-                Directory.CreateDirectory(destDir);
-                var target = UniquePath(System.IO.Path.Combine(destDir, SafeFileName(url)));
-                part = target + ".part";
+                if (!IsAllowedUrl(item.Url)) { result.Error = "Bu bağlantı ASUS'un indirme sunucusuna ait değil; indirilmedi."; return result; }
+                var fileName = SafeFileName(item.Url);
+                if (!IsAllowedExtension(fileName)) { result.Error = "Bu dosya türü (" + System.IO.Path.GetExtension(fileName) + ") güvenlik nedeniyle indirilmez."; return result; }
+                bool hasHash = IsValidSha256(item.Sha256);
+                if (!hasHash && RequiresHash(item)) { result.Error = "ASUS bu BIOS için geçerli bir SHA-256 özeti vermedi; doğrulanamayan BIOS indirilmez."; return result; }
+                long limit = SizeLimit(item.FileSize);
 
-                var current = new Uri(url);
+                Directory.CreateDirectory(destDir);
+                var drive = new DriveInfo(System.IO.Path.GetPathRoot(System.IO.Path.GetFullPath(destDir)));
+                if (drive.AvailableFreeSpace < limit + 50L * 1048576) { result.Error = "Diskte yeterli boş alan yok."; return result; }
+
+                var current = new Uri(item.Url);
                 for (int hop = 0; ; hop++)
                 {
                     var req = (HttpWebRequest)WebRequest.Create(current);
@@ -98,44 +160,56 @@ namespace Fanatic
                         int code = (int)resp.StatusCode;
                         if (code >= 300 && code < 400)
                         {
-                            var next = new Uri(current, resp.Headers["Location"] ?? "");
-                            if (hop >= 5 || !IsAllowedUrl(next.AbsoluteUri)) { result.Error = "İndirme ASUS dışı bir adrese yönlendirildi; durduruldu."; return result; }
+                            var location = resp.Headers["Location"];
+                            if (string.IsNullOrEmpty(location) || hop >= 5) { result.Error = "Geçersiz yönlendirme; durduruldu."; return result; }
+                            var next = new Uri(current, location);
+                            if (!IsAllowedUrl(next.AbsoluteUri)) { result.Error = "İndirme ASUS dışı bir adrese (" + next.Host + ") yönlendirildi; durduruldu."; return result; }
                             current = next;
                             continue;
                         }
                         if (code != 200) { result.Error = "Sunucu " + code + " döndürdü."; return result; }
+                        result.FinalHost = current.Host;
                         long total = resp.ContentLength;
-                        if (total > MaxBytes) { result.Error = "Dosya beklenenden büyük; indirilmedi."; return result; }
+                        if (total > limit) { result.Error = "Dosya ASUS'un bildirdiğinden büyük; indirilmedi."; return result; }
 
+                        var target = UniqueTarget(destDir, fileName, out part);
                         long done = 0;
                         var buffer = new byte[81920];
+                        var clock = Stopwatch.StartNew();
+                        long lastReport = -1;
+                        using (var sha = SHA256.Create())
                         using (var input = resp.GetResponseStream())
-                        using (var output = File.Create(part))
+                        using (var output = new FileStream(part, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                         {
                             int n;
                             while ((n = input.Read(buffer, 0, buffer.Length)) > 0)
                             {
-                                if (cancelled != null && cancelled()) { result.Error = "İndirme iptal edildi."; break; }
+                                if (cancelled != null && cancelled()) { result.Error = "İndirme iptal edildi."; return result; }
                                 done += n;
-                                if (done > MaxBytes) { result.Error = "Dosya beklenenden büyük; durduruldu."; break; }
+                                if (done > limit) { result.Error = "Dosya ASUS'un bildirdiğinden büyük; durduruldu."; return result; }
                                 output.Write(buffer, 0, n);
-                                if (progress != null) progress(done, total);
+                                sha.TransformBlock(buffer, 0, n, null, 0);
+                                long ms = clock.ElapsedMilliseconds;
+                                if (progress != null && ms - lastReport >= 250) { lastReport = ms; progress(done, total); }
+                            }
+                            sha.TransformFinalBlock(new byte[0], 0, 0);
+                            if (total >= 0 && done != total) { result.Error = "İndirme yarım kaldı; dosya silindi."; return result; }
+                            if (progress != null) progress(done, total);
+                            if (hasHash)
+                            {
+                                var hex = BitConverter.ToString(sha.Hash).Replace("-", "");
+                                if (!string.Equals(hex, item.Sha256.Trim(), StringComparison.OrdinalIgnoreCase))
+                                { result.Error = "Dosyanın SHA-256 özeti ASUS'un bildirdiğiyle eşleşmedi; dosya silindi."; return result; }
+                                result.Verified = true;
                             }
                         }
-                        if (result.Error != null) return result;
-                        break;
+                        File.Move(part, target);
+                        part = null;
+                        MarkOfTheWeb(target, current.AbsoluteUri);
+                        result.Path = target;
+                        return result;
                     }
                 }
-
-                if (!string.IsNullOrWhiteSpace(expectedSha))
-                {
-                    if (!Sha256Matches(part, expectedSha)) { result.Error = "Dosyanın SHA-256 özeti ASUS'un bildirdiğiyle eşleşmedi; dosya silindi."; return result; }
-                    result.Verified = true;
-                }
-                File.Move(part, target);
-                part = null;
-                result.Path = target;
-                return result;
             }
             catch (Exception e)
             {
@@ -148,17 +222,36 @@ namespace Fanatic
             }
         }
 
-        static string UniquePath(string path)
+        static string UniqueTarget(string dir, string fileName, out string part)
         {
-            if (!File.Exists(path) && !File.Exists(path + ".part")) return path;
-            var dir = System.IO.Path.GetDirectoryName(path);
-            var name = System.IO.Path.GetFileNameWithoutExtension(path);
-            var ext = System.IO.Path.GetExtension(path);
-            for (int i = 1; ; i++)
+            var name = System.IO.Path.GetFileNameWithoutExtension(fileName);
+            var ext = System.IO.Path.GetExtension(fileName);
+            for (int i = 0; ; i++)
             {
-                var p = System.IO.Path.Combine(dir, name + " (" + i + ")" + ext);
-                if (!File.Exists(p) && !File.Exists(p + ".part")) return p;
+                var p = System.IO.Path.Combine(dir, i == 0 ? fileName : name + " (" + i + ")" + ext);
+                if (!File.Exists(p) && !File.Exists(p + ".part")) { part = p + ".part"; return p; }
             }
+        }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern IntPtr CreateFileW(string name, uint access, uint share, IntPtr sec, uint creation, uint flags, IntPtr template);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool WriteFile(IntPtr h, byte[] buf, int len, out int written, IntPtr overlapped);
+        [DllImport("kernel32.dll")]
+        static extern bool CloseHandle(IntPtr h);
+
+        // Tarayıcıların yaptığı gibi "internetten geldi" işareti: SmartScreen ve Windows uyarıları devrede kalır.
+        static void MarkOfTheWeb(string path, string hostUrl)
+        {
+            var h = CreateFileW(path + ":Zone.Identifier", 0x40000000, 0, IntPtr.Zero, 2 /*CREATE_ALWAYS*/, 0, IntPtr.Zero);
+            if (h == new IntPtr(-1)) return;
+            try
+            {
+                var data = Encoding.ASCII.GetBytes("[ZoneTransfer]\r\nZoneId=3\r\nHostUrl=" + hostUrl + "\r\n");
+                int written;
+                WriteFile(h, data, data.Length, out written, IntPtr.Zero);
+            }
+            finally { CloseHandle(h); }
         }
     }
 }

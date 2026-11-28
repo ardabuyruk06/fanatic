@@ -35,16 +35,16 @@ namespace Fanatic.UI
             ClientSize = new Size(Theme.S(560), Theme.S(330));
             Padding = new Padding(Theme.S(28));
 
-            var title = new Label { Text = item.Title, Font = Theme.H2, AutoSize = true, MaximumSize = new Size(Theme.S(500), 0), Location = new Point(Theme.S(28), Theme.S(24)) };
+            var title = new Label { Text = SafeDownload.CleanText(item.Title), Font = Theme.H2, AutoSize = true, MaximumSize = new Size(Theme.S(500), 0), Location = new Point(Theme.S(28), Theme.S(24)) };
             Uri u;
             string host = Uri.TryCreate(item.Url, UriKind.Absolute, out u) ? u.Host : "?";
-            bool hasHash = !string.IsNullOrWhiteSpace(item.Sha256);
+            bool hasHash = SafeDownload.IsValidSha256(item.Sha256);
             info.Text =
-                "Sürüm        " + item.Version + "   ·   " + item.ReleaseDate + "\r\n" +
+                "Sürüm        " + SafeDownload.CleanText(item.Version) + "   ·   " + item.ReleaseDate + "\r\n" +
                 "Boyut        " + item.FileSize + "\r\n" +
                 "Kaynak       " + host + "\r\n" +
                 "Hedef        " + Path.Combine(SafeDownload.DownloadsFolder(), SafeDownload.SafeFileName(item.Url)) + "\r\n" +
-                "Doğrulama    " + (hasHash ? "SHA-256 ile doğrulanacak" : "ASUS özet vermedi; doğrulama yapılamayacak");
+                "Doğrulama    " + (hasHash ? "SHA-256 ile doğrulanacak" : SafeDownload.RequiresHash(item) ? "Özet yok — BIOS doğrulanamadan indirilmez" : "ASUS özet vermedi; DOĞRULANMADAN indirilecek");
             info.Font = Theme.Mono;
             info.ForeColor = Theme.Muted;
             info.AutoSize = true;
@@ -63,10 +63,20 @@ namespace Fanatic.UI
             secondary.Location = new Point(primary.Left - Theme.S(10) - secondary.Width, primary.Top);
             primary.Click += delegate { OnPrimary(); };
             secondary.Click += delegate { OnSecondary(); };
-            if (!SafeDownload.IsAllowedUrl(item.Url))
+            if (!SafeDownload.IsAllowedUrl(item.Url) || !SafeDownload.IsAllowedExtension(SafeDownload.SafeFileName(item.Url)))
             {
                 primary.Enabled = false;
-                progressText.Text = "Bu bağlantı ASUS'un güvenli sunucusuna ait değil; indirilemez.";
+                progressText.Text = "Bu bağlantı ya da dosya türü güvenli değil; indirilemez.";
+            }
+            else if (!hasHash && SafeDownload.RequiresHash(item))
+            {
+                primary.Enabled = false;
+                progressText.Text = "ASUS bu BIOS için SHA-256 özeti vermedi; doğrulanamayan BIOS indirilmez.";
+            }
+            else if (!hasHash)
+            {
+                primary.Text = "Yine de indir";
+                progressText.Text = "Bu dosya doğrulanamayacak. Yalnızca güveniyorsanız indirin.";
             }
 
             Controls.AddRange(new Control[] { title, info, strip, progressText, primary, secondary });
@@ -94,7 +104,7 @@ namespace Fanatic.UI
             secondary.Text = "İptal";
             var t = new Thread(delegate ()
             {
-                var r = SafeDownload.Download(item.Url, SafeDownload.DownloadsFolder(), item.Sha256,
+                var r = SafeDownload.Download(item, SafeDownload.DownloadsFolder(),
                     delegate (long done, long total) { Post(delegate { ShowProgress(done, total); }); },
                     delegate { return cancel; });
                 Post(delegate { Finish(r); });
@@ -108,11 +118,8 @@ namespace Fanatic.UI
             Close();
         }
 
-        long lastShown;
         void ShowProgress(long done, long total)
         {
-            if (done - lastShown < 256 * 1024 && done != total) return;
-            lastShown = done;
             strip.Value = total > 0 ? (float)done / total : 0;
             progressText.Text = (done / 1048576.0).ToString("0.0") + " MB" + (total > 0 ? " / " + (total / 1048576.0).ToString("0.0") + " MB" : "");
         }
@@ -134,7 +141,7 @@ namespace Fanatic.UI
             downloadedPath = r.Path;
             strip.Value = 1;
             progressText.ForeColor = Theme.Text;
-            progressText.Text = (r.Verified ? "İndirildi ve SHA-256 doğrulandı." : "İndirildi (ASUS özet vermediği için doğrulanamadı).") + "  " + Path.GetFileName(r.Path);
+            progressText.Text = (r.Verified ? "İndirildi ve SHA-256 doğrulandı." : "İndirildi (ASUS özet vermediği için doğrulanamadı).") + "  " + Path.GetFileName(r.Path) + "  ·  " + r.FinalHost;
             primary.Text = "Klasörde göster";
             primary.Enabled = true;
         }

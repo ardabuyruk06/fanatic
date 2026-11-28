@@ -245,7 +245,12 @@ if (yBox) {
 
 // Teşekkürler sayfası: indirmeyi kısa bir gecikmeyle başlatır
 const thanks = $('#tesekkur');
-if (thanks) {
+if (thanks && REPO.includes('KULLANICI')) {
+  // Güvenlik: gerçek GitHub adı girilmeden hiçbir yerden exe indirilmesin (başkası o adı alabilir).
+  const st = $('#dlState');
+  if (st) st.textContent = 'İndirme bağlantısı henüz ayarlanmadı.';
+  $$('[data-exe]').forEach((a) => { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); });
+} else if (thanks) {
   const url = `https://github.com/${REPO}/releases/latest/download/Fanatic.exe`;
   $$('[data-exe]').forEach((a) => { a.href = url; });
   setTimeout(() => {
