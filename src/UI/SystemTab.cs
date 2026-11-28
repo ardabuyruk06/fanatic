@@ -147,7 +147,10 @@ namespace Fanatic.UI
                 status("Geçersiz model. Yalnızca harf ve rakam, 2–20 karakter (ör. FX506HC).", Theme.Bad);
                 return;
             }
+            string before = EffectiveModel();
             settings.ModelOverride = normalized == "" ? null : normalized;
+            // Yeni modelin tüm güncellemeleri "yeni" sayılıp bildirim yağmasın: bir sonraki kontrol sessizce başlar.
+            if (EffectiveModel() != before) settings.SeenUpdates = null;
             modelBox.Text = normalized;
             try { settings.Save(Settings.DefaultPath()); }
             catch (Exception e) { status("Ayarlar kaydedilemedi: " + e.Message, Theme.Bad); return; }
@@ -377,7 +380,7 @@ namespace Fanatic.UI
             var support = new FlatButton("ASUS destek merkezi") { Width = Theme.S(190), Margin = new Padding(0, 0, 0, Theme.S(8)) };
             my.Click += delegate
             {
-                if (installed) Launch("explorer.exe", "shell:AppsFolder\\" + MyAsusPackage + "!App", "MyASUS açılıyor.");
+                if (installed) Launch(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "shell:AppsFolder\\" + MyAsusPackage + "!App", "MyASUS açılıyor.");
                 else Launch(MyAsusStore, null, "Microsoft Store'da MyASUS sayfası açıldı.");
             };
             support.Click += delegate { Launch(SupportUrl, null, "ASUS destek merkezi tarayıcıda açıldı."); };

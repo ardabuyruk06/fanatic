@@ -27,7 +27,7 @@ namespace Fanatic.Tests
 
             var bios = AsusUpdates.Fetch(AsusUpdates.BiosUrl("FX506HC"), 20000);
             if (bios.Error != null) Console.WriteLine("BIOS hatası: " + bios.Error);
-            else Console.WriteLine("En yeni BIOS: " + AsusUpdates.LatestBios(bios.Items).VersionNumber());
+            else { var lb = AsusUpdates.LatestBios(bios.Items); Console.WriteLine("En yeni BIOS: " + lb.VersionNumber() + "  sha256: [" + lb.Sha256 + "] (" + (lb.Sha256 ?? "").Length + " karakter)"); }
 
             var drivers = AsusUpdates.Fetch(AsusUpdates.DriversUrl("FX506HC"), 60000);
             if (drivers.Error != null) Console.WriteLine("Sürücü hatası: " + drivers.Error);

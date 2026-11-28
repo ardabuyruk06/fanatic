@@ -1,5 +1,6 @@
 using System;
 using System.Net;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace Fanatic
@@ -17,13 +18,41 @@ namespace Fanatic
             {
                 MessageBox.Show("Beklenmeyen bir hata oluştu:\r\n\r\n" + e.Exception.Message, "Fanatic", MessageBoxButtons.OK, MessageBoxIcon.Error);
             };
-            var form = new UI.MainForm();
-            // Belgeler için ekran görüntüsü: Fanatic.exe --capture yol.png [fan|updates|system] [saniye]
-            if (args.Length >= 2 && args[0] == "--capture")
-                form.CaptureOffscreen(args[1], args.Length < 3 ? 0 : args[2] == "updates" ? 1 : args[2] == "system" ? 2 : 0, args.Length >= 4 ? int.Parse(args[3]) : 8);
-            else if (Array.IndexOf(args, "--tray") >= 0)
-                form.StartInTray();
-            Application.Run(form);
+            bool capture = args.Length >= 2 && args[0] == "--capture";
+            if (capture)
+            {
+                // Belgeler için ekran görüntüsü: Fanatic.exe --capture yol.png [fan|updates|system] [saniye]
+                int seconds;
+                if (args.Length < 4 || !int.TryParse(args[3], out seconds)) seconds = 8;
+                var shot = new UI.MainForm();
+                shot.CaptureOffscreen(args[1], args.Length < 3 ? 0 : args[2] == "updates" ? 1 : args[2] == "system" ? 2 : args[2] == "light" ? 3 : 0, Math.Max(1, Math.Min(60, seconds)));
+                Application.Run(shot);
+                return;
+            }
+
+            // Tek kopya: Fanatic zaten çalışıyorsa (ör. tepside) onu öne getir ve çık.
+            bool first;
+            using (var mutex = new Mutex(true, @"Local\Fanatic.TekKopya", out first))
+            using (var showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Fanatic.Goster"))
+            {
+                if (!first)
+                {
+                    showSignal.Set();
+                    return;
+                }
+                var form = new UI.MainForm();
+                if (Array.IndexOf(args, "--tray") >= 0) form.StartInTray();
+                form.InitializeForUser();
+                var listener = new Thread(delegate ()
+                {
+                    while (showSignal.WaitOne())
+                    {
+                        try { form.BeginInvoke(new Action(form.RestoreFromTray)); } catch (Exception) { return; }
+                    }
+                }) { IsBackground = true, Name = "Fanatic tek kopya" };
+                listener.Start();
+                Application.Run(form);
+            }
         }
     }
 }

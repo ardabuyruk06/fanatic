@@ -33,7 +33,7 @@ namespace Fanatic
             if (nvidiaMissing) return -1;
             try
             {
-                var psi = new ProcessStartInfo("nvidia-smi", "--query-gpu=temperature.gpu --format=csv,noheader,nounits")
+                var psi = new ProcessStartInfo(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "nvidia-smi.exe"), "--query-gpu=temperature.gpu --format=csv,noheader,nounits")
                 {
                     UseShellExecute = false,
                     RedirectStandardOutput = true,

@@ -86,8 +86,58 @@ namespace Fanatic.UI
 
             ShowTab(0);
             BuildTray();
+            updatesTab.Loaded = OnUpdatesLoaded;
         }
 
+        // Normal açılışta (ekran görüntüsü modunda değil) çağrılır.
+        public void InitializeForUser()
+        {
+            string exe = Application.ExecutablePath;
+            if (!settings.FirstRunDone)
+            {
+                // İlk çalıştırma: Windows ile başlat varsayılan olarak açılır (Sistem sekmesinden kapatılabilir).
+                var error = AutoStart.Set(true, exe);
+                settings.FirstRunDone = true;
+                SaveSettings();
+                SetStatus(error ?? "Fanatic artık Windows açılınca tepside başlayacak. Sistem sekmesinden kapatabilirsiniz.", error == null ? Theme.Good : Theme.Bad);
+            }
+            else if (AutoStart.IsEnabled() && AutoStart.StoredCommand() != AutoStart.Command(exe))
+            {
+                AutoStart.Set(true, exe);   // exe taşındıysa başlangıç kaydını düzelt
+            }
+
+            // Güncelleme kontrolü: 15 sn sonra, sonra 6 saatte bir (tepsideyken de).
+            updateTimer.Interval = 15000;
+            updateTimer.Tick += delegate
+            {
+                updateTimer.Interval = 6 * 60 * 60 * 1000;
+                updatesTab.LoadUpdates();
+            };
+            updateTimer.Start();
+        }
+
+        readonly Timer updateTimer = new Timer();
+
+        void SaveSettings()
+        {
+            try { settings.Save(Settings.DefaultPath()); } catch (Exception) { }
+        }
+
+        void OnUpdatesLoaded(FetchResult[] results)
+        {
+            if (results[0].Error != null || results[1].Error != null) return;
+            var items = new System.Collections.Generic.List<UpdateItem>(results[0].Items);
+            items.AddRange(results[1].Items);
+            var fresh = UpdateTracker.Check(settings, items);
+            SaveSettings();
+            if (fresh.Count == 0) return;
+            string text = fresh.Count == 1 ? fresh[0].Title + " " + fresh[0].Version : fresh.Count + " yeni güncelleme: " + fresh[0].Title + " ve diğerleri";
+            if (Visible && WindowState != FormWindowState.Minimized)
+                SetStatus("Yeni güncelleme: " + text + ". Güncellemeler sekmesinden indirebilirsiniz.", Theme.Good);
+            tray.BalloonTipTitle = "Fanatic · yeni güncelleme";
+            tray.BalloonTipText = text + "\nGörmek ve indirmek için tıklayın.";
+            tray.ShowBalloonTip(10000);
+        }
         Control BuildBanner(string names)
         {
             var banner = new Panel { Dock = DockStyle.Top, Height = Theme.S(40), BackColor = Theme.Warn, Padding = new Padding(Theme.S(24), 0, Theme.S(16), 0) };
@@ -152,10 +202,11 @@ namespace Fanatic.UI
             menu.Items.Add("Çıkış", null, delegate { Close(); });
             tray.ContextMenuStrip = menu;
             tray.DoubleClick += delegate { RestoreFromTray(); };
+            tray.BalloonTipClicked += delegate { RestoreFromTray(); ShowTab(1); };
             tray.Visible = true;
         }
 
-        void RestoreFromTray()
+        public void RestoreFromTray()
         {
             Show();
             if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;

@@ -19,11 +19,13 @@ namespace Fanatic.UI
         readonly Label biosDetail = new Label();
         readonly FlatButton biosDownload = new FlatButton("BIOS'u indir") { Primary = true, Width = Theme.S(140), Visible = false };
         readonly FlatButton refresh = new FlatButton("Yenile");
-        readonly FlatButton download = new FlatButton("Seçileni indir") { Width = Theme.S(150), Enabled = false };
+        readonly FlatButton download = new FlatButton("İndir…") { Width = Theme.S(150), Enabled = false };
         readonly Label info = new Label();
         readonly ListView list = new ListView();
         UpdateItem latestBios;
-        bool loaded, busy;
+        bool busy;
+        DateTime lastLoaded = DateTime.MinValue;
+        public Action<FetchResult[]> Loaded;   // MainForm: yeni güncelleme takibi ve bildirim
 
         public UpdatesTab(string model, int installedBios, Action<string, Color> status)
         {
@@ -50,7 +52,7 @@ namespace Fanatic.UI
             biosDetail.Text = "Kurulu sürüm: " + (installedBios < 0 ? "okunamadı" : installedBios.ToString());
             biosDownload.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             biosDownload.Location = new Point(biosCard.Width - biosDownload.Width - Theme.S(18), Theme.S(28));
-            biosDownload.Click += delegate { if (latestBios != null) Open(latestBios.Url); };
+            biosDownload.Click += delegate { if (latestBios != null) Download(latestBios); };
             biosCard.Controls.Add(biosTitle);
             biosCard.Controls.Add(biosDetail);
             biosCard.Controls.Add(biosDownload);
@@ -113,18 +115,19 @@ namespace Fanatic.UI
         {
             if (newModel == model) return;
             model = newModel;
-            loaded = false;
+            lastLoaded = DateTime.MinValue;
             info.ForeColor = Theme.Muted;
             info.Text = "Model: " + (model == "" ? "okunamadı" : model);
             if (Parent != null) LoadUpdates();
         }
 
+        // Sekme her açıldığında liste 5 dakikadan eskiyse ASUS'tan yeniden çekilir.
         public void EnsureLoaded()
         {
-            if (!loaded) LoadUpdates();
+            if ((DateTime.Now - lastLoaded).TotalMinutes > 5) LoadUpdates();
         }
 
-        void LoadUpdates()
+        public void LoadUpdates()
         {
             if (busy) return;
             if (model == "")
@@ -134,7 +137,6 @@ namespace Fanatic.UI
                 return;
             }
             busy = true;
-            loaded = true;
             refresh.Enabled = false;
             info.ForeColor = Theme.Muted;
             info.Text = "ASUS'tan " + model + " için güncellemeler alınıyor…";
@@ -152,7 +154,10 @@ namespace Fanatic.UI
                 busy = false;
                 refresh.Enabled = true;
                 if (IsDisposed) return;
-                Show((FetchResult[])e.Result);
+                var results = (FetchResult[])e.Result;
+                if (results[0].Error == null && results[1].Error == null) lastLoaded = DateTime.Now;
+                Show(results);
+                if (Loaded != null) Loaded(results);
             };
             worker.RunWorkerAsync();
         }
@@ -228,22 +233,18 @@ namespace Fanatic.UI
         {
             if (list.SelectedItems.Count == 0) return;
             var item = (UpdateItem)list.SelectedItems[0].Tag;
-            Open(item.Url);
+            Download(item);
         }
 
-        void Open(string url)
+        // İndirme her zaman izin penceresinden geçer; yalnızca ASUS'un https sunucularından.
+        void Download(UpdateItem item)
         {
-            if (string.IsNullOrEmpty(url) || !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            if (!SafeDownload.IsAllowedUrl(item.Url))
             {
-                status("Bu dosya için indirme bağlantısı yok.", Theme.Bad);
+                status("Bu dosyanın bağlantısı ASUS'un güvenli sunucusuna ait değil; indirilemez.", Theme.Bad);
                 return;
             }
-            try
-            {
-                Process.Start(url);
-                status("İndirme bağlantısı tarayıcıda açıldı.", Theme.Good);
-            }
-            catch (Exception e) { status("Tarayıcı açılamadı: " + e.Message, Theme.Bad); }
+            using (var dlg = new DownloadDialog(item)) dlg.ShowDialog(FindForm());
         }
 
         void DrawHeader(object sender, DrawListViewColumnHeaderEventArgs e)

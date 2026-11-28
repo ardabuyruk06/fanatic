@@ -24,6 +24,16 @@ namespace Fanatic
             catch (Exception) { return false; }
         }
 
+        public static string StoredCommand()
+        {
+            try
+            {
+                using (var k = Registry.CurrentUser.OpenSubKey(RunKey))
+                    return k == null ? null : k.GetValue(Name) as string;
+            }
+            catch (Exception) { return null; }
+        }
+
         // Başarılıysa null, değilse Türkçe hata.
         public static string Set(bool enabled, string exePath)
         {

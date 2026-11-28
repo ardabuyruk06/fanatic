@@ -45,10 +45,19 @@ namespace Fanatic
                 && FanCurve.IsValid(c.Select(v => (byte)v).ToArray());
         }
 
+        static readonly object SaveLock = new object();
+
+        // Önce geçici dosyaya yazar, sonra yerine koyar: yarım yazılmış ayar dosyası oluşmaz.
         public void Save(string path)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
-            File.WriteAllText(path, new JavaScriptSerializer().Serialize(this));
+            lock (SaveLock)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                var tmp = path + ".tmp";
+                File.WriteAllText(tmp, new JavaScriptSerializer().Serialize(this));
+                if (File.Exists(path)) File.Replace(tmp, path, null);
+                else File.Move(tmp, path);
+            }
         }
     }
 }
