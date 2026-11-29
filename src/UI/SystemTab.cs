@@ -43,14 +43,15 @@ namespace Fanatic.UI
 
             var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 2, BackColor = Theme.Bg };
             for (int i = 0; i < 3; i++) grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
-            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 54));
-            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 46));
+            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 60));
+            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 40));
             grid.Controls.Add(Wrap(BuildInfo(bios), 0, 0), 0, 0);
             grid.Controls.Add(Wrap(BuildDisplay(), 1, 0), 1, 0);
             grid.Controls.Add(Wrap(BuildBattery(), 2, 0), 2, 0);
             grid.Controls.Add(Wrap(BuildFanTest(), 0, 1), 0, 1);
-            grid.Controls.Add(Wrap(BuildKeyboard(), 1, 1), 1, 1);
-            grid.Controls.Add(Wrap(BuildAsus(), 2, 1), 2, 1);
+            var asus = Wrap(BuildAsus(), 2, 1);
+            grid.Controls.Add(asus, 1, 1);
+            grid.SetColumnSpan(asus, 2);
             Controls.Add(grid);
         }
 

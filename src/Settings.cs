@@ -13,7 +13,11 @@ namespace Fanatic
         public string ModelOverride;
         public int BatteryLimit;
         public string[] SeenUpdates;   // bildirilmiş/görülmüş güncellemeler; null = hiç kontrol edilmedi
-        public bool FirstRunDone;       // 0 = hiç ayarlanmadı, aksi halde 40..100   // elle girilen model; null = otomatik
+        public bool FirstRunDone;
+        public string RgbEffect;       // seçilen ışık efektinin kimliği; null = hiç seçilmedi
+        public int RgbPrimary;         // ARGB
+        public int RgbSecondary;
+        public double RgbSpeed;       // 0 = hiç ayarlanmadı, aksi halde 40..100   // elle girilen model; null = otomatik
 
         public static string DefaultPath()
         {
@@ -34,6 +38,8 @@ namespace Fanatic
             if (s.Mode < 0 || s.Mode > 2) s.Mode = AsusAcpi.ModeTurbo;
             if (s.ModelOverride != null && SystemInfo.NormalizeModel(s.ModelOverride) != s.ModelOverride) s.ModelOverride = null;
             if (s.BatteryLimit != 0 && (s.BatteryLimit < 40 || s.BatteryLimit > 100)) s.BatteryLimit = 0;
+            if (s.RgbEffect != null && RgbEffects.Find(s.RgbEffect) == null) s.RgbEffect = null;
+            if (s.RgbSpeed != 0 && (double.IsNaN(s.RgbSpeed) || s.RgbSpeed < 0.25 || s.RgbSpeed > 3)) s.RgbSpeed = 1;
             if (!ValidCurve(s.CpuCurve)) s.CpuCurve = null;
             if (!ValidCurve(s.GpuCurve)) s.GpuCurve = null;
             return s;

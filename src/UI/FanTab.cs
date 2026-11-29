@@ -18,10 +18,9 @@ namespace Fanatic.UI
         readonly bool curvesSupported;
 
         readonly FlatButton[] modeButtons = new FlatButton[3];
-        readonly StatTile cpuTempTile = new StatTile { Caption = "CPU SICAKLIĞI", Unit = "°C" };
-        readonly StatTile cpuFanTile = new StatTile { Caption = "CPU FANI", Unit = "RPM" };
-        readonly StatTile gpuTempTile = new StatTile { Caption = "GPU SICAKLIĞI", Unit = "°C" };
-        readonly StatTile gpuFanTile = new StatTile { Caption = "GPU FANI", Unit = "RPM" };
+        readonly RpmGauge cpuGauge = new RpmGauge { Title = "CPU" };
+        readonly RpmGauge gpuGauge = new RpmGauge { Title = "GPU", Accent = Theme.Gpu };
+        public event Action<int, int, int, int> Sampled;   // cpuRpm, gpuRpm, cpu°C, gpu°C
         readonly LiveChart rpmChart = new LiveChart(120) { Title = "Fan devri · son 2 dakika", AutoMax = true, MinMax = 5000 };
         readonly LiveChart tempChart = new LiveChart(120) { Title = "Sıcaklık · son 2 dakika", MinMax = 100 };
         CurveEditor cpuEditor, gpuEditor;
@@ -46,9 +45,9 @@ namespace Fanatic.UI
             tempChart.AddSeries("GPU", Theme.Gpu);
 
             var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, BackColor = Theme.Bg };
-            grid.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(104)));
-            grid.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(120)));
-            grid.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(220)));
+            grid.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(92)));
+            grid.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(244)));
+            grid.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(184)));
             grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             grid.Controls.Add(BuildModes(), 0, 0);
             grid.Controls.Add(BuildTiles(), 0, 1);
@@ -82,16 +81,15 @@ namespace Fanatic.UI
 
         Control BuildTiles()
         {
-            var row = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1, BackColor = Theme.Bg, Margin = new Padding(0, 0, 0, Theme.S(8)) };
-            var tiles = new[] { cpuTempTile, cpuFanTile, gpuTempTile, gpuFanTile };
-            for (int i = 0; i < 4; i++)
-            {
-                row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
-                tiles[i].Dock = DockStyle.Fill;
-                tiles[i].Margin = new Padding(i == 0 ? 0 : Theme.S(5), 0, i == 3 ? 0 : Theme.S(5), 0);
-                row.Controls.Add(tiles[i], i, 0);
-            }
-            return row;
+            var card = new Card { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, Theme.S(10)), Padding = new Padding(Theme.S(10)) };
+            var row = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Theme.Panel };
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            cpuGauge.Dock = gpuGauge.Dock = DockStyle.Fill;
+            row.Controls.Add(cpuGauge, 0, 0);
+            row.Controls.Add(gpuGauge, 1, 0);
+            card.Controls.Add(row);
+            return card;
         }
 
         Control BuildCharts()
@@ -273,10 +271,9 @@ namespace Fanatic.UI
         {
             peakCpu = Math.Max(peakCpu, cpuRpm);
             peakGpu = Math.Max(peakGpu, gpuRpm);
-            cpuTempTile.Set(cpuTemp < 0 ? "—" : cpuTemp.ToString(), "Windows termal bölgesi", TempColor(cpuTemp));
-            gpuTempTile.Set(gpuTemp < 0 ? "—" : gpuTemp.ToString(), "NVIDIA sürücüsü", TempColor(gpuTemp));
-            cpuFanTile.Set(cpuRpm < 0 ? "—" : cpuRpm.ToString(), peakCpu < 0 ? "" : "Oturum zirvesi: " + peakCpu + " RPM", Theme.Accent);
-            gpuFanTile.Set(gpuRpm < 0 ? "—" : gpuRpm.ToString(), peakGpu < 0 ? "" : "Oturum zirvesi: " + peakGpu + " RPM", Theme.Gpu);
+            cpuGauge.Set(cpuRpm, peakCpu, cpuTemp);
+            gpuGauge.Set(gpuRpm, peakGpu, gpuTemp);
+            if (Sampled != null) Sampled(cpuRpm, gpuRpm, cpuTemp, gpuTemp);
             rpmChart.Push(cpuRpm, gpuRpm);
             tempChart.Push(cpuTemp, gpuTemp);
             if (cpuEditor != null) { cpuEditor.CurrentTemp = cpuTemp; cpuEditor.Invalidate(); }

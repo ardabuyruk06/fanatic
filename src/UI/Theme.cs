@@ -21,6 +21,8 @@ namespace Fanatic.UI
         public static readonly Color Good = Color.FromArgb(0xC9, 0xC9, 0xCD);
         public static readonly Color Warn = Color.FromArgb(0xE2, 0xE2, 0xE5);
         public static readonly Color Bad = Color.FromArgb(0xFF, 0xFF, 0xFF);
+        public static readonly Color Rail = Color.FromArgb(0x0A, 0x0A, 0x0B);     // sol menü zemini
+        public static readonly Color Dim = Color.FromArgb(0x5C, 0x5C, 0x62);      // ikincil etiketler
 
         public static readonly Font Body = new Font("Segoe UI", 10f);
         public static readonly Font Small = new Font("Segoe UI", 8.5f);
@@ -29,6 +31,23 @@ namespace Fanatic.UI
         public static readonly Font Title = new Font("Segoe UI Semibold", 17f);
         public static readonly Font Big = new Font("Segoe UI Semibold", 22f);
         public static readonly Font Mono = MonoFont(9.5f);
+        public static readonly Font MonoSmall = MonoFont(8.5f);
+        public static readonly Font MonoBig = MonoFont(17f);
+        public static readonly Font Gauge = MonoFont(30f);
+        public static readonly Font Caps = new Font("Segoe UI Semibold", 8.5f);
+        public static readonly Font Display = new Font("Segoe UI Light", 30f);
+
+        // Harf aralıklı başlık (ör. F A N A T I C)
+        public static void DrawSpaced(Graphics g, string text, Font font, Color color, int x, int y, float spacing)
+        {
+            float cx = x;
+            foreach (var ch in text)
+            {
+                var s = ch.ToString();
+                TextRenderer.DrawText(g, s, font, new Point((int)cx, y), color, TextFormatFlags.NoPadding);
+                cx += TextRenderer.MeasureText(g, s, font, Size.Empty, TextFormatFlags.NoPadding).Width + spacing;
+            }
+        }
 
         public static Font MonoFont(float size)
         {
@@ -36,6 +55,8 @@ namespace Fanatic.UI
                 using (var f = new Font(name, size)) if (f.Name == name) return new Font(name, size);
             return new Font(FontFamily.GenericMonospace, size);
         }
+
+        public static readonly System.Globalization.CultureInfo Turkish = new System.Globalization.CultureInfo("tr-TR");
 
         public static float ScaleFactor = 1f;
         public static int S(float v) { return (int)Math.Round(v * ScaleFactor); }
@@ -100,7 +121,10 @@ namespace Fanatic.UI
         {
             e.Graphics.Clear(Parent != null ? Parent.BackColor : Theme.Bg);
             Theme.Prepare(e.Graphics);
-            Theme.Fill(e.Graphics, new Rectangle(0, 0, Width - 1, Height - 1), Fill, Theme.S(12));
+            var r = new Rectangle(0, 0, Width - 1, Height - 1);
+            Theme.Fill(e.Graphics, r, Fill, Theme.S(8));
+            using (var p = Logo.RoundedRect(r, Theme.S(8)))
+            using (var pen = new Pen(Theme.Border)) e.Graphics.DrawPath(pen, p);
         }
     }
 
@@ -137,9 +161,9 @@ namespace Fanatic.UI
             Color fill = Primary ? AccentColor : selected ? Theme.Mix(Theme.Panel2, AccentColor, 0.18f) : Theme.Panel2;
             if (hover && Enabled) fill = Theme.Mix(fill, Color.White, 0.08f);
             if (!Enabled) fill = Theme.Mix(fill, Theme.Bg, 0.5f);
-            Theme.Fill(g, r, fill, Theme.S(8));
+            Theme.Fill(g, r, fill, Theme.S(6));
             if (selected)
-                using (var p = Logo.RoundedRect(new RectangleF(1, 1, Width - 3, Height - 3), Theme.S(8)))
+                using (var p = Logo.RoundedRect(new RectangleF(1, 1, Width - 3, Height - 3), Theme.S(6)))
                 using (var pen = new Pen(AccentColor, Theme.S(2)))
                     g.DrawPath(pen, p);
 
