@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com 'sha256-UI1qXO+hej3CY8HZTppdvgAPrjh8vceEWKolHyF9Ud8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Does Armoury Crate run after you close it? | Fanatic</title>
+  <meta name="description" content="With its window closed, ArmouryCrateControlInterface can keep running and re-apply a performance mode. Fanatic warns you when it sees this.">
+  <meta name="theme-color" content="#070707">
+  <link rel="canonical" href="https://KULLANICI.github.io/fanatic/case-studies/background-service.html">
+  <link rel="alternate" hreflang="en" href="https://KULLANICI.github.io/fanatic/case-studies/background-service.html">
+  <link rel="alternate" hreflang="tr" href="https://KULLANICI.github.io/fanatic/tr/vaka-calismalari/arka-plan-servisi.html">
+  <link rel="alternate" hreflang="x-default" href="https://KULLANICI.github.io/fanatic/case-studies/background-service.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fanatic">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="tr_TR">
+  <meta property="og:title" content="Does Armoury Crate run after you close it? | Fanatic">
+  <meta property="og:description" content="With its window closed, ArmouryCrateControlInterface can keep running and re-apply a performance mode. Fanatic warns you when it sees this.">
+  <meta property="og:url" content="https://KULLANICI.github.io/fanatic/case-studies/background-service.html">
+  <meta property="og:image" content="https://KULLANICI.github.io/fanatic/img/screenshot.png">
+  <meta property="og:image:width" content="1220">
+  <meta property="og:image:height" content="900">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Does Armoury Crate run after you close it? | Fanatic">
+  <meta name="twitter:description" content="With its window closed, ArmouryCrateControlInterface can keep running and re-apply a performance mode. Fanatic warns you when it sees this.">
+  <meta name="twitter:image" content="https://KULLANICI.github.io/fanatic/img/screenshot.png">
+  <link rel="icon" href="../favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>(function(d,w){var C={graphite:'#070707',white:'#eff0f1',red:'#ffffff'},t;try{t=localStorage.getItem('fanatic-theme')}catch(e){}if(!/^(graphite|white|red)$/.test(t))t=matchMedia('(prefers-color-scheme: light)').matches?'white':'graphite';w.__setTheme=function(n,s){d.dataset.theme=n;var m=d.querySelector('meta[name=theme-color]');if(m)m.content=C[n];if(s)try{localStorage.setItem('fanatic-theme',n)}catch(e){}};w.__setTheme(t);if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('js');setTimeout(function(){if(!w.__fanReady)d.classList.remove('js')},4000)}})(document.documentElement,window)</script>
+  <link rel="stylesheet" href="../style.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://KULLANICI.github.io/fanatic/"}, {"@type": "ListItem", "position": 2, "name": "Case studies", "item": "https://KULLANICI.github.io/fanatic/case-studies/"}, {"@type": "ListItem", "position": 3, "name": "Background service", "item": "https://KULLANICI.github.io/fanatic/case-studies/background-service.html"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Window closed, process still running", "inLanguage": "en", "datePublished": "2026-11-28", "dateModified": "2026-11-30", "mainEntityOfPage": "https://KULLANICI.github.io/fanatic/case-studies/background-service.html", "author": {"@type": "Organization", "name": "Fanatic"}}</script>
+</head>
+<body>
+  <a class="topbar" data-download href="../thanks.html"><span>Fanatic 1.0</span> · <span>free</span> · <b>Download →</b></a>
+  <header class="nav">
+    <a class="brand" href="../index.html"><img src="../img/logo.svg" alt="" width="28" height="28"> Fanatic</a>
+    <nav aria-label="Main menu">
+      <a class="hide-s" href="../index.html#features">Features</a>
+      <a class="hide-s" href="./">Case studies</a>
+      <a class="hide-s" href="../index.html#faq">FAQ</a>
+      <a class="hide-s" href="../privacy.html">Privacy</a>
+      <div class="tools"><div class="lang" role="group" aria-label="Language"><span aria-current="true">EN</span><i>/</i><a href="../tr/vaka-calismalari/arka-plan-servisi.html" hreflang="tr" lang="tr" title="Türkçe">TR</a></div><div class="themes" role="group" aria-label="Theme"><button type="button" data-theme-set="graphite" aria-pressed="false" title="Graphite" aria-label="Graphite"><i class="sw"></i><span class="tx">Graphite</span></button><button type="button" data-theme-set="white" aria-pressed="false" title="White Graphite" aria-label="White Graphite"><i class="sw"></i><span class="tx">White</span></button><button type="button" data-theme-set="red" aria-pressed="false" title="Line Signal Red" aria-label="Line Signal Red"><i class="sw"></i><span class="tx">Red</span></button></div></div>
+      <a class="btn btn-small" data-download href="../thanks.html"><span>Download</span></a>
+    </nav>
+  </header>
+
+  <main id="top" class="page"><div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="./">Case studies</a></li><li><span aria-current="page">Background service</span></li></ol></nav>
+    <article class="prose">
+    <p class="kicker mono">Case study 03 · TUF Gaming F15 FX506HC</p>
+    <h1>Window closed, process still running</h1>
+    <p class="lead">You closed Armoury Crate. A process tied to it can keep running anyway.</p>
+    <div class="facts mono"><div><b>Closed</b><span>Armoury Crate window</span></div><div><b>Running</b><span>ArmouryCrateControlInterface</span></div><div><b>Warning</b><span>Fanatic shows this</span></div></div>
+    <section class="reveal"><h2><span class="no mono">01</span>Problem</h2><p>You pick a performance mode in Fanatic and a few seconds later it seems to revert. The Armoury Crate window is closed, so you do not expect a conflict.</p></section><section class="reveal"><h2><span class="no mono">02</span>What we measured</h2><p>With the window closed, we looked at the running processes. <strong>ArmouryCrateControlInterface</strong> was still running. This process can re-apply a mode even after the Armoury Crate interface is closed.</p></section><section class="reveal"><h2><span class="no mono">03</span>Result</h2><p>Two programs can overwrite each other silently: you pick one mode and the background process applies another. When Fanatic sees this process it <strong>warns you</strong>, so you do not have to hunt for the cause.</p><p>Fanatic itself runs no background service. When you quit it, nothing keeps running.</p></section><section class="reveal"><h2><span class="no mono">04</span>Lesson</h2><p>Closing an app's window does not mean it stopped running. To know which program is applying the mode, look at the background processes.</p></section>
+    </article>
+    <aside class="related prose"><h2>Related pages</h2><ul><li><a href="fx506hc-fan-curve.html">FX506HC fan curve <span>→</span></a></li><li><a href="hidden-updates.html">Hidden updates <span>→</span></a></li><li><a href="../index.html#faq">FAQ: G-Helper and Armoury Crate together? <span>→</span></a></li><li><a href="../index.html#compare">Compared: without Armoury Crate <span>→</span></a></li><li><a href="../thanks.html">First-run steps <span>→</span></a></li></ul></aside>
+    <div class="page-cta"><a class="btn" data-download href="../thanks.html"><span>Download Fanatic.exe</span></a><a class="btn btn-ghost" href="./"><span>All case studies</span></a></div>
+  </div></main>
+
+  <footer>
+    <div class="foot-grid">
+      <div><h4>Fanatic</h4><p>A free, single-file fan and update tool for ASUS laptops. Windows 10/11 · MIT license.</p></div>
+      <div><h4>Pages</h4><ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../index.html#features">Features</a></li>
+        <li><a href="../index.html#light">Light</a></li>
+        <li><a href="../index.html#compare">Compared</a></li>
+        <li><a href="../index.html#honest">An honest note</a></li>
+        <li><a href="./">Case studies</a></li>
+        <li><a href="../index.html#faq">FAQ</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+      </ul></div>
+      <div><h4>Case studies</h4><ul>
+        <li><a href="fx506hc-fan-curve.html">FX506HC fan curve</a></li>
+        <li><a href="hidden-updates.html">Hidden updates</a></li>
+        <li><a href="background-service.html">Background service</a></li>
+      </ul>
+      <h4 style="margin-top:20px">Project</h4><ul>
+        <li><a href="https://github.com/KULLANICI/fanatic" target="_blank" rel="noopener noreferrer">Source code</a></li>
+        <li><a href="https://github.com/KULLANICI/fanatic/releases" target="_blank" rel="noopener noreferrer">Releases</a></li>
+        <li><a href="https://github.com/KULLANICI/fanatic/discussions" target="_blank" rel="noopener noreferrer">Discussions</a></li>
+        <li><a href="https://github.com/KULLANICI/fanatic/issues" target="_blank" rel="noopener noreferrer">Report an issue</a></li>
+      </ul></div>
+    </div>
+    <p>Fanatic is an independent, open-source project (MIT). ASUS, TUF, ROG and Armoury Crate are trademarks of ASUSTeK Computer Inc. Fanatic is not affiliated with or endorsed by ASUS.</p>
+  </footer>
+  <div class="mbar"><a class="btn" data-download href="../thanks.html"><span>Download Fanatic.exe</span></a></div>
+  <script defer src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script defer src="../main.js"></script>
+</body>
+</html>

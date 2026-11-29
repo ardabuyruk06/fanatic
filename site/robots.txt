@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /fanatic/tesekkurler.html
+Disallow: /fanatic/thanks.html
+Disallow: /fanatic/tr/tesekkurler.html
 
 Sitemap: https://KULLANICI.github.io/fanatic/sitemap.xml

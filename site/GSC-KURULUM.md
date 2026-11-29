@@ -9,5 +9,5 @@
 6. Sol menüden **Site haritaları**'na git, `sitemap.xml` yaz ve **Gönder**'e bas.
 
 Notlar:
-- Önce projedeki `KULLANICI` ifadesini her yerde kendi kullanıcı adınla değiştir (HTML dosyaları, `main.js`, `sitemap.xml`, `robots.txt`). Aksi halde sitemap yanlış adresleri gösterir.
-- GitHub Pages proje sitelerinde `robots.txt` alan adının kökünde değil `/fanatic/` altında durur, Google bunu okumaz. `tesekkurler.html` ve `404.html` bu yüzden ayrıca sayfa içindeki `noindex` etiketiyle korunur. Sitemap'i Search Console'dan göndermek yeterlidir.
+- Önce projedeki `KULLANICI` ifadesini her yerde kendi kullanıcı adınla değiştir (HTML dosyaları, `tr/` altındakiler dahil, `main.js`, `sitemap.xml`, `robots.txt`). Aksi halde sitemap yanlış adresleri gösterir.
+- GitHub Pages proje sitelerinde `robots.txt` alan adının kökünde değil `/fanatic/` altında durur, Google bunu okumaz. `thanks.html`, `tr/tesekkurler.html` ve `404.html` bu yüzden ayrıca sayfa içindeki `noindex` etiketiyle korunur. Sitemap'i Search Console'dan göndermek yeterlidir. Site iki dillidir (İngilizce kökte, Türkçe `tr/` altında); sitemap her sayfa için hreflang karşılıklarını içerir.
