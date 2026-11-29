@@ -20,11 +20,17 @@ namespace Fanatic
 
             // .NET Framework 4 varsayılan olarak TLS 1.2 kullanmaz; ASUS sunucusu bunu ister.
             ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
+
+            // Arayüz dili: kayıtlı ayar (varsayılan İngilizce). FANATIC_LANG=en|tr ortam değişkeni ayarı geçersiz kılar
+            // (ör. ekran görüntülerini iki dilde almak için); başka değerler yok sayılır.
+            var env = Environment.GetEnvironmentVariable("FANATIC_LANG");
+            L.Lang = env == "en" || env == "tr" ? env : Settings.Load(Settings.DefaultPath()).Language;
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.ThreadException += delegate (object s, System.Threading.ThreadExceptionEventArgs e)
             {
-                MessageBox.Show("Beklenmeyen bir hata oluştu:\r\n\r\n" + e.Exception.Message, "Fanatic", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(L.F("Beklenmeyen bir hata oluştu:\r\n\r\n{0}", e.Exception.Message), "Fanatic", MessageBoxButtons.OK, MessageBoxIcon.Error);
             };
             bool capture = args.Length >= 2 && args[0] == "--capture";
             if (capture)
@@ -39,8 +45,17 @@ namespace Fanatic
             }
 
             // Tek kopya: Fanatic zaten çalışıyorsa (ör. tepside) onu öne getir ve çık.
+            // --restart (dil değişince): eski kopya kapanana kadar en fazla 10 sn bekle, sonra devam et.
             bool first;
-            using (var mutex = new Mutex(true, @"Local\Fanatic.TekKopya", out first))
+            Mutex mutex;
+            if (Array.IndexOf(args, "--restart") >= 0)
+            {
+                mutex = new Mutex(false, @"Local\Fanatic.TekKopya");
+                try { first = mutex.WaitOne(10000); }
+                catch (AbandonedMutexException) { first = true; }   // eski kopya bırakmadan çıktı: sahiplik bizde
+            }
+            else mutex = new Mutex(true, @"Local\Fanatic.TekKopya", out first);
+            using (mutex)
             using (var showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Fanatic.Goster"))
             {
                 if (!first)

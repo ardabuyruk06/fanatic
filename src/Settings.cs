@@ -18,6 +18,7 @@ namespace Fanatic
         public int RgbPrimary;         // ARGB
         public int RgbSecondary;
         public double RgbSpeed;       // 0 = hiç ayarlanmadı, aksi halde 40..100   // elle girilen model; null = otomatik
+        public string Language;        // arayüz dili: "en" ya da "tr"; null/geçersiz -> "en"
 
         public static string DefaultPath()
         {
@@ -33,8 +34,9 @@ namespace Fanatic
             }
             catch (Exception)
             {
-                return new Settings();
+                return new Settings { Language = "en" };
             }
+            if (s.Language != "en" && s.Language != "tr") s.Language = "en";
             if (s.Mode < 0 || s.Mode > 2) s.Mode = AsusAcpi.ModeTurbo;
             if (s.ModelOverride != null && SystemInfo.NormalizeModel(s.ModelOverride) != s.ModelOverride) s.ModelOverride = null;
             if (s.BatteryLimit != 0 && (s.BatteryLimit < 40 || s.BatteryLimit > 100)) s.BatteryLimit = 0;

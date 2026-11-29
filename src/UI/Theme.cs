@@ -56,7 +56,10 @@ namespace Fanatic.UI
             return new Font(FontFamily.GenericMonospace, size);
         }
 
-        public static readonly System.Globalization.CultureInfo Turkish = new System.Globalization.CultureInfo("tr-TR");
+        // Büyük harfe çevirme kültürü: seçili dile göre (Türkçede i -> İ, İngilizcede i -> I).
+        static readonly System.Globalization.CultureInfo TrCulture = new System.Globalization.CultureInfo("tr-TR");
+        static readonly System.Globalization.CultureInfo EnCulture = new System.Globalization.CultureInfo("en-US");
+        public static System.Globalization.CultureInfo Turkish { get { return L.Lang == "tr" ? TrCulture : EnCulture; } }
 
         public static float ScaleFactor = 1f;
         public static int S(float v) { return (int)Math.Round(v * ScaleFactor); }

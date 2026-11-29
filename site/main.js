@@ -8,7 +8,26 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-// İndirme bağlantıları HTML'de tesekkurler.html'e gider; kaynak kodu bağlantıları buradan
+const LANG = document.documentElement.lang === 'tr' ? 'tr' : 'en';
+const STR = {
+  en: { src: 'Source', notSet: 'The download link is not set up yet.', started: 'The download has started. If it did not, use the link below.' },
+  tr: { src: 'Kaynak', notSet: 'İndirme bağlantısı henüz ayarlanmadı.', started: 'İndirme başladı. Başlamadıysa aşağıdaki bağlantıyı kullan.' },
+}[LANG];
+// Sitenin kökü (main.js her zaman kökte durur): yorumlar.json buradan çözülür
+const mainScript = $('script[src$="main.js"]');
+const ROOT = mainScript ? new URL('.', mainScript.src) : new URL('./', location.href);
+
+// Tema anahtarı: seçimi localStorage'a yazar (başarısız olursa yalnızca bu oturumda geçerli)
+const themeBtns = $$('[data-theme-set]');
+const syncThemeBtns = () => themeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeSet === document.documentElement.dataset.theme)));
+themeBtns.forEach((b) => b.addEventListener('click', () => {
+  if (window.__setTheme) window.__setTheme(b.dataset.themeSet, true);
+  else document.documentElement.dataset.theme = b.dataset.themeSet;
+  syncThemeBtns();
+}));
+syncThemeBtns();
+
+// İndirme bağlantıları HTML'de thanks sayfasına gider; kaynak kodu bağlantıları buradan
 $$('[data-repo-link]').forEach((a) => { a.href = `https://github.com/${REPO}`; });
 
 // Lenis ile yumuşak kaydırma (hareket azaltma tercihi açıksa kapalı)
@@ -24,7 +43,7 @@ $$('a[href^="#"]').forEach((a) => {
     const target = id.length > 1 && $(id);
     if (!target) return;
     e.preventDefault();
-    if (lenis) lenis.scrollTo(target, { offset: id === '#canli' ? 0 : -106 });
+    if (lenis) lenis.scrollTo(target, { offset: id === '#live' ? 0 : -106 });
     else target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
   });
 });
@@ -82,7 +101,7 @@ function initHome() {
   const fanA = $('.fan-a'), fanB = $('.fan-b');
   const letters = $$('.wm .l');
   const glow = $('.glow');
-  const stage = $('#canli');
+  const stage = $('#live');
   const rpmNum = $('#rpmNum');
   const gPath = $('#gPath');
   const s1 = $('.s1'), s2 = $('.s2');
@@ -211,9 +230,9 @@ function fade(to, done) {
 }
 
 // Yorumlar: yorumlar.json doluysa kartları çizer, boşsa HTML'deki boş durum kalır
-const yBox = $('#yorumlar');
+const yBox = $('#reviews-box');
 if (yBox) {
-  fetch('yorumlar.json', { cache: 'no-cache' })
+  fetch(new URL('yorumlar.json', ROOT), { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : []))
     .then((list) => {
       if (!Array.isArray(list)) return;
@@ -232,7 +251,7 @@ if (yBox) {
         card.append(q, by);
         if (typeof y.kaynak === 'string' && /^https:\/\//.test(y.kaynak)) {
           const a = document.createElement('a');
-          a.href = y.kaynak; a.textContent = 'Kaynak'; a.rel = 'noopener noreferrer'; a.target = '_blank';
+          a.href = y.kaynak; a.textContent = STR.src; a.rel = 'noopener noreferrer'; a.target = '_blank';
           a.className = 'yorum-by';
           card.append(a);
         }
@@ -243,19 +262,19 @@ if (yBox) {
     .catch(() => {});
 }
 
-// Teşekkürler sayfası: indirmeyi kısa bir gecikmeyle başlatır
-const thanks = $('#tesekkur');
+// Teşekkür sayfası: indirmeyi kısa bir gecikmeyle başlatır
+const thanks = $('#thanks');
 if (thanks && REPO.includes('KULLANICI')) {
   // Güvenlik: gerçek GitHub adı girilmeden hiçbir yerden exe indirilmesin (başkası o adı alabilir).
   const st = $('#dlState');
-  if (st) st.textContent = 'İndirme bağlantısı henüz ayarlanmadı.';
+  if (st) st.textContent = STR.notSet;
   $$('[data-exe]').forEach((a) => { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); });
 } else if (thanks) {
   const url = `https://github.com/${REPO}/releases/latest/download/Fanatic.exe`;
   $$('[data-exe]').forEach((a) => { a.href = url; });
   setTimeout(() => {
     const st = $('#dlState');
-    if (st) st.textContent = 'İndirme başladı. Başlamadıysa aşağıdaki bağlantıyı kullan.';
+    if (st) st.textContent = STR.started;
     window.location.href = url;
   }, 1500);
 }
