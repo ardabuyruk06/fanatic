@@ -54,7 +54,21 @@ Fanatic bu ikisine dürüstçe cevap veriyor.
 
 **Sistem tepsisi:** Pencereyi küçültünce Fanatic tepsiye iner ve sensör okumayı durdurur. Sağ tık menüsünden Sessiz / Dengeli / Turbo arasında geçiş yapabilirsiniz.
 
-Kısayollar: `Ctrl+1` Fan, `Ctrl+2` Güncellemeler, `Ctrl+3` Sistem.
+**Işık**
+- 26 klavye efekti: klavyenin kendi modları (Sabit, Nefes, Renk döngüsü, Gökkuşağı, Flaş) ve Fanatic'in ürettiği efektler (Gökkuşağı akışı, Ateş, Okyanus, Aurora, Synthwave, Matrix, Sıcaklık haritası ve dahası).
+- Canlı klavye önizlemesi, ana/ikinci renk, hız ve parlaklık. Seçim kaydedilir ve açılışta geri gelir.
+- TUF modeller ACPI ile (FX506HC'de test edildi), ROG/Strix/Zephyrus modeller USB Aura ile (henüz gerçek cihazda test edilmedi).
+
+![Fanatic ışık sekmesi](assets/screenshot-light.png)
+
+**Güncelleme bildirimi ve güvenli indirme**
+- Liste açılışta ve tepsideyken 6 saatte bir ASUS'tan yeniden çekilir; yeni bir sürüm çıkınca bildirim gelir.
+- İndirme her zaman izin penceresinden geçer: dosya adı, boyut, kaynak sunucu ve hedef gösterilir.
+- Yalnızca ASUS'un indirme sunucularından, https ile; SHA-256 özeti doğrulanır (BIOS'ta zorunlu). Dosya İndirilenler\Fanatic klasörüne iner, hiçbir zaman çalıştırılmaz.
+
+**Başlangıç:** İlk açılışta Fanatic Windows ile birlikte tepside başlayacak şekilde ayarlanır (Sistem sekmesinden kapatılabilir). Aynı anda tek kopya çalışır.
+
+Kısayollar: `Ctrl+1` Fan, `Ctrl+2` Güncellemeler, `Ctrl+3` Işık, `Ctrl+4` Sistem.
 
 ![Fanatic sistem sekmesi](assets/screenshot-system.png)
 
@@ -74,7 +88,9 @@ Ayarlar `%AppData%\Fanatic\ayarlar.json` dosyasında tutulur. Yönetici izni ger
 | Modele özel güncelleme listesi   | Var           | Bazı modellerde boş | Var                    |
 | Fan eğrisi desteğini test eder   | —             | Hayır               | Evet                   |
 | Canlı RPM geçmişi ve zirve       | —             | Anlık değer         | 2 dakikalık grafik     |
-| RGB, batarya limiti, GPU modları | Var           | Var                 | Yok (bilinçli olarak)  |
+| Klavye RGB efektleri             | Var           | Var                 | 26 efekt, canlı önizleme |
+| Batarya şarj sınırı              | Var           | Var                 | Var                    |
+| Güncelleme bildirimi + doğrulamalı indirme | Var | Yok         | Var (SHA-256)          |
 
 Fanatic bir G-Helper klonu değil. Daha az şey yapar, ama yaptığını doğru yapar ve donanımın sınırını gizlemez.
 
@@ -103,7 +119,11 @@ Windows'un içindeki C# derleyicisi yeterlidir. .NET SDK, Visual Studio veya NuG
 | `src/AsusUpdates.cs`  | ASUS destek API'sinden BIOS ve sürücü listesi            |
 | `src/Sensors.cs`      | CPU (Windows termal bölgesi) ve GPU (nvidia-smi) sıcaklığı |
 | `src/FanCurve.cs`     | Fan eğrisi doğrulama                                     |
-| `src/UI/`             | Arayüz                                                   |
+| `src/SafeDownload.cs` | İzinli, doğrulamalı ASUS indirmesi                       |
+| `src/UpdateTracker.cs`| Yeni güncellemeleri ayırt etme (bildirim için)           |
+| `src/KeyboardRgb.cs`  | RGB efektleri, motor ve TUF ACPI arka ucu                |
+| `src/AuraHid.cs`      | ROG Aura USB arka ucu (test edilmedi)                    |
+| `src/UI/`             | Arayüz (sol menü, kadranlar, Işık sekmesi, indirme izni) |
 | `site/`               | Tanıtım sitesi                                           |
 
 ## Lisans

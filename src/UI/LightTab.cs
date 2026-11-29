@@ -56,10 +56,12 @@ namespace Fanatic.UI
 
             previewTimer.Tick += delegate
             {
+                var form = FindForm();
+                if (!Visible || Parent == null || form == null || !form.Visible) return;   // görünmüyorken çizme
                 var ctx = new RgbContext { Primary = primary, Secondary = secondary, Speed = speed, CpuTemp = lastTemp };
                 preview.KeyColor = current.Frame(clock.Elapsed.TotalSeconds, ctx);
             };
-            VisibleChanged += delegate { if (Visible) previewTimer.Start(); else previewTimer.Stop(); };
+            previewTimer.Start();
             RefreshState();
         }
 

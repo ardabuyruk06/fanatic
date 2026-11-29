@@ -13,6 +13,7 @@ namespace Fanatic
             try
             {
                 int best = -1;
+                lock (CpuSearcher)   // fan örnekleyicisi ve RGB motoru aynı sorguyu kullanıyor
                 using (var col = CpuSearcher.Get())
                     foreach (ManagementObject o in col)
                         using (o) best = Math.Max(best, KelvinToCelsius(Convert.ToInt32(o["Temperature"])));
