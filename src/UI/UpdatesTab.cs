@@ -95,6 +95,7 @@ namespace Fanatic.UI
             list.DoubleClick += delegate { OpenSelected(); };
             list.Resize += delegate { FitColumns(); };
             Theme.DoubleBuffer(list);
+            Theme.DarkScroll(list);
 
             var listHost = new Card { Dock = DockStyle.Fill, Padding = new Padding(Theme.S(6)) };
             listHost.Controls.Add(list);
@@ -106,8 +107,12 @@ namespace Fanatic.UI
 
         void FitColumns()
         {
-            int others = list.Columns[1].Width + list.Columns[2].Width + list.Columns[3].Width;
-            list.Columns[0].Width = Math.Max(Theme.S(200), list.ClientSize.Width - others - 2);
+            // Sütunlar liste genişliğine oranla: uyarı paneli açılıp liste daralınca yatay kaydırma çıkmasın.
+            int w = list.ClientSize.Width - Theme.S(24);
+            list.Columns[2].Width = Math.Max(Theme.S(106), w * 13 / 100);
+            list.Columns[3].Width = Math.Max(Theme.S(88), w * 11 / 100);
+            list.Columns[1].Width = Math.Max(Theme.S(110), w * 22 / 100);
+            list.Columns[0].Width = w - list.Columns[1].Width - list.Columns[2].Width - list.Columns[3].Width;
         }
 
         // Elle girilen model değişince: liste yeni modelle yeniden alınır.

@@ -49,6 +49,7 @@ namespace Fanatic.UI
             list.WrapContents = false;
             list.AutoScroll = true;
             list.BackColor = Theme.Rail;
+            Theme.DarkScroll(list);
 
             Controls.Add(list);
             Controls.Add(bottom);

@@ -100,6 +100,16 @@ namespace Fanatic.UI
             catch (Exception) { }
         }
 
+        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+        static extern int SetWindowTheme(IntPtr hwnd, string app, string idList);
+
+        // Koyu kaydırma çubukları ve liste başlıkları (Windows 10 1809 ve sonrası).
+        public static void DarkScroll(Control c)
+        {
+            EventHandler apply = delegate { try { SetWindowTheme(c.Handle, "DarkMode_Explorer", null); } catch (Exception) { } };
+            if (c.IsHandleCreated) apply(c, EventArgs.Empty); else c.HandleCreated += apply;
+        }
+
         public static void DoubleBuffer(Control c)
         {
             typeof(Control).GetProperty("DoubleBuffered", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
