@@ -17,9 +17,9 @@ namespace Fanatic.UI
         readonly Card biosCard = new Card();
         readonly Label biosTitle = new Label();
         readonly Label biosDetail = new Label();
-        readonly FlatButton biosDownload = new FlatButton("BIOS'u indir") { Primary = true, Width = Theme.S(140), Visible = false };
-        readonly FlatButton refresh = new FlatButton("Yenile");
-        readonly FlatButton download = new FlatButton("İndir…") { Width = Theme.S(150), Enabled = false };
+        readonly FlatButton biosDownload = new FlatButton(L.T("BIOS'u indir")) { Primary = true, Width = Theme.S(140), Visible = false };
+        readonly FlatButton refresh = new FlatButton(L.T("Yenile"));
+        readonly FlatButton download = new FlatButton(L.T("İndir…")) { Width = Theme.S(150), Enabled = false };
         readonly Label info = new Label();
         readonly ListView list = new ListView();
         UpdateItem latestBios;
@@ -49,7 +49,7 @@ namespace Fanatic.UI
             biosDetail.BackColor = Color.Transparent;
             biosDetail.ForeColor = Theme.Muted;
             biosDetail.Location = new Point(Theme.S(18), Theme.S(50));
-            biosDetail.Text = "Kurulu sürüm: " + (installedBios < 0 ? "okunamadı" : installedBios.ToString());
+            biosDetail.Text = L.F("Kurulu sürüm: {0}", installedBios < 0 ? L.T("okunamadı") : installedBios.ToString());
             biosDownload.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             biosDownload.Location = new Point(biosCard.Width - biosDownload.Width - Theme.S(18), Theme.S(28));
             biosDownload.Click += delegate { if (latestBios != null) Download(latestBios); };
@@ -64,7 +64,7 @@ namespace Fanatic.UI
             info.Dock = DockStyle.Fill;
             info.ForeColor = Theme.Muted;
             info.TextAlign = ContentAlignment.MiddleLeft;
-            info.Text = "Model: " + (model == "" ? "okunamadı" : model);
+            info.Text = L.F("Model: {0}", model == "" ? L.T("okunamadı") : model);
             refresh.Click += delegate { LoadUpdates(); };
             download.Click += delegate { OpenSelected(); };
             bar.Controls.Add(info);
@@ -84,10 +84,10 @@ namespace Fanatic.UI
             list.ForeColor = Theme.Text;
             list.Font = Theme.Body;
             list.OwnerDraw = true;
-            list.Columns.Add("Başlık", Theme.S(420));
-            list.Columns.Add("Sürüm", Theme.S(170));
-            list.Columns.Add("Tarih", Theme.S(110));
-            list.Columns.Add("Boyut", Theme.S(100));
+            list.Columns.Add(L.T("Başlık"), Theme.S(420));
+            list.Columns.Add(L.T("Sürüm"), Theme.S(170));
+            list.Columns.Add(L.T("Tarih"), Theme.S(110));
+            list.Columns.Add(L.T("Boyut"), Theme.S(100));
             list.DrawColumnHeader += DrawHeader;
             list.DrawItem += delegate (object s, DrawListViewItemEventArgs e) { e.DrawDefault = false; };
             list.DrawSubItem += DrawCell;
@@ -117,7 +117,7 @@ namespace Fanatic.UI
             model = newModel;
             lastLoaded = DateTime.MinValue;
             info.ForeColor = Theme.Muted;
-            info.Text = "Model: " + (model == "" ? "okunamadı" : model);
+            info.Text = L.F("Model: {0}", model == "" ? L.T("okunamadı") : model);
             if (Parent != null) LoadUpdates();
         }
 
@@ -132,14 +132,14 @@ namespace Fanatic.UI
             if (busy) return;
             if (model == "")
             {
-                info.Text = "Laptop modeli okunamadı; ASUS'tan liste alınamıyor.";
+                info.Text = L.T("Laptop modeli okunamadı; ASUS'tan liste alınamıyor.");
                 info.ForeColor = Theme.Bad;
                 return;
             }
             busy = true;
             refresh.Enabled = false;
             info.ForeColor = Theme.Muted;
-            info.Text = "ASUS'tan " + model + " için güncellemeler alınıyor…";
+            info.Text = L.F("ASUS'tan {0} için güncellemeler alınıyor…", model);
             string requested = model;   // sonuç gelene kadar model değişirse eski sonuç gösterilmez
             var worker = new BackgroundWorker();
             worker.DoWork += delegate (object s, DoWorkEventArgs e)
@@ -192,13 +192,13 @@ namespace Fanatic.UI
             {
                 info.ForeColor = Theme.Bad;
                 info.Text = drivers.Error ?? bios.Error;
-                status("Güncellemeler alınamadı. İnternet bağlantınızı kontrol edip Yenile'ye basın.", Theme.Bad);
+                status(L.T("Güncellemeler alınamadı. İnternet bağlantınızı kontrol edip Yenile'ye basın."), Theme.Bad);
             }
             else
             {
                 info.ForeColor = Theme.Muted;
-                info.Text = model + " · " + drivers.Items.Count + " sürücü, " + bios.Items.Count + " BIOS dosyası · " + DateTime.Now.ToString("HH:mm") + " itibarıyla";
-                status("Güncelleme listesi ASUS'tan alındı.", Theme.Good);
+                info.Text = L.F("{0} · {1} sürücü, {2} BIOS dosyası · {3} itibarıyla", model, drivers.Items.Count, bios.Items.Count, DateTime.Now.ToString("HH:mm"));
+                status(L.T("Güncelleme listesi ASUS'tan alındı."), Theme.Good);
             }
         }
 
@@ -206,27 +206,27 @@ namespace Fanatic.UI
         {
             if (latestBios == null)
             {
-                biosTitle.Text = "BIOS bilgisi alınamadı";
+                biosTitle.Text = L.T("BIOS bilgisi alınamadı");
                 biosTitle.ForeColor = Theme.Bad;
-                biosDetail.Text = error ?? "ASUS bu model için BIOS listesi döndürmedi.";
+                biosDetail.Text = error ?? L.T("ASUS bu model için BIOS listesi döndürmedi.");
                 biosDownload.Visible = false;
                 return;
             }
             int latest = latestBios.VersionNumber();
             if (installedBios < 0)
             {
-                biosTitle.Text = "Kurulu BIOS sürümü okunamadı";
+                biosTitle.Text = L.T("Kurulu BIOS sürümü okunamadı");
                 biosTitle.ForeColor = Theme.Text;
-                biosDetail.Text = "En yeni: " + latest + " (" + latestBios.ReleaseDate + "). BIOS ekranından elle karşılaştırın.";
+                biosDetail.Text = L.F("En yeni: {0} ({1}). BIOS ekranından elle karşılaştırın.", latest, latestBios.ReleaseDate);
                 biosDownload.Visible = true;
                 biosDownload.Location = new Point(biosCard.Width - biosDownload.Width - Theme.S(18), Theme.S(28));
                 return;
             }
             bool upToDate = installedBios >= latest;
-            biosTitle.Text = upToDate ? "✓  BIOS güncel" : "BIOS güncellemesi var";
+            biosTitle.Text = upToDate ? L.T("✓  BIOS güncel") : L.T("BIOS güncellemesi var");
             biosTitle.ForeColor = upToDate ? Theme.Good : Theme.Accent;
-            biosDetail.Text = "Kurulu: " + (installedBios < 0 ? "okunamadı" : installedBios.ToString()) +
-                              "   ·   En yeni: " + latest + " (" + latestBios.ReleaseDate + ", " + latestBios.FileSize + ")";
+            biosDetail.Text = L.F("Kurulu: {0}   ·   En yeni: {1} ({2}, {3})", installedBios < 0 ? L.T("okunamadı") : installedBios.ToString(),
+                              latest, latestBios.ReleaseDate, latestBios.FileSize);
             biosDownload.Visible = !upToDate;
             biosDownload.Location = new Point(biosCard.Width - biosDownload.Width - Theme.S(18), Theme.S(28));
         }
@@ -243,7 +243,7 @@ namespace Fanatic.UI
         {
             if (!SafeDownload.IsAllowedUrl(item.Url))
             {
-                status("Bu dosyanın bağlantısı ASUS'un güvenli sunucusuna ait değil; indirilemez.", Theme.Bad);
+                status(L.T("Bu dosyanın bağlantısı ASUS'un güvenli sunucusuna ait değil; indirilemez."), Theme.Bad);
                 return;
             }
             using (var dlg = new DownloadDialog(item)) dlg.ShowDialog(FindForm());

@@ -136,16 +136,16 @@ namespace Fanatic
             string part = null;
             try
             {
-                if (!IsAllowedUrl(item.Url)) { result.Error = "Bu bağlantı ASUS'un indirme sunucusuna ait değil; indirilmedi."; return result; }
+                if (!IsAllowedUrl(item.Url)) { result.Error = L.T("Bu bağlantı ASUS'un indirme sunucusuna ait değil; indirilmedi."); return result; }
                 var fileName = SafeFileName(item.Url);
-                if (!IsAllowedExtension(fileName)) { result.Error = "Bu dosya türü (" + System.IO.Path.GetExtension(fileName) + ") güvenlik nedeniyle indirilmez."; return result; }
+                if (!IsAllowedExtension(fileName)) { result.Error = L.F("Bu dosya türü ({0}) güvenlik nedeniyle indirilmez.", System.IO.Path.GetExtension(fileName)); return result; }
                 bool hasHash = IsValidSha256(item.Sha256);
-                if (!hasHash && RequiresHash(item)) { result.Error = "ASUS bu BIOS için geçerli bir SHA-256 özeti vermedi; doğrulanamayan BIOS indirilmez."; return result; }
+                if (!hasHash && RequiresHash(item)) { result.Error = L.T("ASUS bu BIOS için geçerli bir SHA-256 özeti vermedi; doğrulanamayan BIOS indirilmez."); return result; }
                 long limit = SizeLimit(item.FileSize);
 
                 Directory.CreateDirectory(destDir);
                 var drive = new DriveInfo(System.IO.Path.GetPathRoot(System.IO.Path.GetFullPath(destDir)));
-                if (drive.AvailableFreeSpace < limit + 50L * 1048576) { result.Error = "Diskte yeterli boş alan yok."; return result; }
+                if (drive.AvailableFreeSpace < limit + 50L * 1048576) { result.Error = L.T("Diskte yeterli boş alan yok."); return result; }
 
                 var current = new Uri(item.Url);
                 for (int hop = 0; ; hop++)
@@ -161,16 +161,16 @@ namespace Fanatic
                         if (code >= 300 && code < 400)
                         {
                             var location = resp.Headers["Location"];
-                            if (string.IsNullOrEmpty(location) || hop >= 5) { result.Error = "Geçersiz yönlendirme; durduruldu."; return result; }
+                            if (string.IsNullOrEmpty(location) || hop >= 5) { result.Error = L.T("Geçersiz yönlendirme; durduruldu."); return result; }
                             var next = new Uri(current, location);
-                            if (!IsAllowedUrl(next.AbsoluteUri)) { result.Error = "İndirme ASUS dışı bir adrese (" + next.Host + ") yönlendirildi; durduruldu."; return result; }
+                            if (!IsAllowedUrl(next.AbsoluteUri)) { result.Error = L.F("İndirme ASUS dışı bir adrese ({0}) yönlendirildi; durduruldu.", next.Host); return result; }
                             current = next;
                             continue;
                         }
-                        if (code != 200) { result.Error = "Sunucu " + code + " döndürdü."; return result; }
+                        if (code != 200) { result.Error = L.F("Sunucu {0} döndürdü.", code); return result; }
                         result.FinalHost = current.Host;
                         long total = resp.ContentLength;
-                        if (total > limit) { result.Error = "Dosya ASUS'un bildirdiğinden büyük; indirilmedi."; return result; }
+                        if (total > limit) { result.Error = L.T("Dosya ASUS'un bildirdiğinden büyük; indirilmedi."); return result; }
 
                         var target = UniqueTarget(destDir, fileName, out part);
                         long done = 0;
@@ -184,22 +184,22 @@ namespace Fanatic
                             int n;
                             while ((n = input.Read(buffer, 0, buffer.Length)) > 0)
                             {
-                                if (cancelled != null && cancelled()) { result.Error = "İndirme iptal edildi."; return result; }
+                                if (cancelled != null && cancelled()) { result.Error = L.T("İndirme iptal edildi."); return result; }
                                 done += n;
-                                if (done > limit) { result.Error = "Dosya ASUS'un bildirdiğinden büyük; durduruldu."; return result; }
+                                if (done > limit) { result.Error = L.T("Dosya ASUS'un bildirdiğinden büyük; durduruldu."); return result; }
                                 output.Write(buffer, 0, n);
                                 sha.TransformBlock(buffer, 0, n, null, 0);
                                 long ms = clock.ElapsedMilliseconds;
                                 if (progress != null && ms - lastReport >= 250) { lastReport = ms; progress(done, total); }
                             }
                             sha.TransformFinalBlock(new byte[0], 0, 0);
-                            if (total >= 0 && done != total) { result.Error = "İndirme yarım kaldı; dosya silindi."; return result; }
+                            if (total >= 0 && done != total) { result.Error = L.T("İndirme yarım kaldı; dosya silindi."); return result; }
                             if (progress != null) progress(done, total);
                             if (hasHash)
                             {
                                 var hex = BitConverter.ToString(sha.Hash).Replace("-", "");
                                 if (!string.Equals(hex, item.Sha256.Trim(), StringComparison.OrdinalIgnoreCase))
-                                { result.Error = "Dosyanın SHA-256 özeti ASUS'un bildirdiğiyle eşleşmedi; dosya silindi."; return result; }
+                                { result.Error = L.T("Dosyanın SHA-256 özeti ASUS'un bildirdiğiyle eşleşmedi; dosya silindi."); return result; }
                                 result.Verified = true;
                             }
                         }
@@ -213,7 +213,7 @@ namespace Fanatic
             }
             catch (Exception e)
             {
-                result.Error = "İndirilemedi: " + e.Message;
+                result.Error = L.F("İndirilemedi: {0}", e.Message);
                 return result;
             }
             finally

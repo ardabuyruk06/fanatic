@@ -17,7 +17,7 @@ namespace Fanatic.UI
         readonly SystemTab systemTab;
         readonly NavItem[] nav;
         readonly Control[] pages;
-        readonly string[] titles = { "Fan", "Güncellemeler", "Işık", "Sistem" };
+        readonly string[] titles = { L.T("Fan"), L.T("Güncellemeler"), L.T("Işık"), L.T("Sistem") };
         readonly string[] subtitles = new string[4];
 
         readonly Panel rail = new Panel();
@@ -61,17 +61,17 @@ namespace Fanatic.UI
             systemTab = new SystemTab(acpi, settings, model, bios, delegate (string m) { updatesTab.SetModel(m); subtitles[1] = UpdatesSubtitle(m); pageHeader.Invalidate(); }, setStatus);
             pages = new Control[] { fanTab, updatesTab, lightTab, systemTab };
 
-            subtitles[0] = acpi.SupportsFanCurves ? "Performans modu, fan eğrisi, canlı devir ve sıcaklık" : "Performans modu, canlı devir ve sıcaklık";
+            subtitles[0] = acpi.SupportsFanCurves ? L.T("Performans modu, fan eğrisi, canlı devir ve sıcaklık") : L.T("Performans modu, canlı devir ve sıcaklık");
             subtitles[1] = UpdatesSubtitle(effective);
-            subtitles[2] = RgbEffects.All.Count + " klavye efekti" + (light == null ? " · bu laptopta ışık bulunamadı" : " · " + light.Name);
-            subtitles[3] = "Ekran, batarya, fan testi ve başlangıç";
+            subtitles[2] = light == null ? L.F("{0} klavye efekti · bu laptopta ışık bulunamadı", RgbEffects.All.Count) : L.F("{0} klavye efekti · {1}", RgbEffects.All.Count, light.Name);
+            subtitles[3] = L.T("Ekran, batarya, fan testi ve başlangıç");
 
             // --- sol menü ---
             rail.Dock = DockStyle.Left;
             rail.Width = Theme.S(236);
             rail.BackColor = Theme.Rail;
             rail.Paint += PaintRail;
-            nav = new[] { new NavItem("01", "Fan"), new NavItem("02", "Güncellemeler"), new NavItem("03", "Işık"), new NavItem("04", "Sistem") };
+            nav = new[] { new NavItem("01", titles[0]), new NavItem("02", titles[1]), new NavItem("03", titles[2]), new NavItem("04", titles[3]) };
             for (int i = 0; i < nav.Length; i++)
             {
                 int index = i;
@@ -99,14 +99,14 @@ namespace Fanatic.UI
             statusLabel.Font = Theme.MonoSmall;
             statusLabel.ForeColor = Theme.Muted;
             statusLabel.Text = acpi.IsConnected
-                ? (acpi.SupportsFanCurves ? "hazır · özel fan eğrisi destekleniyor" : "hazır · bu modelde fanı performans modu yönetir")
-                : "ASUS donanım sürücüsü bulunamadı · fan kontrolü kapalı";
+                ? (acpi.SupportsFanCurves ? L.T("hazır · özel fan eğrisi destekleniyor") : L.T("hazır · bu modelde fanı performans modu yönetir"))
+                : L.T("ASUS donanım sürücüsü bulunamadı · fan kontrolü kapalı");
             statusBar.Controls.Add(statusLabel);
 
             right.Controls.Add(content);
             right.Controls.Add(pageHeader);
             var conflicts = SystemInfo.RunningConflicts();
-            if (conflicts.Count > 0) right.Controls.Add(BuildBanner(string.Join(" ve ", conflicts)));
+            if (conflicts.Count > 0) right.Controls.Add(BuildBanner(string.Join(L.T(" ve "), conflicts.ConvertAll(L.T))));
             right.Controls.Add(statusBar);
 
             Controls.Add(right);
@@ -126,7 +126,7 @@ namespace Fanatic.UI
 
         string UpdatesSubtitle(string m)
         {
-            return "ASUS'un resmi sunucusundan · " + (m == "" ? "model okunamadı" : m) + " · BIOS " + (bios < 0 ? "?" : bios.ToString());
+            return L.F("ASUS'un resmi sunucusundan · {0} · BIOS {1}", m == "" ? L.T("model okunamadı") : m, bios < 0 ? "?" : bios.ToString());
         }
 
         // Normal açılışta (ekran görüntüsü modunda değil) çağrılır.
@@ -139,7 +139,7 @@ namespace Fanatic.UI
                 var error = AutoStart.Set(true, exe);
                 settings.FirstRunDone = true;
                 SaveSettings();
-                SetStatus(error ?? "Fanatic artık Windows açılınca tepside başlayacak · Sistem sekmesinden kapatabilirsiniz", error == null ? Theme.Good : Theme.Bad);
+                SetStatus(error ?? L.T("Fanatic artık Windows açılınca tepside başlayacak · Sistem sekmesinden kapatabilirsiniz"), error == null ? Theme.Good : Theme.Bad);
             }
             else if (AutoStart.IsEnabled() && AutoStart.StoredCommand() != AutoStart.Command(exe))
             {
@@ -174,11 +174,11 @@ namespace Fanatic.UI
             var fresh = UpdateTracker.Check(settings, items);
             SaveSettings();
             if (fresh.Count == 0) return;
-            string text = fresh.Count == 1 ? fresh[0].Title + " " + fresh[0].Version : fresh.Count + " yeni güncelleme: " + fresh[0].Title + " ve diğerleri";
+            string text = fresh.Count == 1 ? fresh[0].Title + " " + fresh[0].Version : L.F("{0} yeni güncelleme: {1} ve diğerleri", fresh.Count, fresh[0].Title);
             if (Visible && WindowState != FormWindowState.Minimized)
-                SetStatus("yeni güncelleme · " + text, Theme.Good);
-            tray.BalloonTipTitle = "Fanatic · yeni güncelleme";
-            tray.BalloonTipText = text + "\nGörmek ve indirmek için tıklayın.";
+                SetStatus(L.F("yeni güncelleme · {0}", text), Theme.Good);
+            tray.BalloonTipTitle = L.T("Fanatic · yeni güncelleme");
+            tray.BalloonTipText = L.F("{0}\nGörmek ve indirmek için tıklayın.", text);
             tray.ShowBalloonTip(10000);
         }
 
@@ -188,12 +188,12 @@ namespace Fanatic.UI
             var text = new Label
             {
                 Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Theme.Bg, Font = Theme.Bold,
-                Text = names + " çalışıyor. Fanatic ile aynı anda kullanmayın; fan modunu ve ayarları değiştirebilir.",
+                Text = L.F("{0} çalışıyor. Fanatic ile aynı anda kullanmayın; fan modunu ve ayarları değiştirebilir.", names),
             };
             var close = new Label
             {
                 Dock = DockStyle.Right, Width = Theme.S(80), TextAlign = ContentAlignment.MiddleRight, Cursor = Cursors.Hand,
-                ForeColor = Theme.Bg, Font = Theme.Small, Text = "Kapat ✕",
+                ForeColor = Theme.Bg, Font = Theme.Small, Text = L.T("Kapat ✕"),
             };
             close.Click += delegate { banner.Visible = false; };
             banner.Controls.Add(text);
@@ -213,7 +213,7 @@ namespace Fanatic.UI
             // ince ayırıcı ve canlı gösterge
             int y = rail.Height - Theme.S(160);
             using (var line = new Pen(Theme.Border)) g.DrawLine(line, x, y, rail.Width - x, y);
-            TextRenderer.DrawText(g, "CANLI", Theme.Caps, new Point(x, y + Theme.S(14)), Theme.Dim);
+            TextRenderer.DrawText(g, L.T("CANLI"), Theme.Caps, new Point(x, y + Theme.S(14)), Theme.Dim);
             DrawReadout(g, "CPU", liveCpuT < 0 ? "—" : liveCpuT + "°", x, y + Theme.S(40));
             DrawReadout(g, "GPU", liveGpuT < 0 ? "—" : liveGpuT + "°", x + Theme.S(96), y + Theme.S(40));
             DrawReadout(g, "FAN", liveRpm < 0 ? "—" : liveRpm.ToString(), x, y + Theme.S(92));
@@ -261,16 +261,16 @@ namespace Fanatic.UI
             tray.Icon = Icon ?? SystemIcons.Application;
             tray.Text = "Fanatic";
             var menu = new ContextMenuStrip();
-            menu.Items.Add("Fanatic'i aç", null, delegate { RestoreFromTray(); });
+            menu.Items.Add(L.T("Fanatic'i aç"), null, delegate { RestoreFromTray(); });
             menu.Items.Add(new ToolStripSeparator());
-            var names = new[] { "Sessiz", "Dengeli", "Turbo" };
+            var names = new[] { L.T("Sessiz"), L.T("Dengeli"), L.T("Turbo") };
             for (int i = 0; i < 3; i++)
             {
                 int index = i;
                 menu.Items.Add(names[i], null, delegate { fanTab.SelectMode(index); }).Enabled = acpi.IsConnected;
             }
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Çıkış", null, delegate { Close(); });
+            menu.Items.Add(L.T("Çıkış"), null, delegate { Close(); });
             tray.ContextMenuStrip = menu;
             tray.DoubleClick += delegate { RestoreFromTray(); };
             tray.BalloonTipClicked += delegate { RestoreFromTray(); ShowTab(1); };

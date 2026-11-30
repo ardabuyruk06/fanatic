@@ -52,6 +52,9 @@ namespace Fanatic
             a(" ve ", " and ");
             a("{0} çalışıyor. Fanatic ile aynı anda kullanmayın; fan modunu ve ayarları değiştirebilir.", "Running: {0}. Don't use it alongside Fanatic; it can change the fan mode and settings.");
             a("Kapat ✕", "Close ✕");
+            a("G-Helper", "G-Helper");               // SystemInfo.ConflictTable adları, ekranda L.T ile
+            a("Armoury Crate", "Armoury Crate");
+            a("Armoury Crate servisi", "Armoury Crate service");
             a("ASUS'un resmi sunucusundan · {0} · BIOS {1}", "From the official ASUS server · {0} · BIOS {1}");
             a("model okunamadı", "model unknown");
             a("Fanatic artık Windows açılınca tepside başlayacak · Sistem sekmesinden kapatabilirsiniz", "Fanatic will now start in the tray with Windows · you can turn this off in the System tab");
@@ -170,7 +173,7 @@ namespace Fanatic
             a("Ekran kartı:  {0}", "GPU:  {0}");
             a("Bellek:  {0}", "Memory:  {0}");
             a("MODELİ ELLE GİR", "SET MODEL MANUALLY");
-            a("Yanlışsa doğrusunu yazın; güncellemeler bununla aranır.", "If it's wrong, type the correct one. Updates are looked up with it.");
+            a("Yanlışsa doğrusunu yazın; güncellemeler bununla aranır.", "If it's wrong, enter the correct one.\nUpdates are looked up with this model.");
             a("Kaydet", "Save");
             a("Otomatik", "Auto");
             a("Geçersiz model. Yalnızca harf ve rakam, 2–20 karakter (ör. FX506HC).", "Invalid model. Use 2–20 letters and digits only (e.g. FX506HC).");
@@ -250,6 +253,13 @@ namespace Fanatic
             a("BIOS güncellemesi var", "BIOS update available");
             a("Kurulu: {0}   ·   En yeni: {1} ({2}, {3})", "Installed: {0}   ·   Latest: {1} ({2}, {3})");
             a("Bu dosyanın bağlantısı ASUS'un güvenli sunucusuna ait değil; indirilemez.", "This file's link is not on a trusted ASUS server, so it can't be downloaded.");
+
+            // Yeni güncelleme paneli (UpdateAlertPanel.cs)
+            a("ASUS'tan yeni sürümler geldi.", "New versions are available from ASUS.");
+            a("Tümünü gördüm", "Mark all as seen");
+            a("1 yeni güncelleme", "1 new update");
+            a("{0} yeni güncelleme", "{0} new updates");
+            a("Gizle", "Hide");
 
             // İndirme penceresi
             a("İndir", "Download");

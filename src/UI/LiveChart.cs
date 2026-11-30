@@ -112,7 +112,7 @@ namespace Fanatic.UI
             }
 
             if (count == 0)
-                TextRenderer.DrawText(g, "Veri bekleniyor…", Theme.Small, plot, Theme.Muted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                TextRenderer.DrawText(g, L.T("Veri bekleniyor…"), Theme.Small, plot, Theme.Muted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
 
         static void DrawLine(Graphics g, Color c, List<PointF> pts)

@@ -46,7 +46,7 @@ namespace Fanatic
                 }
                 return null;
             }
-            catch (Exception e) { return "Başlangıç ayarı değiştirilemedi: " + e.Message; }
+            catch (Exception e) { return L.F("Başlangıç ayarı değiştirilemedi: {0}", e.Message); }
         }
     }
 }

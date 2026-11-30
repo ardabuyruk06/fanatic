@@ -21,15 +21,15 @@ namespace Fanatic.UI
         readonly Stopwatch clock = Stopwatch.StartNew();
         readonly List<FlatButton> effectButtons = new List<FlatButton>();
         readonly List<FlatButton> speedButtons = new List<FlatButton>();
-        readonly FlatButton primarySwatch = new FlatButton("Ana renk") { Width = Theme.S(150), Height = Theme.S(34) };
-        readonly FlatButton secondarySwatch = new FlatButton("İkinci renk") { Width = Theme.S(150), Height = Theme.S(34) };
+        readonly FlatButton primarySwatch = new FlatButton(L.T("Ana renk")) { Width = Theme.S(150), Height = Theme.S(34) };
+        readonly FlatButton secondarySwatch = new FlatButton(L.T("İkinci renk")) { Width = Theme.S(150), Height = Theme.S(34) };
         readonly Label effectName = new Label();
 
         RgbEffect current;
         Color primary, secondary;
         double speed;
 
-        static readonly string[] SpeedNames = { "Yavaş", "Normal", "Hızlı" };
+        readonly string[] SpeedNames = { L.T("Yavaş"), L.T("Normal"), L.T("Hızlı") };
         static readonly double[] SpeedValues = { 0.55, 1.0, 1.9 };
 
         public LightTab(IKeyboardLight light, RgbEngine engine, AsusAcpi acpi, Settings settings, Action<string, Color> status)
@@ -76,14 +76,14 @@ namespace Fanatic.UI
             {
                 flow.Controls.Add(new Label
                 {
-                    Text = group.ToUpper(Theme.Turkish), Font = Theme.Caps, ForeColor = Theme.Dim, AutoSize = true,
+                    Text = L.T(group).ToUpper(Theme.Turkish), Font = Theme.Caps, ForeColor = Theme.Dim, AutoSize = true,
                     Margin = new Padding(0, flow.Controls.Count == 0 ? 0 : Theme.S(14), 0, Theme.S(8)),
                 });
                 var row = new FlowLayoutPanel { AutoSize = true, BackColor = Theme.Panel, MaximumSize = new Size(Theme.S(560), 0), Margin = new Padding(0) };
                 foreach (var effect in RgbEffects.All.Where(e => e.Group == group))
                 {
                     var fx = effect;
-                    var b = new FlatButton(fx.Name) { Width = Theme.S(128), Height = Theme.S(34), Tag = fx, Margin = new Padding(0, 0, Theme.S(8), Theme.S(8)) };
+                    var b = new FlatButton(L.T(fx.Name)) { Width = Theme.S(128), Height = Theme.S(34), Tag = fx, Margin = new Padding(0, 0, Theme.S(8), Theme.S(8)) };
                     b.Click += delegate { current = fx; Apply(); };
                     effectButtons.Add(b);
                     row.Controls.Add(b);
@@ -109,7 +109,7 @@ namespace Fanatic.UI
             effectName.Margin = new Padding(0, 0, 0, Theme.S(14));
             s.Controls.Add(effectName);
 
-            s.Controls.Add(Caption("RENKLER"));
+            s.Controls.Add(Caption(L.T("RENKLER")));
             var colors = Row();
             primarySwatch.Click += delegate { PickColor(true); };
             secondarySwatch.Click += delegate { PickColor(false); };
@@ -117,7 +117,7 @@ namespace Fanatic.UI
             colors.Controls.Add(secondarySwatch);
             s.Controls.Add(colors);
 
-            s.Controls.Add(Caption("HIZ"));
+            s.Controls.Add(Caption(L.T("HIZ")));
             var speeds = Row();
             for (int i = 0; i < 3; i++)
             {
@@ -129,9 +129,9 @@ namespace Fanatic.UI
             }
             s.Controls.Add(speeds);
 
-            s.Controls.Add(Caption("PARLAKLIK"));
+            s.Controls.Add(Caption(L.T("PARLAKLIK")));
             var levels = Row();
-            var names = new[] { "Kapalı", "Düşük", "Orta", "Yüksek" };
+            var names = new[] { L.T("Kapalı"), L.T("Düşük"), L.T("Orta"), L.T("Yüksek") };
             var levelButtons = new List<FlatButton>();
             bool kbOk = acpi.Supports(AsusAcpi.KeyboardLight);
             for (int i = 0; i < 4; i++)
@@ -140,9 +140,9 @@ namespace Fanatic.UI
                 var b = new FlatButton(names[i]) { Width = Theme.S(78), Height = Theme.S(34), Enabled = kbOk, Margin = new Padding(0, 0, Theme.S(8), Theme.S(8)) };
                 b.Click += delegate
                 {
-                    if (!acpi.SetKeyboardLevel(level)) { status("BIOS parlaklık ayarını kabul etmedi.", Theme.Bad); return; }
+                    if (!acpi.SetKeyboardLevel(level)) { status(L.T("BIOS parlaklık ayarını kabul etmedi."), Theme.Bad); return; }
                     foreach (var o in levelButtons) o.Selected = o == b;
-                    status("Klavye parlaklığı: " + names[level] + ".", Theme.Good);
+                    status(L.F("Klavye parlaklığı: {0}.", names[level]), Theme.Good);
                 };
                 levelButtons.Add(b);
                 levels.Controls.Add(b);
@@ -150,8 +150,8 @@ namespace Fanatic.UI
             s.Controls.Add(levels);
 
             string note = light == null
-                ? "Bu laptopta desteklenen bir klavye ışığı bulunamadı."
-                : light.Name + (light.Tested ? " · bu modelde test edildi" : " · bu yol henüz gerçek cihazda test edilmedi");
+                ? L.T("Bu laptopta desteklenen bir klavye ışığı bulunamadı.")
+                : light.Tested ? L.F("{0} · bu modelde test edildi", light.Name) : L.F("{0} · bu yol henüz gerçek cihazda test edilmedi", light.Name);
             s.Controls.Add(new Label { Text = note, Font = Theme.MonoSmall, ForeColor = Theme.Dim, AutoSize = true, MaximumSize = new Size(Theme.S(400), 0), Margin = new Padding(0, Theme.S(10), 0, 0) });
 
             card.Controls.Add(s);
@@ -185,7 +185,7 @@ namespace Fanatic.UI
             if (light != null && engine != null)
             {
                 engine.Start(current, primary, secondary, speed);
-                status("Işık: " + current.Name + ".", Theme.Good);
+                status(L.F("Işık: {0}.", L.T(current.Name)), Theme.Good);
             }
             settings.RgbEffect = current.Id;
             settings.RgbPrimary = primary.ToArgb();
@@ -197,11 +197,11 @@ namespace Fanatic.UI
 
         void RefreshState()
         {
-            effectName.Text = current.Name + (current.IsHardware ? "  ·  klavyenin kendi efekti" : "  ·  Fanatic efekti");
+            effectName.Text = current.IsHardware ? L.F("{0}  ·  klavyenin kendi efekti", L.T(current.Name)) : L.F("{0}  ·  Fanatic efekti", L.T(current.Name));
             foreach (var b in effectButtons) b.Selected = b.Tag == current;
             foreach (var b in speedButtons) b.Selected = Math.Abs((double)b.Tag - speed) < 0.01;
-            primarySwatch.Text = "Ana  #" + (primary.ToArgb() & 0xFFFFFF).ToString("X6");
-            secondarySwatch.Text = "İkinci  #" + (secondary.ToArgb() & 0xFFFFFF).ToString("X6");
+            primarySwatch.Text = L.F("Ana  #{0}", (primary.ToArgb() & 0xFFFFFF).ToString("X6"));
+            secondarySwatch.Text = L.F("İkinci  #{0}", (secondary.ToArgb() & 0xFFFFFF).ToString("X6"));
             secondarySwatch.Enabled = current.UsesSecondary;
             primarySwatch.AccentColor = primary;
             secondarySwatch.AccentColor = secondary;

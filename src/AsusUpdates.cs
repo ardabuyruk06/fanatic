@@ -105,7 +105,7 @@ namespace Fanatic
                 req.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
                 using (var resp = (HttpWebResponse)req.GetResponse())
                 {
-                    if ((int)resp.StatusCode != 200) { r.Error = "ASUS sunucusu " + (int)resp.StatusCode + " döndürdü."; return r; }
+                    if ((int)resp.StatusCode != 200) { r.Error = L.F("ASUS sunucusu {0} döndürdü.", (int)resp.StatusCode); return r; }
                     var clock = System.Diagnostics.Stopwatch.StartNew();
                     var ms = new System.IO.MemoryStream();
                     var buffer = new byte[65536];
@@ -114,8 +114,8 @@ namespace Fanatic
                         int n;
                         while ((n = input.Read(buffer, 0, buffer.Length)) > 0)
                         {
-                            if (ms.Length + n > MaxJsonBytes) { r.Error = "ASUS yanıtı beklenenden büyük; okunmadı."; return r; }
-                            if (clock.ElapsedMilliseconds > timeoutMs * 2L) { r.Error = "ASUS sunucusu çok yavaş yanıt verdi."; return r; }
+                            if (ms.Length + n > MaxJsonBytes) { r.Error = L.T("ASUS yanıtı beklenenden büyük; okunmadı."); return r; }
+                            if (clock.ElapsedMilliseconds > timeoutMs * 2L) { r.Error = L.T("ASUS sunucusu çok yavaş yanıt verdi."); return r; }
                             ms.Write(buffer, 0, n);
                         }
                     }
@@ -124,11 +124,11 @@ namespace Fanatic
             }
             catch (WebException e)
             {
-                r.Error = "ASUS sunucusuna ulaşılamadı: " + e.Message;
+                r.Error = L.F("ASUS sunucusuna ulaşılamadı: {0}", e.Message);
             }
             catch (Exception e)
             {
-                r.Error = "ASUS yanıtı okunamadı: " + e.Message;
+                r.Error = L.F("ASUS yanıtı okunamadı: {0}", e.Message);
             }
             return r;
         }

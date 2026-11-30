@@ -68,13 +68,13 @@ namespace Fanatic
         public static string SetRate(int hz)
         {
             var dm = NewMode();
-            if (!EnumDisplaySettings(null, ENUM_CURRENT_SETTINGS, ref dm)) return "Ekran ayarları okunamadı.";
+            if (!EnumDisplaySettings(null, ENUM_CURRENT_SETTINGS, ref dm)) return L.T("Ekran ayarları okunamadı.");
             dm.dmDisplayFrequency = hz;
             dm.dmFields = DM_DISPLAYFREQUENCY;
             if (ChangeDisplaySettingsEx(null, ref dm, IntPtr.Zero, CDS_TEST, IntPtr.Zero) != 0)
-                return "Ekran " + hz + " Hz'i desteklemiyor.";
+                return L.F("Ekran {0} Hz'i desteklemiyor.", hz);
             int r = ChangeDisplaySettingsEx(null, ref dm, IntPtr.Zero, CDS_UPDATEREGISTRY, IntPtr.Zero);
-            return r == 0 ? null : r == 1 ? "Değişiklik yeniden başlatmadan sonra geçerli olacak." : "Yenileme hızı değiştirilemedi (kod " + r + ").";
+            return r == 0 ? null : r == 1 ? L.T("Değişiklik yeniden başlatmadan sonra geçerli olacak.") : L.F("Yenileme hızı değiştirilemedi (kod {0}).", r);
         }
     }
 
@@ -91,7 +91,7 @@ namespace Fanatic
 
         public static string Describe(FanTestVerdict v)
         {
-            return v == FanTestVerdict.Working ? "Çalışıyor" : v == FanTestVerdict.Stopped ? "Dönmüyor (0 RPM)" : "Okunamadı";
+            return v == FanTestVerdict.Working ? L.T("Çalışıyor") : v == FanTestVerdict.Stopped ? L.T("Dönmüyor (0 RPM)") : L.T("Okunamadı");
         }
     }
 }

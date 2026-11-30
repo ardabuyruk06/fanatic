@@ -134,7 +134,7 @@ namespace Fanatic.UI
             TextRenderer.DrawText(g, "RPM", Theme.MonoSmall, new Point((int)c.X - us.Width / 2, (int)c.Y + vs.Height / 2 - Theme.S(6)), Theme.Muted);
 
             // altta: başlık · sıcaklık · zirve
-            string foot = Title + "   " + (temp < 0 ? "—" : temp + " °C") + "   zirve " + (peak < 0 ? "—" : peak.ToString());
+            string foot = Title + "   " + (temp < 0 ? "—" : temp + " °C") + "   " + L.T("zirve") + " " + (peak < 0 ? "—" : peak.ToString());
             var fs = TextRenderer.MeasureText(g, foot, Theme.MonoSmall);
             TextRenderer.DrawText(g, foot, Theme.MonoSmall, new Point((Width - fs.Width) / 2, (int)(r.Bottom - size * 0.12f)), temp >= 90 ? Theme.Text : Theme.Muted);
         }

@@ -15,8 +15,8 @@ namespace Fanatic.UI
         readonly Label info = new Label();
         readonly Label progressText = new Label();
         readonly ProgressStrip strip = new ProgressStrip();
-        readonly FlatButton primary = new FlatButton("İndir") { Primary = true, Width = Theme.S(130) };
-        readonly FlatButton secondary = new FlatButton("Vazgeç") { Width = Theme.S(110) };
+        readonly FlatButton primary = new FlatButton(L.T("İndir")) { Primary = true, Width = Theme.S(130) };
+        readonly FlatButton secondary = new FlatButton(L.T("Vazgeç")) { Width = Theme.S(110) };
         volatile bool cancel;
         bool running;
         string downloadedPath;
@@ -24,7 +24,7 @@ namespace Fanatic.UI
         public DownloadDialog(UpdateItem item)
         {
             this.item = item;
-            Text = "İndirme izni";
+            Text = L.T("İndirme izni");
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = MinimizeBox = false;
             ShowInTaskbar = false;
@@ -40,11 +40,11 @@ namespace Fanatic.UI
             string host = Uri.TryCreate(item.Url, UriKind.Absolute, out u) ? u.Host : "?";
             bool hasHash = SafeDownload.IsValidSha256(item.Sha256);
             info.Text =
-                "Sürüm        " + SafeDownload.CleanText(item.Version) + "   ·   " + item.ReleaseDate + "\r\n" +
-                "Boyut        " + item.FileSize + "\r\n" +
-                "Kaynak       " + host + "\r\n" +
-                "Hedef        " + Path.Combine(SafeDownload.DownloadsFolder(), SafeDownload.SafeFileName(item.Url)) + "\r\n" +
-                "Doğrulama    " + (hasHash ? "SHA-256 ile doğrulanacak" : SafeDownload.RequiresHash(item) ? "Özet yok — BIOS doğrulanamadan indirilmez" : "ASUS özet vermedi; DOĞRULANMADAN indirilecek");
+                L.F("Sürüm        {0}   ·   {1}", SafeDownload.CleanText(item.Version), item.ReleaseDate) + "\r\n" +
+                L.F("Boyut        {0}", item.FileSize) + "\r\n" +
+                L.F("Kaynak       {0}", host) + "\r\n" +
+                L.F("Hedef        {0}", Path.Combine(SafeDownload.DownloadsFolder(), SafeDownload.SafeFileName(item.Url))) + "\r\n" +
+                L.F("Doğrulama    {0}", hasHash ? L.T("SHA-256 ile doğrulanacak") : SafeDownload.RequiresHash(item) ? L.T("Özet yok — BIOS doğrulanamadan indirilmez") : L.T("ASUS özet vermedi; DOĞRULANMADAN indirilecek"));
             info.Font = Theme.Mono;
             info.ForeColor = Theme.Muted;
             info.AutoSize = true;
@@ -57,7 +57,7 @@ namespace Fanatic.UI
             progressText.Font = Theme.Small;
             progressText.ForeColor = Theme.Muted;
             progressText.Location = new Point(Theme.S(28), Theme.S(210));
-            progressText.Text = "Dosya bilgisayarınızda çalıştırılmaz. İndirme sonrası klasörde gösterilir.";
+            progressText.Text = L.T("Dosya bilgisayarınızda çalıştırılmaz. İndirme sonrası klasörde gösterilir.");
 
             primary.Location = new Point(ClientSize.Width - Theme.S(28) - primary.Width, ClientSize.Height - Theme.S(28) - primary.Height);
             secondary.Location = new Point(primary.Left - Theme.S(10) - secondary.Width, primary.Top);
@@ -66,17 +66,17 @@ namespace Fanatic.UI
             if (!SafeDownload.IsAllowedUrl(item.Url) || !SafeDownload.IsAllowedExtension(SafeDownload.SafeFileName(item.Url)))
             {
                 primary.Enabled = false;
-                progressText.Text = "Bu bağlantı ya da dosya türü güvenli değil; indirilemez.";
+                progressText.Text = L.T("Bu bağlantı ya da dosya türü güvenli değil; indirilemez.");
             }
             else if (!hasHash && SafeDownload.RequiresHash(item))
             {
                 primary.Enabled = false;
-                progressText.Text = "ASUS bu BIOS için SHA-256 özeti vermedi; doğrulanamayan BIOS indirilmez.";
+                progressText.Text = L.T("ASUS bu BIOS için SHA-256 özeti vermedi; doğrulanamayan BIOS indirilmez.");
             }
             else if (!hasHash)
             {
-                primary.Text = "Yine de indir";
-                progressText.Text = "Bu dosya doğrulanamayacak. Yalnızca güveniyorsanız indirin.";
+                primary.Text = L.T("Yine de indir");
+                progressText.Text = L.T("Bu dosya doğrulanamayacak. Yalnızca güveniyorsanız indirin.");
             }
 
             Controls.AddRange(new Control[] { title, info, strip, progressText, primary, secondary });
@@ -101,7 +101,7 @@ namespace Fanatic.UI
             if (running) return;
             running = true;
             primary.Enabled = false;
-            secondary.Text = "İptal";
+            secondary.Text = L.T("İptal");
             var t = new Thread(delegate ()
             {
                 var r = SafeDownload.Download(item, SafeDownload.DownloadsFolder(),
@@ -127,22 +127,22 @@ namespace Fanatic.UI
         void Finish(DownloadResult r)
         {
             running = false;
-            secondary.Text = "Kapat";
+            secondary.Text = L.T("Kapat");
             if (r.Error != null)
             {
                 strip.Value = 0;
                 progressText.ForeColor = Theme.Text;
                 progressText.Text = r.Error;
                 primary.Enabled = SafeDownload.IsAllowedUrl(item.Url);
-                primary.Text = "Tekrar dene";
+                primary.Text = L.T("Tekrar dene");
                 cancel = false;
                 return;
             }
             downloadedPath = r.Path;
             strip.Value = 1;
             progressText.ForeColor = Theme.Text;
-            progressText.Text = (r.Verified ? "İndirildi ve SHA-256 doğrulandı." : "İndirildi (ASUS özet vermediği için doğrulanamadı).") + "  " + Path.GetFileName(r.Path) + "  ·  " + r.FinalHost;
-            primary.Text = "Klasörde göster";
+            progressText.Text = (r.Verified ? L.T("İndirildi ve SHA-256 doğrulandı.") : L.T("İndirildi (ASUS özet vermediği için doğrulanamadı).")) + "  " + Path.GetFileName(r.Path) + "  ·  " + r.FinalHost;
+            primary.Text = L.T("Klasörde göster");
             primary.Enabled = true;
         }
 

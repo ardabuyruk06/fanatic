@@ -8,8 +8,8 @@ namespace Fanatic.UI
 {
     class FanTab : UserControl
     {
-        static readonly string[] ModeNames = { "Sessiz", "Dengeli", "Turbo" };
-        static readonly string[] ModeSubs = { "Düşük ses", "Günlük kullanım", "Oyun · en yüksek soğutma" };
+        readonly string[] ModeNames = { L.T("Sessiz"), L.T("Dengeli"), L.T("Turbo") };
+        readonly string[] ModeSubs = { L.T("Düşük ses"), L.T("Günlük kullanım"), L.T("Oyun · en yüksek soğutma") };
         static readonly int[] ModeValues = { AsusAcpi.ModeSilent, AsusAcpi.ModeBalanced, AsusAcpi.ModeTurbo };
 
         readonly AsusAcpi acpi;
@@ -21,8 +21,8 @@ namespace Fanatic.UI
         readonly RpmGauge cpuGauge = new RpmGauge { Title = "CPU" };
         readonly RpmGauge gpuGauge = new RpmGauge { Title = "GPU", Accent = Theme.Gpu };
         public event Action<int, int, int, int> Sampled;   // cpuRpm, gpuRpm, cpu°C, gpu°C
-        readonly LiveChart rpmChart = new LiveChart(120) { Title = "Fan devri · son 2 dakika", AutoMax = true, MinMax = 5000 };
-        readonly LiveChart tempChart = new LiveChart(120) { Title = "Sıcaklık · son 2 dakika", MinMax = 100 };
+        readonly LiveChart rpmChart = new LiveChart(120) { Title = L.T("Fan devri · son 2 dakika"), AutoMax = true, MinMax = 5000 };
+        readonly LiveChart tempChart = new LiveChart(120) { Title = L.T("Sıcaklık · son 2 dakika"), MinMax = 100 };
         CurveEditor cpuEditor, gpuEditor;
 
         int peakCpu = -1, peakGpu = -1;
@@ -62,7 +62,7 @@ namespace Fanatic.UI
         Control BuildModes()
         {
             var panel = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Margin = new Padding(0, 0, 0, Theme.S(8)) };
-            var label = new Label { Text = "PERFORMANS MODU", Font = Theme.Small, ForeColor = Theme.Muted, AutoSize = true, Location = new Point(0, 0) };
+            var label = new Label { Text = L.T("PERFORMANS MODU"), Font = Theme.Small, ForeColor = Theme.Muted, AutoSize = true, Location = new Point(0, 0) };
             var row = new TableLayoutPanel { ColumnCount = 3, RowCount = 1, BackColor = Theme.Bg, Location = new Point(0, Theme.S(22)), Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top };
             for (int i = 0; i < 3; i++) row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
             for (int i = 0; i < 3; i++)
@@ -117,22 +117,22 @@ namespace Fanatic.UI
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(48)));
 
-            cpuEditor = new CurveEditor { Title = "CPU fan eğrisi", LineColor = Theme.Accent, Dock = DockStyle.Fill, Margin = new Padding(0, 0, Theme.S(12), 0) };
-            gpuEditor = new CurveEditor { Title = "GPU fan eğrisi", LineColor = Theme.Gpu, Dock = DockStyle.Fill, Margin = new Padding(Theme.S(12), 0, 0, 0) };
+            cpuEditor = new CurveEditor { Title = L.T("CPU fan eğrisi"), LineColor = Theme.Accent, Dock = DockStyle.Fill, Margin = new Padding(0, 0, Theme.S(12), 0) };
+            gpuEditor = new CurveEditor { Title = L.T("GPU fan eğrisi"), LineColor = Theme.Gpu, Dock = DockStyle.Fill, Margin = new Padding(Theme.S(12), 0, 0, 0) };
             cpuEditor.Curve = InitialCurve(false);
             gpuEditor.Curve = InitialCurve(true);
 
             var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, BackColor = Theme.Panel, Padding = new Padding(0, Theme.S(8), 0, 0) };
-            var apply = new FlatButton("Uygula") { Primary = true };
-            var defaults = new FlatButton("BIOS varsayılanı") { Width = Theme.S(150) };
-            var full = new FlatButton("Tam hız");
+            var apply = new FlatButton(L.T("Uygula")) { Primary = true };
+            var defaults = new FlatButton(L.T("BIOS varsayılanı")) { Width = Theme.S(150) };
+            var full = new FlatButton(L.T("Tam hız"));
             apply.Click += delegate { ApplyCurves(); };
             defaults.Click += delegate { LoadBiosDefaults(); };
             full.Click += delegate
             {
                 cpuEditor.Curve = FanCurve.FullSpeed();
                 gpuEditor.Curve = FanCurve.FullSpeed();
-                status("Tam hız eğrisi hazır. Göndermek için Uygula'ya basın.", Theme.Muted);
+                status(L.T("Tam hız eğrisi hazır. Göndermek için Uygula'ya basın."), Theme.Muted);
             };
             buttons.Controls.Add(apply);
             buttons.Controls.Add(defaults);
@@ -151,7 +151,7 @@ namespace Fanatic.UI
             var card = new Card { Dock = DockStyle.Fill, Margin = new Padding(0), Fill = Theme.Mix(Theme.Panel, Theme.Accent, 0.06f) };
             var title = new Label
             {
-                Text = acpi.IsConnected ? "Bu laptopun BIOS'u özel fan eğrisine izin vermiyor" : "ASUS donanım sürücüsü (ATKACPI) bulunamadı",
+                Text = acpi.IsConnected ? L.T("Bu laptopun BIOS'u özel fan eğrisine izin vermiyor") : L.T("ASUS donanım sürücüsü (ATKACPI) bulunamadı"),
                 Font = Theme.H2, ForeColor = Theme.Accent, BackColor = Color.Transparent, AutoSize = true, Dock = DockStyle.Top,
             };
             var body = new Label
@@ -159,13 +159,11 @@ namespace Fanatic.UI
                 Font = Theme.Body, ForeColor = Theme.Text, BackColor = Color.Transparent, Dock = DockStyle.Fill,
                 Padding = new Padding(0, Theme.S(8), 0, 0),
                 Text = acpi.IsConnected
-                    ? "BIOS fan eğrisi komutunu reddediyor; G-Helper'daki eğri ayarları da bu yüzden hiç uygulanmıyordu. " +
-                      "Fan hızını BIOS, seçtiğiniz performans moduna göre kendisi belirler.\r\n\r\n" +
-                      "•  Oyunda en yüksek soğutma için Turbo modunu seçin (Fn+F5 ile de değişir).\r\n" +
-                      "•  Yukarıdaki grafik oyun sırasında fanın gerçekte kaç devre çıktığını gösterir; kutucuklardaki \"zirve\" en yüksek değeri tutar.\r\n" +
-                      "•  Sert ve düz bir yüzey, temiz hava girişleri ve soğutucu altlık, hiçbir yazılımın yapamadığı kadar fark yaratır."
-                    : "Fanatic yalnızca ASUS laptoplarda çalışır. ASUS System Control Interface sürücüsünün kurulu olduğundan emin olun. " +
-                      "Güncellemeler sekmesi yine de kullanılabilir.",
+                    ? L.T("BIOS fan eğrisi komutunu reddediyor; G-Helper'daki eğri ayarları da bu yüzden hiç uygulanmıyordu. Fan hızını BIOS, seçtiğiniz performans moduna göre kendisi belirler.") + "\r\n\r\n" +
+                      L.T("•  Oyunda en yüksek soğutma için Turbo modunu seçin (Fn+F5 ile de değişir).") + "\r\n" +
+                      L.T("•  Yukarıdaki grafik oyun sırasında fanın gerçekte kaç devre çıktığını gösterir; kutucuklardaki \"zirve\" en yüksek değeri tutar.") + "\r\n" +
+                      L.T("•  Sert ve düz bir yüzey, temiz hava girişleri ve soğutucu altlık, hiçbir yazılımın yapamadığı kadar fark yaratır.")
+                    : L.T("Fanatic yalnızca ASUS laptoplarda çalışır. ASUS System Control Interface sürücüsünün kurulu olduğundan emin olun. Güncellemeler sekmesi yine de kullanılabilir."),
             };
             card.Controls.Add(body);
             card.Controls.Add(title);
@@ -189,14 +187,14 @@ namespace Fanatic.UI
         {
             if (!acpi.SetMode(ModeValues[index]))
             {
-                status("BIOS " + ModeNames[index] + " modunu kabul etmedi.", Theme.Bad);
+                status(L.F("BIOS {0} modunu kabul etmedi.", ModeNames[index]), Theme.Bad);
                 return;
             }
             for (int i = 0; i < 3; i++) modeButtons[i].Selected = i == index;
             settings.Mode = ModeValues[index];
             modeChosen = true;
             SaveSettings();
-            status(ModeNames[index] + " modu uygulandı." + (curvesSupported ? " Kendi eğrinizi geri yüklemek için Uygula'ya basın." : ""), Theme.Good);
+            status(L.F("{0} modu uygulandı.", ModeNames[index]) + (curvesSupported ? L.T(" Kendi eğrinizi geri yüklemek için Uygula'ya basın.") : ""), Theme.Good);
         }
 
         void ApplyCurves()
@@ -208,23 +206,23 @@ namespace Fanatic.UI
             settings.CpuCurve = cpuEditor.Curve.Fixed().ToBytes().Select(b => (int)b).ToArray();
             settings.GpuCurve = gpuEditor.Curve.Fixed().ToBytes().Select(b => (int)b).ToArray();
             SaveSettings();
-            status(ok ? "Fan eğrileri uygulandı." : "BIOS eğrilerden en az birini kabul etmedi.", ok ? Theme.Good : Theme.Bad);
+            status(ok ? L.T("Fan eğrileri uygulandı.") : L.T("BIOS eğrilerden en az birini kabul etmedi."), ok ? Theme.Good : Theme.Bad);
         }
 
         void LoadBiosDefaults()
         {
             var c = acpi.GetDefaultCurve(false, settings.Mode);
             var g = acpi.GetDefaultCurve(true, settings.Mode);
-            if (c == null || g == null) { status("BIOS varsayılan eğrisi okunamadı.", Theme.Bad); return; }
+            if (c == null || g == null) { status(L.T("BIOS varsayılan eğrisi okunamadı."), Theme.Bad); return; }
             cpuEditor.Curve = c;
             gpuEditor.Curve = g;
-            status("BIOS varsayılanı yüklendi. Göndermek için Uygula'ya basın.", Theme.Muted);
+            status(L.T("BIOS varsayılanı yüklendi. Göndermek için Uygula'ya basın."), Theme.Muted);
         }
 
         void SaveSettings()
         {
             try { settings.Save(Settings.DefaultPath()); }
-            catch (Exception e) { status("Ayarlar kaydedilemedi: " + e.Message, Theme.Bad); }
+            catch (Exception e) { status(L.F("Ayarlar kaydedilemedi: {0}", e.Message), Theme.Bad); }
         }
 
         protected override void OnHandleCreated(EventArgs e)
