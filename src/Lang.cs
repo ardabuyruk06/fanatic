@@ -260,6 +260,18 @@ namespace Fanatic
             a("1 yeni güncelleme", "1 new update");
             a("{0} yeni güncelleme", "{0} new updates");
             a("Gizle", "Hide");
+            a("ASUS'tan yeni sürümler geldi.", "New versions from ASUS.");
+            a("Tümünü gördüm", "Mark all as seen");
+            a("1 yeni güncelleme", "1 new update");
+            a("{0} yeni güncelleme", "{0} new updates");
+            a("yeni güncelleme yok", "no new updates");
+            a("Tepki", "Reactive");
+            a("Tuşa basınca parla", "Key press flash");
+            a("Tek tuş", "Single key");
+            a("Satır", "Row");
+            a("Yazma ısısı", "Typing heat");
+            a("{0}  ·  tuşa basınca", "{0}  ·  reacts to key presses");
+            a("Bu klavye tek bölgeli: tuşa basınca bütün klavye parlar. Önizleme tek tuşu ya da satırı gösterir. Basılan tuş kaydedilmez.", "This keyboard has one lighting zone, so a key press lights the whole keyboard. The preview shows the single key or row. Keys you press are not recorded.");
 
             // İndirme penceresi
             a("İndir", "Download");

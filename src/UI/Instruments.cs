@@ -145,6 +145,7 @@ namespace Fanatic.UI
     {
         Color color = Color.White;
         public Color KeyColor { get { return color; } set { if (value != color) { color = value; Invalidate(); } } }
+        public Func<int, int, Color> KeyColorAt;   // tek tuş / satır efektleri için (satır, sütun) -> renk
         static readonly int[] Rows = { 14, 14, 13, 12, 11 };
 
         public KeyboardPreview()
@@ -185,10 +186,14 @@ namespace Fanatic.UI
                     if (r == Rows.Length - 1 && k > 4 && k < 8) continue;
                     if (r == Rows.Length - 1 && k >= 8) x = body.X + gap + k * (keyW + gap);
                     var key = new RectangleF(x, body.Y + gap + r * (rowH + gap), w, rowH);
+                    var kc = KeyColorAt != null ? KeyColorAt(r, k) : color;
+                    int glow = (kc.R + kc.G + kc.B) / 3;
                     using (var p = Logo.RoundedRect(key, Theme.S(3)))
                     {
                         using (var b = new SolidBrush(Color.FromArgb(0x1C, 0x1C, 0x1F))) g.FillPath(b, p);
-                        using (var edge = new Pen(Color.FromArgb(200, color), Theme.S(1.4f))) g.DrawPath(edge, p);
+                        // parlak tuşun içi de hafifçe ışır
+                        using (var b = new SolidBrush(Color.FromArgb(Math.Min(110, glow / 2), kc))) g.FillPath(b, p);
+                        using (var edge = new Pen(Color.FromArgb(220, kc), Theme.S(1.4f))) g.DrawPath(edge, p);
                     }
                 }
             }

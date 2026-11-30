@@ -24,6 +24,7 @@ namespace Fanatic.UI
         readonly FlatButton primarySwatch = new FlatButton(L.T("Ana renk")) { Width = Theme.S(150), Height = Theme.S(34) };
         readonly FlatButton secondarySwatch = new FlatButton(L.T("İkinci renk")) { Width = Theme.S(150), Height = Theme.S(34) };
         readonly Label effectName = new Label();
+        readonly Label reactiveNote = new Label();
 
         RgbEffect current;
         Color primary, secondary;
@@ -42,7 +43,7 @@ namespace Fanatic.UI
             BackColor = Theme.Bg;
             Dock = DockStyle.Fill;
 
-            current = RgbEffects.Find(settings.RgbEffect ?? "") ?? RgbEffects.Find("gokkusagi-akisi") ?? RgbEffects.All[0];
+            current = Lights.Find(settings.RgbEffect ?? "") ?? RgbEffects.Find("gokkusagi-akisi") ?? RgbEffects.All[0];
             primary = Color.FromArgb(255, Color.FromArgb(settings.RgbPrimary == 0 ? unchecked((int)0xFFFFFFFF) : settings.RgbPrimary));
             secondary = Color.FromArgb(255, Color.FromArgb(settings.RgbSecondary == 0 ? unchecked((int)0xFF2EA8FF) : settings.RgbSecondary));
             speed = settings.RgbSpeed <= 0 ? 1.0 : settings.RgbSpeed;
@@ -59,7 +60,14 @@ namespace Fanatic.UI
                 var form = FindForm();
                 if (!Visible || Parent == null || form == null || !form.Visible) return;   // görünmüyorken çizme
                 var ctx = new RgbContext { Primary = primary, Secondary = secondary, Speed = speed, CpuTemp = lastTemp };
-                preview.KeyColor = current.Frame(clock.Elapsed.TotalSeconds, ctx);
+                bool reactive = ReactiveEffects.IsReactive(current);
+                preview.KeyColor = current.Frame(reactive ? ReactiveLight.Now() : clock.Elapsed.TotalSeconds, ctx);
+                var fx = current;
+                if (fx.Id == "tek-tus" || fx.Id == "satir")
+                    preview.KeyColorAt = delegate (int r, int c) { return ReactiveEffects.KeyFrame(fx, r, c, ctx); };
+                else
+                    preview.KeyColorAt = null;
+                preview.Invalidate();
             };
             previewTimer.Start();
             RefreshState();
@@ -72,18 +80,18 @@ namespace Fanatic.UI
         {
             var card = new Card { Dock = DockStyle.Fill, Margin = new Padding(0, 0, Theme.S(8), 0), Padding = new Padding(Theme.S(20)) };
             var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = Theme.Panel };
-            foreach (var group in RgbEffects.All.Select(e => e.Group).Distinct())
+            foreach (var group in Lights.All.Select(e => e.Group).Distinct())
             {
                 flow.Controls.Add(new Label
                 {
                     Text = L.T(group).ToUpper(Theme.Turkish), Font = Theme.Caps, ForeColor = Theme.Dim, AutoSize = true,
-                    Margin = new Padding(0, flow.Controls.Count == 0 ? 0 : Theme.S(14), 0, Theme.S(8)),
+                    Margin = new Padding(0, flow.Controls.Count == 0 ? 0 : Theme.S(8), 0, Theme.S(6)),
                 });
                 var row = new FlowLayoutPanel { AutoSize = true, BackColor = Theme.Panel, MaximumSize = new Size(Theme.S(560), 0), Margin = new Padding(0) };
-                foreach (var effect in RgbEffects.All.Where(e => e.Group == group))
+                foreach (var effect in Lights.All.Where(e => e.Group == group))
                 {
                     var fx = effect;
-                    var b = new FlatButton(L.T(fx.Name)) { Width = Theme.S(128), Height = Theme.S(34), Tag = fx, Margin = new Padding(0, 0, Theme.S(8), Theme.S(8)) };
+                    var b = new FlatButton(L.T(fx.Name)) { Width = Theme.S(128), Height = Theme.S(30), Tag = fx, Margin = new Padding(0, 0, Theme.S(8), Theme.S(6)) };
                     b.Click += delegate { current = fx; Apply(); };
                     effectButtons.Add(b);
                     row.Controls.Add(b);
@@ -108,6 +116,13 @@ namespace Fanatic.UI
             effectName.AutoSize = true;
             effectName.Margin = new Padding(0, 0, 0, Theme.S(14));
             s.Controls.Add(effectName);
+            reactiveNote.Text = L.T("Bu klavye tek bölgeli: tuşa basınca bütün klavye parlar. Önizleme tek tuşu ya da satırı gösterir. Basılan tuş kaydedilmez.");
+            reactiveNote.Font = Theme.Small;
+            reactiveNote.ForeColor = Theme.Muted;
+            reactiveNote.AutoSize = true;
+            reactiveNote.MaximumSize = new Size(Theme.S(400), 0);
+            reactiveNote.Margin = new Padding(0, Theme.S(-8), 0, Theme.S(12));
+            s.Controls.Add(reactiveNote);
 
             s.Controls.Add(Caption(L.T("RENKLER")));
             var colors = Row();
@@ -185,6 +200,8 @@ namespace Fanatic.UI
             if (light != null && engine != null)
             {
                 engine.Start(current, primary, secondary, speed);
+                // Klavye kancası yalnızca tepki efekti seçiliyken açık (tuşun yalnızca konumu ve zamanı kullanılır).
+                if (ReactiveEffects.IsReactive(current)) KeyHook.Start(); else KeyHook.Stop();
                 status(L.F("Işık: {0}.", L.T(current.Name)), Theme.Good);
             }
             settings.RgbEffect = current.Id;
@@ -197,7 +214,10 @@ namespace Fanatic.UI
 
         void RefreshState()
         {
-            effectName.Text = current.IsHardware ? L.F("{0}  ·  klavyenin kendi efekti", L.T(current.Name)) : L.F("{0}  ·  Fanatic efekti", L.T(current.Name));
+            effectName.Text = current.IsHardware ? L.F("{0}  ·  klavyenin kendi efekti", L.T(current.Name))
+                : ReactiveEffects.IsReactive(current) ? L.F("{0}  ·  tuşa basınca", L.T(current.Name))
+                : L.F("{0}  ·  Fanatic efekti", L.T(current.Name));
+            reactiveNote.Visible = ReactiveEffects.IsReactive(current);
             foreach (var b in effectButtons) b.Selected = b.Tag == current;
             foreach (var b in speedButtons) b.Selected = Math.Abs((double)b.Tag - speed) < 0.01;
             primarySwatch.Text = L.F("Ana  #{0}", (primary.ToArgb() & 0xFFFFFF).ToString("X6"));

@@ -109,6 +109,13 @@ namespace Fanatic
         }
     }
 
+    // Işık sekmesinin gösterdiği tüm efektler: RGB motorunun 26 efekti + tepki efektleri.
+    public static class Lights
+    {
+        public static IList<RgbEffect> All { get { return RgbEffects.All.Concat(ReactiveEffects.All).ToList(); } }
+        public static RgbEffect Find(string id) { return RgbEffects.Find(id) ?? ReactiveEffects.Find(id); }
+    }
+
     public static class ReactiveLight
     {
         public static readonly ReactiveState State = new ReactiveState();

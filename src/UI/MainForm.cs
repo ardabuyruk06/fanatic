@@ -29,6 +29,8 @@ namespace Fanatic.UI
         readonly string model;
         readonly int bios;
         int currentTab;
+        readonly UpdateAlertPanel alertPanel = new UpdateAlertPanel();
+        readonly BellButton bell = new BellButton();
         bool startHidden;
 
         // sol alttaki canlı gösterge
@@ -63,7 +65,7 @@ namespace Fanatic.UI
 
             subtitles[0] = acpi.SupportsFanCurves ? L.T("Performans modu, fan eğrisi, canlı devir ve sıcaklık") : L.T("Performans modu, canlı devir ve sıcaklık");
             subtitles[1] = UpdatesSubtitle(effective);
-            subtitles[2] = light == null ? L.F("{0} klavye efekti · bu laptopta ışık bulunamadı", RgbEffects.All.Count) : L.F("{0} klavye efekti · {1}", RgbEffects.All.Count, light.Name);
+            subtitles[2] = light == null ? L.F("{0} klavye efekti · bu laptopta ışık bulunamadı", Lights.All.Count) : L.F("{0} klavye efekti · {1}", Lights.All.Count, light.Name);
             subtitles[3] = L.T("Ekran, batarya, fan testi ve başlangıç");
 
             // --- sol menü ---
@@ -108,6 +110,16 @@ namespace Fanatic.UI
             var conflicts = SystemInfo.RunningConflicts();
             if (conflicts.Count > 0) right.Controls.Add(BuildBanner(string.Join(L.T(" ve "), conflicts.ConvertAll(L.T))));
             right.Controls.Add(statusBar);
+            right.Controls.Add(alertPanel);
+
+            bell.Location = new Point(rail.Width - Theme.S(50), Theme.S(94));
+            bell.Click += delegate
+            {
+                if (alertPanel.Count > 0) alertPanel.Visible = !alertPanel.Visible;
+                else SetStatus(L.T("yeni güncelleme yok"), Theme.Muted);
+            };
+            rail.Controls.Add(bell);
+            alertPanel.Changed += delegate { bell.Count = alertPanel.Count; };
 
             Controls.Add(right);
             Controls.Add(rail);
@@ -147,9 +159,12 @@ namespace Fanatic.UI
             }
 
             // Kayıtlı ışık efektini geri getir (kullanıcı bir efekt seçtiyse).
-            var fx = RgbEffects.Find(settings.RgbEffect ?? "");
+            var fx = Lights.Find(settings.RgbEffect ?? "");
             if (engine != null && fx != null)
+            {
                 engine.Start(fx, Color.FromArgb(255, Color.FromArgb(settings.RgbPrimary)), Color.FromArgb(255, Color.FromArgb(settings.RgbSecondary)), settings.RgbSpeed <= 0 ? 1 : settings.RgbSpeed);
+                if (ReactiveEffects.IsReactive(fx)) KeyHook.Start();
+            }
 
             // Güncelleme kontrolü: 15 sn sonra, sonra 6 saatte bir (tepsideyken de).
             updateTimer.Interval = 15000;
@@ -174,6 +189,8 @@ namespace Fanatic.UI
             var fresh = UpdateTracker.Check(settings, items);
             SaveSettings();
             if (fresh.Count == 0) return;
+            alertPanel.Add(fresh);
+            if (Visible && WindowState != FormWindowState.Minimized) alertPanel.Visible = true;
             string text = fresh.Count == 1 ? fresh[0].Title + " " + fresh[0].Version : L.F("{0} yeni güncelleme: {1} ve diğerleri", fresh.Count, fresh[0].Title);
             if (Visible && WindowState != FormWindowState.Minimized)
                 SetStatus(L.F("yeni güncelleme · {0}", text), Theme.Good);
@@ -273,7 +290,7 @@ namespace Fanatic.UI
             menu.Items.Add(L.T("Çıkış"), null, delegate { Close(); });
             tray.ContextMenuStrip = menu;
             tray.DoubleClick += delegate { RestoreFromTray(); };
-            tray.BalloonTipClicked += delegate { RestoreFromTray(); ShowTab(1); };
+            tray.BalloonTipClicked += delegate { RestoreFromTray(); ShowTab(1); if (alertPanel.Count > 0) alertPanel.Visible = true; };
             tray.Visible = true;
         }
 
@@ -366,6 +383,7 @@ namespace Fanatic.UI
             if (engine != null)
             {
                 var fx = engine.Current;
+                KeyHook.Stop();
                 engine.Dispose();
                 // Yazılım efekti kapanınca klavye son rengiyle donmasın: ana renkte sabit bırak.
                 if (fx != null && !fx.IsHardware && light != null)

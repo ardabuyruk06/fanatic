@@ -40,7 +40,7 @@ namespace Fanatic
             if (s.Mode < 0 || s.Mode > 2) s.Mode = AsusAcpi.ModeTurbo;
             if (s.ModelOverride != null && SystemInfo.NormalizeModel(s.ModelOverride) != s.ModelOverride) s.ModelOverride = null;
             if (s.BatteryLimit != 0 && (s.BatteryLimit < 40 || s.BatteryLimit > 100)) s.BatteryLimit = 0;
-            if (s.RgbEffect != null && RgbEffects.Find(s.RgbEffect) == null) s.RgbEffect = null;
+            if (s.RgbEffect != null && Lights.Find(s.RgbEffect) == null) s.RgbEffect = null;
             if (s.RgbSpeed != 0 && (double.IsNaN(s.RgbSpeed) || s.RgbSpeed < 0.25 || s.RgbSpeed > 3)) s.RgbSpeed = 1;
             if (!ValidCurve(s.CpuCurve)) s.CpuCurve = null;
             if (!ValidCurve(s.GpuCurve)) s.GpuCurve = null;
