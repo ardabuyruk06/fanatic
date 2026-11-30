@@ -73,6 +73,7 @@
       <li>Update alerts and notifications come from that same list. Fanatic downloads a file only after you confirm, only from ASUS servers, checks it with SHA-256 and never runs it.</li>
       <li>Your settings stay on your computer, in <code>%AppData%\Fanatic</code>.</li>
       <li>Start with Windows is on by default. It writes to the Run key of your own user account, and you can turn it off at any time in the System tab. No service runs in the background.</li>
+      <li><strong>Keyboard hook for reactive lighting.</strong> When a reactive lighting effect (Key press flash, Single key, Row or Typing heat) is selected, Fanatic installs a Windows low-level keyboard hook and sees key presses system-wide. It uses only the physical key position (scan code) and the time of the press, keeps them in memory for a few seconds to light the keys, and never records which characters were typed. Nothing is stored or sent. The hook is off for all other effects.</li>
       <li>The source code is open (MIT). You can read it.</li>
     </ul>
 

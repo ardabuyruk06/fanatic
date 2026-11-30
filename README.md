@@ -1,131 +1,144 @@
 <p align="center">
-  <img src="assets/logo.svg" width="120" alt="Fanatic logosu">
+  <img src="assets/logo.svg" width="120" alt="Fanatic logo">
 </p>
 
 <h1 align="center">Fanatic</h1>
 
 <p align="center">
-  <b>ASUS laptoplar için fan ve güncelleme aracı. Armoury Crate gerektirmez.</b><br>
-  Tek bir <code>.exe</code> · kurulum yok · arka planda servis yok · Türkçe
+  <b>Fan and update tool for ASUS laptops. No Armoury Crate needed.</b><br>
+  One <code>.exe</code> (about 180 KB) · no installer · no background service · English and Turkish
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><b>⬇ Fanatic.exe'yi indir</b></a>
+  <a href="../../releases/latest"><b>Download Fanatic.exe</b></a> · <a href="README.tr.md">Türkçe</a>
 </p>
 
 ---
 
-![Fanatic fan sekmesi](assets/screenshot.png)
+![Fanatic Fan tab](assets/screenshot.png)
 
-## Neden?
+## Why
 
-G-Helper ve Armoury Crate kullanırken iki şey eksikti:
+With G-Helper and Armoury Crate, two things were missing:
 
-1. **Güncellemeler görünmüyordu.** ASUS, TUF F15 (FX506HC) için 2026'da yeni SSD firmware'i ve Wi-Fi sürücüsü yayımladı, ama hiçbir araç bunları göstermiyordu.
-2. **Fan ayarlarının etkisi yoktu.** Sebebi ortaya çıktı: bu modelin BIOS'u özel fan eğrisi komutunu **reddediyor**. Yani hangi programla eğri çizerseniz çizin, BIOS onu uygulamıyor.
+1. **Updates were not visible.** In 2026 ASUS published a new SSD firmware and a Wi-Fi driver for the TUF F15 (FX506HC), but no tool listed them.
+2. **Fan settings had no effect.** The reason: this model's BIOS **rejects** the custom fan curve command. Whatever program you draw a curve in, the BIOS does not apply it.
 
-Fanatic bu ikisine dürüstçe cevap veriyor.
+Fanatic answers both plainly.
 
-## Özellikler
+## Features
 
 **Fan**
-- **Performans modu:** Sessiz / Dengeli / Turbo. Fn+F5 ile aynı şeyi yapar; Fanatic'te seçtiğiniz mod vurgulanır.
-- **Canlı göstergeler:** CPU ve GPU sıcaklığı, iki fanın devri (RPM). Saniyede bir güncellenir.
-- **2 dakikalık geçmiş grafiği ve "oturum zirvesi":** Oyun sırasında fanın gerçekte kaç devre çıktığını görürsünüz.
-- **Fan eğrisi düzenleyici:** Sürükle-bırak, 8 nokta. **Yalnızca BIOS'u izin veren modellerde görünür.** Fanatic bunu açılışta kendisi test eder. İzin vermeyen modellerde kafa karıştırıcı, etkisiz bir düzenleyici göstermez; nedenini açıklar.
+- **Performance mode:** Silent / Balanced / Turbo. Does the same as Fn+F5; the mode you pick in Fanatic is highlighted.
+- **Live gauges:** CPU and GPU temperature, and the speed (RPM) of both fans. Updated every second.
+- **2-minute history graph and session peak:** during a game you see what speed the fan actually reached.
+- **Fan curve editor:** drag and drop, 8 points. **It appears only on models whose BIOS allows it.** Fanatic tests this at startup. On models that do not allow it, it shows no confusing, ineffective editor and explains why instead.
 
-**Güncellemeler**
-- Laptopun modelini kendisi okur ve ASUS'un resmi destek sunucusundan BIOS ve sürücü listesini çeker.
-- Kurulu BIOS sürümünü en yenisiyle karşılaştırır.
-- Sürücüler kategoriye göre gruplu ve tarihe göre sıralı listelenir. "İndir" bağlantıyı tarayıcıda açar.
+**Updates**
+- Reads the laptop's model and fetches the BIOS and driver list from ASUS's official support server.
+- Compares the installed BIOS version with the newest one.
+- Drivers are listed grouped by category and sorted by date. "Download" opens a confirmation dialog (see Safe downloads below).
 
-![Fanatic güncellemeler sekmesi](assets/screenshot-updates.png)
+![Fanatic Updates tab](assets/screenshot-updates.png)
 
-**Sistem**
-- **Laptop bilgisi:** model, BIOS, işlemci, ekran kartı ve bellek.
-- **Modeli elle girme:** model yanlış algılanırsa doğrusunu yazarsınız (ör. `FX506HC`); güncellemeler o modelle aranır.
-- **Ekran yenileme hızı:** ekranın desteklediği hızlar (ör. 60 / 144 Hz) arasında tek tıkla geçiş.
-- **Fan testi:** 15 saniye boyunca iki fanın devrini ölçer ve dönüp dönmediklerini söyler. Fan ayarlarını değiştirmez.
-- **MyASUS:** kuruluysa açar, değilse Microsoft Store sayfasını açar. ASUS destek merkezine de bağlantı verir.
-- **Batarya şarj sınırı:** %60 / %80 / %100. Laptop çoğunlukla prizdeyse %80 batarya ömrünü uzatır.
-- **Klavye ışığı:** kapalı, düşük, orta, yüksek.
-- **Ekran overdrive:** hızlı hareketlerdeki gölgelenmeyi azaltan panel ayarı, aç/kapat.
-- **Windows ile başlat:** Fanatic açılışta sistem tepsisinde sessizce başlar ve kayıtlı şarj sınırını yeniden uygular.
+**System**
+- **Laptop info:** model, BIOS, processor, graphics card and memory.
+- **Manual model entry:** if the model is detected wrongly, type the right one (for example `FX506HC`); updates are then searched for that model.
+- **Screen refresh rate:** switch with one click between the rates the screen supports (for example 60 / 144 Hz).
+- **Fan test:** measures the speed of both fans for 15 seconds and tells you whether they spin. It does not change fan settings.
+- **MyASUS:** opens it if installed, otherwise opens its Microsoft Store page. Also links to the ASUS support center.
+- **Battery charge limit:** 60% / 80% / 100%. If the laptop is mostly plugged in, 80% extends battery life.
+- **Keyboard backlight:** off, low, medium, high.
+- **Screen overdrive:** a panel setting that reduces ghosting in fast motion, on or off.
+- **Start with Windows:** Fanatic starts quietly in the system tray at login and re-applies the saved charge limit.
+- **Language:** the interface is in English by default. Turkish can be selected in System → Language; the app restarts.
 
-**Sistem tepsisi:** Pencereyi küçültünce Fanatic tepsiye iner ve sensör okumayı durdurur. Sağ tık menüsünden Sessiz / Dengeli / Turbo arasında geçiş yapabilirsiniz.
+**System tray:** when you minimise the window, Fanatic moves to the tray and stops reading sensors. The right-click menu switches between Silent / Balanced / Turbo.
 
-**Işık**
-- 26 klavye efekti: klavyenin kendi modları (Sabit, Nefes, Renk döngüsü, Gökkuşağı, Flaş) ve Fanatic'in ürettiği efektler (Gökkuşağı akışı, Ateş, Okyanus, Aurora, Synthwave, Matrix, Sıcaklık haritası ve dahası).
-- Canlı klavye önizlemesi, ana/ikinci renk, hız ve parlaklık. Seçim kaydedilir ve açılışta geri gelir.
-- TUF modeller ACPI ile (FX506HC'de test edildi), ROG/Strix/Zephyrus modeller USB Aura ile (henüz gerçek cihazda test edilmedi).
+**Light**
+- 30 keyboard effects: 26 regular ones plus 4 reactive ones. The regular ones are the keyboard's own modes (Static, Breathing, Colour cycle, Rainbow, Flash) and effects Fanatic generates (Rainbow flow, Fire, Ocean, Aurora, Synthwave, Matrix, Temperature map and more).
+- The 4 reactive effects are **Key press flash**, **Single key**, **Row** and **Typing heat**. On single-zone keyboards (the TUF F15 FX506HC) the whole keyboard flashes on a key press, while the on-screen preview shows the single key or row. On per-key RGB keyboards, lighting a single key or row is the goal, but that path is untested.
+- Live keyboard preview, primary / secondary colour, speed and brightness. Your choice is saved and restored at startup.
+- TUF models are driven through ACPI (tested on the FX506HC), ROG / Strix / Zephyrus models through USB Aura (not yet tested on a real device).
 
-![Fanatic ışık sekmesi](assets/screenshot-light.png)
+![Fanatic Light tab](assets/screenshot-light.png)
 
-**Güncelleme bildirimi ve güvenli indirme**
-- Liste açılışta ve tepsideyken 6 saatte bir ASUS'tan yeniden çekilir; yeni bir sürüm çıkınca bildirim gelir.
-- İndirme her zaman izin penceresinden geçer: dosya adı, boyut, kaynak sunucu ve hedef gösterilir.
-- Yalnızca ASUS'un indirme sunucularından, https ile; SHA-256 özeti doğrulanır (BIOS'ta zorunlu). Dosya İndirilenler\Fanatic klasörüne iner, hiçbir zaman çalıştırılmaz.
+**Update alerts and safe downloads**
+- The list is fetched from ASUS again at startup and every 6 hours while in the tray. When a new version appears you get a notification.
+- A bell with a count badge in the left rail opens the alert panel. It slides in from the right and offers Download…, Hide and Mark all as seen.
+- Every download goes through a confirmation dialog that shows the file name, size, source server and destination.
+- Downloads come only from ASUS's download servers, over https, and the SHA-256 hash is verified (required for BIOS). The file lands in Downloads\Fanatic and is never run.
 
-**Başlangıç:** İlk açılışta Fanatic Windows ile birlikte tepside başlayacak şekilde ayarlanır (Sistem sekmesinden kapatılabilir). Aynı anda tek kopya çalışır.
+![Fanatic update alert panel](assets/screenshot-alert.png)
 
-Kısayollar: `Ctrl+1` Fan, `Ctrl+2` Güncellemeler, `Ctrl+3` Işık, `Ctrl+4` Sistem.
+**Startup:** on first launch Fanatic is set to start with Windows, in the tray (you can turn this off in the System tab). Only one copy runs at a time.
 
-![Fanatic sistem sekmesi](assets/screenshot-system.png)
+Shortcuts: `Ctrl+1` Fan, `Ctrl+2` Updates, `Ctrl+3` Light, `Ctrl+4` System. The scrollbars are dark.
 
-## Kullanım
+![Fanatic System tab](assets/screenshot-system.png)
 
-1. [Releases](../../releases/latest) sayfasından `Fanatic.exe`'yi indirin ve çalıştırın. Kurulum gerekmez.
-2. **G-Helper'ı ve Armoury Crate'i kapatın.** Fanatic bunlar açıkken sarı bir uyarı gösterir. İki program aynı anda fan modunu değiştirmemeli.
-3. Oyunda en yüksek soğutma için **Turbo**'yu seçin.
+## Usage
 
-Ayarlar `%AppData%\Fanatic\ayarlar.json` dosyasında tutulur. Yönetici izni gerekmez.
+1. Download `Fanatic.exe` from the [Releases](../../releases/latest) page and run it. No installation needed.
+2. **Close G-Helper and Armoury Crate.** While they are open, Fanatic shows a yellow warning. Two programs should not change the fan mode at the same time.
+3. Pick **Turbo** for maximum cooling in games.
 
-## G-Helper ve Armoury Crate ile farkı
+Settings are kept in `%AppData%\Fanatic\ayarlar.json`. No administrator rights are needed.
 
-|                                  | Armoury Crate | G-Helper            | Fanatic                |
-|----------------------------------|---------------|---------------------|------------------------|
-| Kurulum / arka plan servisleri   | Ağır          | Yok                 | Yok                    |
-| Modele özel güncelleme listesi   | Var           | Bazı modellerde boş | Var                    |
-| Fan eğrisi desteğini test eder   | —             | Hayır               | Evet                   |
-| Canlı RPM geçmişi ve zirve       | —             | Anlık değer         | 2 dakikalık grafik     |
-| Klavye RGB efektleri             | Var           | Var                 | 26 efekt, canlı önizleme |
-| Batarya şarj sınırı              | Var           | Var                 | Var                    |
-| Güncelleme bildirimi + doğrulamalı indirme | Var | Yok         | Var (SHA-256)          |
+## Compared with G-Helper and Armoury Crate
 
-Fanatic bir G-Helper klonu değil. Daha az şey yapar, ama yaptığını doğru yapar ve donanımın sınırını gizlemez.
+|                                  | Armoury Crate | G-Helper            | Fanatic                  |
+|----------------------------------|---------------|---------------------|--------------------------|
+| Installer / background services  | Heavy         | None                | None                     |
+| Update list for your model       | Yes           | Empty on some models | Yes                     |
+| Tests fan curve support          | —             | No                  | Yes                      |
+| Live RPM history and peak        | —             | Current value only  | 2-minute graph           |
+| Keyboard RGB effects             | Yes           | Yes                 | 30 effects, live preview |
+| Battery charge limit             | Yes           | Yes                 | Yes                      |
+| Update alerts + verified download | Yes          | No                  | Yes (SHA-256)            |
 
-## Bilmeniz gerekenler
+Fanatic is not a G-Helper clone. It does less, but what it does it does correctly, and it does not hide the hardware's limits.
 
-- **Hiçbir program BIOS'un sınırını aşamaz.** Fan donanımla iki yoldan konuşur: performans modu ve (destekleyen modellerde) fan eğrisi. Fanatic de G-Helper ile aynı ASUS arayüzünü (`ATKACPI`) kullanır.
-- **BIOS ve sürücüleri Fanatic kurmaz.** İndirme bağlantısını açar, kurulumu siz yaparsınız. Dosyalar doğrudan ASUS'un sunucusundan (`dlcdnets.asus.com`) gelir.
-- **Gizlilik:** ASUS'a yalnızca model adı gönderilir. Seri numarası okunmaz.
-- **Test edilen model:** ASUS TUF Gaming F15 FX506HC (BIOS 316). Diğer ASUS modellerinde çalışması beklenir ama test edilmedi. Sonuçlarınızı bir issue ile paylaşabilirsiniz.
-- **Sorumluluk:** Yazılım "olduğu gibi" sunulur. Donanım ayarlarını değiştirmek sizin sorumluluğunuzdadır.
+## Things to know
 
-## Kaynaktan derleme
+- **No program can go past the BIOS's limits.** The fan is controlled through two paths: performance mode and (on models that support it) the fan curve. Fanatic uses the same ASUS interface (`ATKACPI`) as G-Helper.
+- **Fanatic does not install BIOS or drivers.** It opens the download dialog and you run the installer yourself. Files come directly from ASUS's server (`dlcdnets.asus.com`) and Fanatic never executes them.
+- **Privacy:** only the model name is sent to ASUS. The serial number is not read. There is no telemetry.
+- **Keyboard hook:** when a reactive lighting effect is selected, Fanatic installs a Windows low-level keyboard hook and sees key presses system-wide. It uses only the physical key position (scan code) and the time of the press, keeps them in memory for a few seconds to light the keys, and never records which characters were typed. Nothing is stored or sent. The hook is off for all other effects.
+- **Tested model:** ASUS TUF Gaming F15 FX506HC (BIOS 316). It is expected to work on other ASUS models but has not been tested. You can share your results in an issue. The ROG Aura (USB) path is untested.
+- **Windows SmartScreen or antivirus may warn.** `Fanatic.exe` is not code-signed, and it uses a keyboard hook (for reactive lighting) and autostart. Both are in the open source code.
+- **Liability:** the software is provided "as is". Changing hardware settings is your responsibility.
 
-Windows'un içindeki C# derleyicisi yeterlidir. .NET SDK, Visual Studio veya NuGet gerekmez.
+## Build from source
+
+The C# compiler that ships with Windows is enough. No .NET SDK, Visual Studio or NuGet is needed.
 
 ```powershell
-./build.ps1 -Run          # bin/Fanatic.exe ve bin/Tests.exe; testleri çalıştırır
-./bin/Tests.exe -Live     # gerçek donanım ve ASUS sunucusuyla salt-okunur kontrol
-./tools/make-icon.ps1     # assets/fanatic.ico ve logo.png'yi src/UI/Logo.cs'den üretir
-./tools/capture.ps1       # README ekran görüntülerini yeniler
+./build.ps1 -Run          # bin/Fanatic.exe and bin/Tests.exe; runs the tests
+./bin/Tests.exe -Live     # read-only check against real hardware and the ASUS server
+./tools/make-icon.ps1     # generates assets/fanatic.ico and logo.png from src/UI/Logo.cs
+./tools/capture.ps1       # refreshes the README screenshots (set FANATIC_LANG=en or tr)
 ```
 
-| Dosya                 | Görevi                                                  |
-|-----------------------|---------------------------------------------------------|
-| `src/AsusAcpi.cs`     | ATKACPI üzerinden performans modu, fan devri, fan eğrisi |
-| `src/AsusUpdates.cs`  | ASUS destek API'sinden BIOS ve sürücü listesi            |
-| `src/Sensors.cs`      | CPU (Windows termal bölgesi) ve GPU (nvidia-smi) sıcaklığı |
-| `src/FanCurve.cs`     | Fan eğrisi doğrulama                                     |
-| `src/SafeDownload.cs` | İzinli, doğrulamalı ASUS indirmesi                       |
-| `src/UpdateTracker.cs`| Yeni güncellemeleri ayırt etme (bildirim için)           |
-| `src/KeyboardRgb.cs`  | RGB efektleri, motor ve TUF ACPI arka ucu                |
-| `src/AuraHid.cs`      | ROG Aura USB arka ucu (test edilmedi)                    |
-| `src/UI/`             | Arayüz (sol menü, kadranlar, Işık sekmesi, indirme izni) |
-| `site/`               | Tanıtım sitesi                                           |
+| File                        | Role                                                         |
+|-----------------------------|--------------------------------------------------------------|
+| `src/AsusAcpi.cs`           | Performance mode, fan speed, fan curve over ATKACPI          |
+| `src/AsusUpdates.cs`        | BIOS and driver list from the ASUS support API               |
+| `src/Sensors.cs`            | CPU (Windows thermal zone) and GPU (nvidia-smi) temperature  |
+| `src/FanCurve.cs`           | Fan curve validation                                         |
+| `src/SafeDownload.cs`       | Confirmed, verified ASUS download                            |
+| `src/UpdateTracker.cs`      | Tells new updates apart (for alerts)                         |
+| `src/KeyboardRgb.cs`        | RGB effects, engine and TUF ACPI backend                     |
+| `src/AuraHid.cs`            | ROG Aura USB backend (untested)                              |
+| `src/Lang.cs`               | English and Turkish interface strings                        |
+| `src/ReactiveLight.cs`      | Reactive lighting effects (key press flash, single key, row, typing heat) |
+| `src/KeyHook.cs`            | Low-level keyboard hook, active only for reactive effects    |
+| `src/UI/`                   | Interface (left rail, gauges, download dialog)               |
+| `src/UI/UpdateAlertPanel.cs`| Slide-in update alert panel and bell badge                   |
+| `src/UI/LightTab.cs`        | Light tab and keyboard preview                               |
+| `src/UI/Instruments.cs`     | Gauges and other custom-drawn controls                       |
+| `site/`                     | Project website                                              |
 
-## Lisans
+## License
 
-[MIT](LICENSE). ASUS, TUF, ROG ve Armoury Crate, ASUSTeK Computer Inc.'in ticari markalarıdır. Fanatic bağımsız bir projedir, ASUS ile bağlantılı değildir ve ASUS tarafından desteklenmez.
+[MIT](LICENSE). ASUS, TUF, ROG and Armoury Crate are trademarks of ASUSTeK Computer Inc. Fanatic is an independent project, is not affiliated with ASUS and is not endorsed by ASUS.
