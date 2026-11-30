@@ -17,7 +17,10 @@ namespace Fanatic
         public string RgbEffect;       // seçilen ışık efektinin kimliği; null = hiç seçilmedi
         public int RgbPrimary;         // ARGB
         public int RgbSecondary;
-        public double RgbSpeed;       // 0 = hiç ayarlanmadı, aksi halde 40..100   // elle girilen model; null = otomatik
+        public double RgbSpeed;
+        public bool PowerAuto;            // prize takınca / çıkarınca profili kendiliğinden uygula
+        public PowerProfile PowerAc;      // prizde
+        public PowerProfile PowerDc;      // pilde       // 0 = hiç ayarlanmadı, aksi halde 40..100   // elle girilen model; null = otomatik
         public string Language;        // arayüz dili: "en" ya da "tr"; null/geçersiz -> "en"
 
         public static string DefaultPath()
@@ -42,6 +45,8 @@ namespace Fanatic
             if (s.BatteryLimit != 0 && (s.BatteryLimit < 40 || s.BatteryLimit > 100)) s.BatteryLimit = 0;
             if (s.RgbEffect != null && Lights.Find(s.RgbEffect) == null) s.RgbEffect = null;
             if (s.RgbSpeed != 0 && (double.IsNaN(s.RgbSpeed) || s.RgbSpeed < 0.25 || s.RgbSpeed > 3)) s.RgbSpeed = 1;
+            if (s.PowerAc != null) s.PowerAc = s.PowerAc.Validated();
+            if (s.PowerDc != null) s.PowerDc = s.PowerDc.Validated();
             if (!ValidCurve(s.CpuCurve)) s.CpuCurve = null;
             if (!ValidCurve(s.GpuCurve)) s.GpuCurve = null;
             return s;

@@ -39,7 +39,7 @@ namespace Fanatic
                 int seconds;
                 if (args.Length < 4 || !int.TryParse(args[3], out seconds)) seconds = 8;
                 var shot = new UI.MainForm();
-                shot.CaptureOffscreen(args[1], args.Length < 3 ? 0 : args[2] == "updates" ? 1 : args[2] == "light" ? 2 : args[2] == "system" ? 3 : 0, Math.Max(1, Math.Min(60, seconds)));
+                shot.CaptureOffscreen(args[1], args.Length < 3 ? 0 : args[2] == "updates" ? 1 : args[2] == "light" ? 2 : args[2] == "system" ? 3 : args[2] == "power" ? 4 : 0, Math.Max(1, Math.Min(60, seconds)));
                 Application.Run(shot);
                 return;
             }

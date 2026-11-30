@@ -7,5 +7,6 @@ $assets = Join-Path $root 'assets'
 Start-Process $exe -ArgumentList '--capture', "`"$assets\screenshot.png`"", 'fan', '20' -Wait
 Start-Process $exe -ArgumentList '--capture', "`"$assets\screenshot-updates.png`"", 'updates', '12' -Wait
 Start-Process $exe -ArgumentList '--capture', "`"$assets\screenshot-system.png`"", 'system', '4' -Wait
+Start-Process $exe -ArgumentList '--capture', "`"$assetsscreenshot-power.png`"", 'power', '3' -Wait
 Start-Process $exe -ArgumentList '--capture', "`"$assets\screenshot-light.png`"", 'light', '3' -Wait
 Write-Host 'assets/screenshot.png ve assets/screenshot-updates.png güncellendi.'

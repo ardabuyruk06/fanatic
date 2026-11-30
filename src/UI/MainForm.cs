@@ -15,10 +15,11 @@ namespace Fanatic.UI
         readonly UpdatesTab updatesTab;
         readonly LightTab lightTab;
         readonly SystemTab systemTab;
+        readonly PowerTab powerTab;
         readonly NavItem[] nav;
         readonly Control[] pages;
-        readonly string[] titles = { L.T("Fan"), L.T("Güncellemeler"), L.T("Işık"), L.T("Sistem") };
-        readonly string[] subtitles = new string[4];
+        readonly string[] titles = { L.T("Fan"), L.T("Güncellemeler"), L.T("Işık"), L.T("Sistem"), L.T("Güç") };
+        readonly string[] subtitles = new string[5];
 
         readonly Panel rail = new Panel();
         readonly Panel pageHeader = new Panel();
@@ -61,19 +62,21 @@ namespace Fanatic.UI
             updatesTab = new UpdatesTab(effective, bios, setStatus);
             lightTab = new LightTab(light, engine, acpi, settings, setStatus);
             systemTab = new SystemTab(acpi, settings, model, bios, delegate (string m) { updatesTab.SetModel(m); subtitles[1] = UpdatesSubtitle(m); pageHeader.Invalidate(); }, setStatus);
-            pages = new Control[] { fanTab, updatesTab, lightTab, systemTab };
+            powerTab = new PowerTab(acpi, settings, setStatus);
+            pages = new Control[] { fanTab, updatesTab, lightTab, systemTab, powerTab };
 
             subtitles[0] = acpi.SupportsFanCurves ? L.T("Performans modu, fan eğrisi, canlı devir ve sıcaklık") : L.T("Performans modu, canlı devir ve sıcaklık");
             subtitles[1] = UpdatesSubtitle(effective);
             subtitles[2] = light == null ? L.F("{0} klavye efekti · bu laptopta ışık bulunamadı", Lights.All.Count) : L.F("{0} klavye efekti · {1}", Lights.All.Count, light.Name);
             subtitles[3] = L.T("Ekran, batarya, fan testi ve başlangıç");
+            subtitles[4] = L.T("Prizde ve pilde ayrı performans; pilde kasmaya karşı");
 
             // --- sol menü ---
             rail.Dock = DockStyle.Left;
             rail.Width = Theme.S(236);
             rail.BackColor = Theme.Rail;
             rail.Paint += PaintRail;
-            nav = new[] { new NavItem("01", titles[0]), new NavItem("02", titles[1]), new NavItem("03", titles[2]), new NavItem("04", titles[3]) };
+            nav = new[] { new NavItem("01", titles[0]), new NavItem("02", titles[1]), new NavItem("03", titles[2]), new NavItem("04", titles[3]), new NavItem("05", titles[4]) };
             for (int i = 0; i < nav.Length; i++)
             {
                 int index = i;
@@ -174,6 +177,24 @@ namespace Fanatic.UI
                 updatesTab.LoadUpdates();
             };
             updateTimer.Start();
+
+            // Güç profilleri: açılışta ve prize takınca / çıkarınca etkin kaynağın profili.
+            if (settings.PowerAuto) powerTab.ApplyCurrent();
+            Microsoft.Win32.SystemEvents.PowerModeChanged += OnPowerModeChanged;
+        }
+
+        void OnPowerModeChanged(object sender, Microsoft.Win32.PowerModeChangedEventArgs e)
+        {
+            if (e.Mode != Microsoft.Win32.PowerModes.StatusChange) return;
+            try
+            {
+                BeginInvoke(new Action(delegate
+                {
+                    powerTab.RefreshAll();
+                    if (settings.PowerAuto) powerTab.ApplyCurrent();
+                }));
+            }
+            catch (InvalidOperationException) { }
         }
 
         void SaveSettings()
@@ -363,7 +384,7 @@ namespace Fanatic.UI
         // Ctrl+1..4: sekmeler
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
-            Keys[] keys = { Keys.D1, Keys.D2, Keys.D3, Keys.D4 };
+            Keys[] keys = { Keys.D1, Keys.D2, Keys.D3, Keys.D4, Keys.D5 };
             for (int i = 0; i < keys.Length; i++)
                 if (keyData == (Keys.Control | keys[i])) { ShowTab(i); return true; }
             return base.ProcessCmdKey(ref msg, keyData);
@@ -394,7 +415,9 @@ namespace Fanatic.UI
             fanTab.Dispose();
             updatesTab.Dispose();
             lightTab.Dispose();
+            Microsoft.Win32.SystemEvents.PowerModeChanged -= OnPowerModeChanged;
             systemTab.Dispose();
+            powerTab.Dispose();
             acpi.Dispose();
             base.OnFormClosed(e);
         }
