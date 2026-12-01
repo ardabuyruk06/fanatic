@@ -9,24 +9,24 @@
   <!-- Google Search Console: aşağıdaki content değerini GSC'nin verdiği doğrulama koduyla değiştirin (bkz. GSC-KURULUM.md). -->
   <meta name="google-site-verification" content="GSC-DOGRULAMA-KODU">
   <meta name="theme-color" content="#070707">
-  <link rel="canonical" href="https://KULLANICI.github.io/fanatic/">
-  <link rel="alternate" hreflang="en" href="https://KULLANICI.github.io/fanatic/">
-  <link rel="alternate" hreflang="tr" href="https://KULLANICI.github.io/fanatic/tr/">
-  <link rel="alternate" hreflang="x-default" href="https://KULLANICI.github.io/fanatic/">
+  <link rel="canonical" href="https://ardabuyruk06.github.io/fanatic/">
+  <link rel="alternate" hreflang="en" href="https://ardabuyruk06.github.io/fanatic/">
+  <link rel="alternate" hreflang="tr" href="https://ardabuyruk06.github.io/fanatic/tr/">
+  <link rel="alternate" hreflang="x-default" href="https://ardabuyruk06.github.io/fanatic/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Fanatic">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="tr_TR">
   <meta property="og:title" content="Fanatic: fan control and updates for ASUS laptops">
   <meta property="og:description" content="Free Windows tool for ASUS laptops: performance mode, live fan speed, keyboard lighting and BIOS and driver updates for your model in one 176 KB .exe.">
-  <meta property="og:url" content="https://KULLANICI.github.io/fanatic/">
-  <meta property="og:image" content="https://KULLANICI.github.io/fanatic/img/screenshot.png">
+  <meta property="og:url" content="https://ardabuyruk06.github.io/fanatic/">
+  <meta property="og:image" content="https://ardabuyruk06.github.io/fanatic/img/screenshot.png">
   <meta property="og:image:width" content="1220">
   <meta property="og:image:height" content="900">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Fanatic: fan control and updates for ASUS laptops">
   <meta name="twitter:description" content="Free Windows tool for ASUS laptops: performance mode, live fan speed, keyboard lighting and BIOS and driver updates for your model in one 176 KB .exe.">
-  <meta name="twitter:image" content="https://KULLANICI.github.io/fanatic/img/screenshot.png">
+  <meta name="twitter:image" content="https://ardabuyruk06.github.io/fanatic/img/screenshot.png">
   <link rel="icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +34,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
   <script>(function(d,w){var C={graphite:'#070707',white:'#eff0f1',red:'#ffffff'},t;try{t=localStorage.getItem('fanatic-theme')}catch(e){}if(!/^(graphite|white|red)$/.test(t))t=matchMedia('(prefers-color-scheme: light)').matches?'white':'graphite';w.__setTheme=function(n,s){d.dataset.theme=n;var m=d.querySelector('meta[name=theme-color]');if(m)m.content=C[n];if(s)try{localStorage.setItem('fanatic-theme',n)}catch(e){}};w.__setTheme(t);if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('js');setTimeout(function(){if(!w.__fanReady)d.classList.remove('js')},4000)}})(document.documentElement,window)</script>
   <link rel="stylesheet" href="style.css">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Fanatic", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "inLanguage": ["en", "tr"], "url": "https://KULLANICI.github.io/fanatic/", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://opensource.org/licenses/MIT"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Fanatic", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "inLanguage": ["en", "tr"], "url": "https://ardabuyruk06.github.io/fanatic/", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://opensource.org/licenses/MIT"}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Which laptops does it work on?", "acceptedAnswer": {"@type": "Answer", "text": "Only ASUS laptops running Windows 10 or 11. It was built and tested on a TUF Gaming F15 FX506HC. Some features depend on the BIOS, so not every model gets the same set. If your model is not detected, you can enter it by hand in the System tab. See the FX506HC case study."}}, {"@type": "Question", "name": "Can I use it with G-Helper or Armoury Crate?", "acceptedAnswer": {"@type": "Answer", "text": "Not at the same time. All three can change the performance mode and overwrite each other. Even with its window closed, ArmouryCrateControlInterface can keep running in the background and re-apply a mode. Fanatic warns you when it sees this. Read the case study."}}, {"@type": "Question", "name": "Why does the fan curve editor not show on some models?", "acceptedAnswer": {"@type": "Answer", "text": "Some BIOSes reject the custom fan curve command. On the FX506HC the command returned 0 and fan speed did not change. Instead of showing an editor that does nothing, Fanatic detects this and opens the curve editor only if the BIOS allows it. The FX506HC case study has the full test."}}, {"@type": "Question", "name": "Does the keyboard light up key by key?", "acceptedAnswer": {"@type": "Answer", "text": "That depends on the keyboard. On models with per-key RGB, the reactive modes light a single key or its row. On single-zone keyboards, such as the one in the TUF F15 FX506HC, the whole keyboard flashes, because there is only one zone to light."}}, {"@type": "Question", "name": "Does Fanatic download updates on its own?", "acceptedAnswer": {"@type": "Answer", "text": "No. When an update is available it shows an alert (a bell badge and a panel) and sends a notification. A file is downloaded only after you confirm, only from ASUS servers, and it is checked against its SHA-256 hash. Fanatic never runs the file."}}, {"@type": "Question", "name": "Does it start with Windows?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, by default. It writes to the Run key of your own user account, so it needs no admin rights and no service. You can turn it off in the System tab at any time."}}, {"@type": "Question", "name": "Is it safe? What does it send?", "acceptedAnswer": {"@type": "Answer", "text": "Only the model name goes to ASUS's support server. The serial number is not read, there is no telemetry, and settings stay in %AppData%\\Fanatic. The source code is open (MIT). The privacy policy has the full list, and this case study shows what the driver list looks like."}}, {"@type": "Question", "name": "Why does Windows show an \"unknown publisher\" warning?", "acceptedAnswer": {"@type": "Answer", "text": "Fanatic.exe is not code-signed yet, and it uses a keyboard hook (for reactive lighting) and autostart, so SmartScreen or your antivirus may warn you. Choose More info, then Run anyway. The source is open, so you can check what it does. The first-run steps are here."}}, {"@type": "Question", "name": "Why does my laptop stutter on battery?", "acceptedAnswer": {"@type": "Answer", "text": "On battery the laptop cannot draw charger-level power, so the CPU and GPU are held back and frames drop. On the Power tab, pick the Battery gaming preset. In the NVIDIA app, turn off Battery Boost, which caps games at 30 FPS on battery. For long sessions, plug in. Turning on Game detection switches the profile for you when a fullscreen game starts."}}]}</script>
 </head>
 <body>
@@ -91,7 +91,7 @@
           <p class="lead">See what your fan is actually doing. Switch performance mode, watch live fan speed and check BIOS and driver updates for your exact model. One <code>.exe</code>, no installer.</p>
           <div class="cta">
             <a class="btn mag" data-download href="thanks.html"><span>Download Fanatic.exe</span></a>
-            <a class="btn btn-ghost mag" data-repo-link href="https://github.com/KULLANICI/fanatic" target="_blank" rel="noopener noreferrer"><span>Source code</span></a>
+            <a class="btn btn-ghost mag" data-repo-link href="https://github.com/ardabuyruk06/fanatic" target="_blank" rel="noopener noreferrer"><span>Source code</span></a>
           </div>
           <p class="meta mono">~180 KB · English and Turkish · MIT license</p>
         </div>
@@ -224,7 +224,7 @@
         <div class="yorum-empty">
           <strong>Write the first review</strong>
           <p>Tried Fanatic? Tell us which model you have and what worked or did not. Your review is published here.</p>
-          <a class="btn btn-ghost" href="https://github.com/KULLANICI/fanatic/discussions" target="_blank" rel="noopener noreferrer"><span>Write the first review</span></a>
+          <a class="btn btn-ghost" href="https://github.com/ardabuyruk06/fanatic/discussions" target="_blank" rel="noopener noreferrer"><span>Write the first review</span></a>
         </div>
       </div>
     </section>
@@ -265,10 +265,10 @@
         <li><a href="case-studies/background-service.html">Background service</a></li>
       </ul>
       <h4 style="margin-top:20px">Project</h4><ul>
-        <li><a href="https://github.com/KULLANICI/fanatic" target="_blank" rel="noopener noreferrer">Source code</a></li>
-        <li><a href="https://github.com/KULLANICI/fanatic/releases" target="_blank" rel="noopener noreferrer">Releases</a></li>
-        <li><a href="https://github.com/KULLANICI/fanatic/discussions" target="_blank" rel="noopener noreferrer">Discussions</a></li>
-        <li><a href="https://github.com/KULLANICI/fanatic/issues" target="_blank" rel="noopener noreferrer">Report an issue</a></li>
+        <li><a href="https://github.com/ardabuyruk06/fanatic" target="_blank" rel="noopener noreferrer">Source code</a></li>
+        <li><a href="https://github.com/ardabuyruk06/fanatic/releases" target="_blank" rel="noopener noreferrer">Releases</a></li>
+        <li><a href="https://github.com/ardabuyruk06/fanatic/discussions" target="_blank" rel="noopener noreferrer">Discussions</a></li>
+        <li><a href="https://github.com/ardabuyruk06/fanatic/issues" target="_blank" rel="noopener noreferrer">Report an issue</a></li>
       </ul></div>
     </div>
     <p>Fanatic is an independent, open-source project (MIT). ASUS, TUF, ROG and Armoury Crate are trademarks of ASUSTeK Computer Inc. Fanatic is not affiliated with or endorsed by ASUS.</p>

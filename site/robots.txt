@@ -3,4 +3,4 @@ Allow: /
 Disallow: /fanatic/thanks.html
 Disallow: /fanatic/tr/tesekkurler.html
 
-Sitemap: https://KULLANICI.github.io/fanatic/sitemap.xml
+Sitemap: https://ardabuyruk06.github.io/fanatic/sitemap.xml

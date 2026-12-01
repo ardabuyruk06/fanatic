@@ -1,5 +1,5 @@
 // GitHub'a yükleyince burayı "kullanıcı-adı/repo-adı" olarak değiştirin.
-const REPO = 'KULLANICI/fanatic';
+const REPO = 'ardabuyruk06/fanatic';
 
 window.__fanReady = true;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -264,7 +264,7 @@ if (yBox) {
 
 // Teşekkür sayfası: indirmeyi kısa bir gecikmeyle başlatır
 const thanks = $('#thanks');
-if (thanks && REPO.includes('KULLANICI')) {
+if (thanks && REPO.includes('ardabuyruk06')) {
   // Güvenlik: gerçek GitHub adı girilmeden hiçbir yerden exe indirilmesin (başkası o adı alabilir).
   const st = $('#dlState');
   if (st) st.textContent = STR.notSet;
