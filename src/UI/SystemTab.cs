@@ -401,6 +401,7 @@ namespace Fanatic.UI
                 status(on ? L.T("Fanatic Windows açılınca sistem tepsisinde başlayacak.") : L.T("Windows ile başlatma kapatıldı."), Theme.Good);
             };
             s.Controls.Add(startup);
+            s.Controls.Add(new Label { Text = L.T("Kısayol: Ctrl+Alt+F performans modunu değiştirir."), Font = Theme.Small, ForeColor = Theme.Muted, AutoSize = true, Margin = new Padding(0, Theme.S(8), 0, 0) });
 
             // Dil seçimi: kaydedip uygulamayı yeniden başlatır.
             var lang = Stack();

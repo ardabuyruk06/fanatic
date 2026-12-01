@@ -90,7 +90,7 @@ namespace Fanatic.UI
                 row.Paint += delegate (object s, PaintEventArgs e)
                 {
                     using (var p = new Pen(Theme.Border)) e.Graphics.DrawRectangle(p, 0, 0, row.Width - 1, row.Height - 1);
-                    using (var b = new SolidBrush(Theme.Accent)) e.Graphics.FillRectangle(b, 0, 0, Theme.S(3), row.Height);
+                    using (var b = new SolidBrush(Theme.Signal)) e.Graphics.FillRectangle(b, 0, 0, Theme.S(3), row.Height);
                 };
                 var title = new Label { Text = SafeDownload.CleanText(it.Title), Font = Theme.Bold, ForeColor = Theme.Text, AutoEllipsis = true, Location = new Point(Theme.S(14), Theme.S(10)), Size = new Size(row.Width - Theme.S(28), Theme.S(22)) };
                 var meta = new Label { Text = SafeDownload.CleanText(it.Version) + "  ·  " + it.ReleaseDate + "  ·  " + it.FileSize, Font = Theme.MonoSmall, ForeColor = Theme.Muted, AutoEllipsis = true, Location = new Point(Theme.S(14), Theme.S(34)), Size = new Size(row.Width - Theme.S(28), Theme.S(18)) };
@@ -149,9 +149,9 @@ namespace Fanatic.UI
             if (count > 0)
             {
                 var badge = new RectangleF(19 * s, 3 * s, 13 * s, 13 * s);
-                using (var b = new SolidBrush(Theme.Accent)) g.FillEllipse(b, badge);
+                using (var b = new SolidBrush(Theme.Signal)) g.FillEllipse(b, badge);
                 string t = count > 9 ? "9+" : count.ToString();
-                TextRenderer.DrawText(g, t, Theme.MonoSmall, Rectangle.Round(badge), Theme.Bg, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                TextRenderer.DrawText(g, t, Theme.MonoSmall, Rectangle.Round(badge), Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             }
         }
     }

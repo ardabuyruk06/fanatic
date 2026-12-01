@@ -30,9 +30,9 @@ namespace Fanatic.UI
             g.Clear(selected ? Theme.Panel2 : hover ? Theme.Mix(Theme.Rail, Theme.Panel2, 0.6f) : Theme.Rail);
             Theme.Prepare(g);
             if (selected)
-                using (var b = new SolidBrush(Theme.Accent)) g.FillRectangle(b, 0, 0, Theme.S(3), Height);
+                using (var b = new SolidBrush(Theme.Signal)) g.FillRectangle(b, 0, 0, Theme.S(3), Height);
             var color = selected ? Theme.Text : Theme.Muted;
-            TextRenderer.DrawText(g, number, Theme.MonoSmall, new Rectangle(Theme.S(26), 0, Theme.S(30), Height), selected ? Theme.Accent : Theme.Dim, TextFormatFlags.VerticalCenter);
+            TextRenderer.DrawText(g, number, Theme.MonoSmall, new Rectangle(Theme.S(26), 0, Theme.S(30), Height), selected ? Theme.Signal : Theme.Dim, TextFormatFlags.VerticalCenter);
             TextRenderer.DrawText(g, Text.ToUpper(Theme.Turkish), Theme.Caps, new Rectangle(Theme.S(60), 0, Width, Height), color, TextFormatFlags.VerticalCenter);
         }
     }
@@ -123,7 +123,7 @@ namespace Fanatic.UI
                 var tip = new PointF(c.X + (float)Math.Cos(a) * (rad + thick * 0.6f), c.Y + (float)Math.Sin(a) * (rad + thick * 0.6f));
                 var b1 = new PointF(c.X + (float)Math.Cos(a - 0.05) * pr, c.Y + (float)Math.Sin(a - 0.05) * pr);
                 var b2 = new PointF(c.X + (float)Math.Cos(a + 0.05) * pr, c.Y + (float)Math.Sin(a + 0.05) * pr);
-                using (var b = new SolidBrush(Theme.Text)) g.FillPolygon(b, new[] { tip, b1, b2 });
+                using (var b = new SolidBrush(Theme.Signal)) g.FillPolygon(b, new[] { tip, b1, b2 });
             }
 
             // ortada büyük sayı

@@ -18,7 +18,10 @@ namespace Fanatic
         public int RgbPrimary;         // ARGB
         public int RgbSecondary;
         public double RgbSpeed;
-        public bool PowerAuto;            // prize takınca / çıkarınca profili kendiliğinden uygula
+        public bool PowerAuto;
+        public bool GameDetect;            // oyun açılınca Turbo
+        public bool TempAlert = true;      // uzun süre çok sıcaksa uyar
+        public string[] GameList;          // her zaman oyun sayılacak exe adları            // prize takınca / çıkarınca profili kendiliğinden uygula
         public PowerProfile PowerAc;      // prizde
         public PowerProfile PowerDc;      // pilde       // 0 = hiç ayarlanmadı, aksi halde 40..100   // elle girilen model; null = otomatik
         public string Language;        // arayüz dili: "en" ya da "tr"; null/geçersiz -> "en"

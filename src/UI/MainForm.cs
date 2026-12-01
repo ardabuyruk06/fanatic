@@ -131,6 +131,7 @@ namespace Fanatic.UI
             {
                 liveCpuT = cpuT; liveGpuT = gpuT; liveRpm = Math.Max(cpuRpm, gpuRpm);
                 lightTab.SetTemperature(cpuT);
+                FeedTemps(cpuT, gpuT);
                 rail.Invalidate(new Rectangle(0, rail.Height - Theme.S(170), rail.Width, Theme.S(170)));
             };
 
@@ -181,6 +182,7 @@ namespace Fanatic.UI
             // Güç profilleri: açılışta ve prize takınca / çıkarınca etkin kaynağın profili.
             if (settings.PowerAuto) powerTab.ApplyCurrent();
             Microsoft.Win32.SystemEvents.PowerModeChanged += OnPowerModeChanged;
+            StartWatchers();
         }
 
         void OnPowerModeChanged(object sender, Microsoft.Win32.PowerModeChangedEventArgs e)
@@ -269,15 +271,27 @@ namespace Fanatic.UI
             var g = e.Graphics;
             Theme.Prepare(g);
             int x = Theme.S(36);
-            TextRenderer.DrawText(g, (currentTab + 1).ToString("00"), Theme.MonoSmall, new Point(x + Theme.S(2), Theme.S(26)), Theme.Dim);
+            TextRenderer.DrawText(g, (currentTab + 1).ToString("00"), Theme.MonoSmall, new Point(x + Theme.S(2), Theme.S(26)), Theme.Signal);
+            float k = 1 - (float)Math.Pow(1 - headerAnim, 3);   // yumuşak yavaşlama
+            using (var b = new SolidBrush(Theme.Signal)) g.FillRectangle(b, x + Theme.S(24), Theme.S(32), Theme.S(56) * k, Theme.S(2));
             TextRenderer.DrawText(g, titles[currentTab], Theme.Display, new Point(x - Theme.S(3), Theme.S(36)), Theme.Text);
             var ts = TextRenderer.MeasureText(g, titles[currentTab], Theme.Display);
             TextRenderer.DrawText(g, subtitles[currentTab], Theme.Body, new Point(x + ts.Width + Theme.S(8), Theme.S(36) + ts.Height - Theme.S(30)), Theme.Muted);
         }
 
         // 0: Fan, 1: Güncellemeler, 2: Işık, 3: Sistem
+        float headerAnim = 1;
+        readonly Timer headerTimer = new Timer { Interval = 15 };
+
         void ShowTab(int tab)
         {
+            headerAnim = 0;
+            if (!headerTimer.Enabled)
+            {
+                headerTimer.Tick -= HeaderTick;
+                headerTimer.Tick += HeaderTick;
+                headerTimer.Start();
+            }
             currentTab = tab;
             for (int i = 0; i < nav.Length; i++) nav[i].Selected = i == tab;
             content.SuspendLayout();
@@ -286,6 +300,13 @@ namespace Fanatic.UI
             content.ResumeLayout();
             pageHeader.Invalidate();
             if (tab == 1) updatesTab.EnsureLoaded();
+        }
+
+        void HeaderTick(object sender, EventArgs e)
+        {
+            headerAnim = Math.Min(1, headerAnim + 0.07f);
+            pageHeader.Invalidate(new Rectangle(0, 0, pageHeader.Width, Theme.S(40)));
+            if (headerAnim >= 1) headerTimer.Stop();
         }
 
         void SetStatus(string text, Color color)
@@ -354,8 +375,11 @@ namespace Fanatic.UI
         }
 
         // Pencereyi ekran dışında açar, birkaç saniye veri toplar, kendini PNG'ye çizer ve kapanır.
+        bool capturing;
+
         public void CaptureOffscreen(string path, int tab, int seconds)
         {
+            capturing = true;
             StartPosition = FormStartPosition.Manual;
             Location = new Point(-30000, -30000);
             ShowInTaskbar = false;
@@ -381,6 +405,89 @@ namespace Fanatic.UI
             };
         }
 
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == HotKeys.WM_HOTKEY && m.WParam.ToInt32() == HotKeys.ModeCycleId && acpi.IsConnected)
+            {
+                int next = HotKeys.NextMode(settings.Mode);
+                int index = next == AsusAcpi.ModeSilent ? 0 : next == AsusAcpi.ModeBalanced ? 1 : 2;
+                fanTab.SelectMode(index);
+                string[] names = { L.T("Sessiz"), L.T("Dengeli"), L.T("Turbo") };
+                Osd.ShowMessage(names[index], L.T("Performans modu · Ctrl+Alt+F"));
+            }
+            base.WndProc(ref m);
+        }
+
+        // --- oyun algılama ve sıcaklık uyarısı ---
+        readonly Timer watchTimer = new Timer { Interval = 5000 };
+        readonly TempAlert tempAlert = new TempAlert(95, 90, 30, 600);
+        bool gameOn;
+        int gameMissing;
+        int modeBeforeGame;
+
+        void StartWatchers()
+        {
+            watchTimer.Tick += delegate
+            {
+                if (settings.GameDetect) CheckGame();
+                else if (gameOn) EndGame();
+                // pencere gizliyken sensör örnekleyici durur: oyun sırasında sıcaklığı buradan izle
+                if (settings.TempAlert && fanTab.Paused && gameOn)
+                    System.Threading.ThreadPool.QueueUserWorkItem(delegate
+                    {
+                        int c = Sensors.CpuTemp(), g = Sensors.GpuTemp();
+                        try { BeginInvoke(new Action(delegate { FeedTemps(c, g); })); } catch (InvalidOperationException) { }
+                    });
+            };
+            watchTimer.Start();
+        }
+
+        void CheckGame()
+        {
+            string name = GameDetector.ForegroundProcessName();
+            bool game = GameDetector.IsGame(GameDetector.QueryState(), name, settings.GameList);
+            if (game && !gameOn)
+            {
+                gameOn = true;
+                PowerProfile.GameRunning = true;
+                gameMissing = 0;
+                modeBeforeGame = settings.Mode;
+                acpi.SetMode(AsusAcpi.ModeTurbo);
+                if (!PowerTab.OnAc())
+                    System.Threading.ThreadPool.QueueUserWorkItem(delegate { PowerProfile.BatteryGaming().Apply(acpi, false); });
+                Notify(L.F("Oyun algılandı: {0} · Turbo", name));
+            }
+            else if (game) gameMissing = 0;
+            else if (gameOn && ++gameMissing >= 2) EndGame();
+        }
+
+        void EndGame()
+        {
+            gameOn = false;
+            PowerProfile.GameRunning = false;
+            if (settings.PowerAuto) powerTab.ApplyCurrent();
+            else acpi.SetMode(modeBeforeGame);
+            SetStatus(L.T("Oyun kapandı, önceki ayarlara dönüldü."), Theme.Muted);
+        }
+
+        void FeedTemps(int cpuT, int gpuT)
+        {
+            if (!settings.TempAlert) return;
+            var msg = tempAlert.Feed(cpuT, gpuT, ReactiveLight.Now());
+            if (msg != null) Notify(msg);
+        }
+
+        void Notify(string text)
+        {
+            SetStatus(text, Theme.Good);
+            if (!Visible || WindowState == FormWindowState.Minimized || gameOn)
+            {
+                tray.BalloonTipTitle = "Fanatic";
+                tray.BalloonTipText = text;
+                tray.ShowBalloonTip(6000);
+            }
+        }
+
         // Ctrl+1..4: sekmeler
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
@@ -394,6 +501,7 @@ namespace Fanatic.UI
         {
             base.OnHandleCreated(e);
             Theme.DarkTitleBar(Handle);
+            if (!capturing && !HotKeys.RegisterModeCycle(Handle)) SetStatus(L.T("Ctrl+Alt+F kısayolu başka bir program tarafından kullanılıyor."), Theme.Muted);
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
@@ -416,6 +524,9 @@ namespace Fanatic.UI
             updatesTab.Dispose();
             lightTab.Dispose();
             Microsoft.Win32.SystemEvents.PowerModeChanged -= OnPowerModeChanged;
+            watchTimer.Dispose();
+            headerTimer.Dispose();
+            if (IsHandleCreated) HotKeys.Unregister(Handle);
             systemTab.Dispose();
             powerTab.Dispose();
             acpi.Dispose();

@@ -17,6 +17,7 @@ namespace Fanatic.UI
         public static readonly Color Text = Color.FromArgb(0xED, 0xED, 0xEF);
         public static readonly Color Muted = Color.FromArgb(0x86, 0x86, 0x8C);
         public static readonly Color Accent = Color.FromArgb(0xF4, 0xF4, 0xF5);   // vurgu: beyaz
+        public static readonly Color Signal = Color.FromArgb(0xE5, 0x48, 0x4D);   // sinyal kırmızısı: yalnızca etkin/seçili işaretler
         public static readonly Color Gpu = Color.FromArgb(0x8E, 0x8E, 0x94);      // GPU serisi: gri
         public static readonly Color Good = Color.FromArgb(0xC9, 0xC9, 0xCD);
         public static readonly Color Warn = Color.FromArgb(0xE2, 0xE2, 0xE5);
@@ -145,7 +146,7 @@ namespace Fanatic.UI
     {
         bool hover, selected;
         public string SubText;
-        public Color AccentColor = Theme.Accent;
+        public Color AccentColor = Theme.Signal;
         public bool Primary;
 
         public bool Selected { get { return selected; } set { selected = value; Invalidate(); } }
@@ -171,7 +172,7 @@ namespace Fanatic.UI
             var g = e.Graphics;
             Theme.Prepare(g);
             var r = new Rectangle(0, 0, Width - 1, Height - 1);
-            Color fill = Primary ? AccentColor : selected ? Theme.Mix(Theme.Panel2, AccentColor, 0.18f) : Theme.Panel2;
+            Color fill = Primary ? Theme.Accent : selected ? Theme.Mix(Theme.Panel2, AccentColor, 0.10f) : Theme.Panel2;
             if (hover && Enabled) fill = Theme.Mix(fill, Color.White, 0.08f);
             if (!Enabled) fill = Theme.Mix(fill, Theme.Bg, 0.5f);
             Theme.Fill(g, r, fill, Theme.S(6));
@@ -189,7 +190,7 @@ namespace Fanatic.UI
             {
                 var top = new Rectangle(0, Height / 2 - Theme.S(20), Width, Theme.S(22));
                 var bottom = new Rectangle(0, Height / 2 + Theme.S(1), Width, Theme.S(20));
-                TextRenderer.DrawText(g, Text, Theme.H2, top, selected ? AccentColor : textColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                TextRenderer.DrawText(g, Text, Theme.H2, top, textColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
                 TextRenderer.DrawText(g, SubText, Theme.Small, bottom, Theme.Muted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
             }
         }

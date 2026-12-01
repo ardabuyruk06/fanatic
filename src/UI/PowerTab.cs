@@ -15,6 +15,8 @@ namespace Fanatic.UI
         readonly Action<string, Color> status;
         readonly Label sourceLabel = new Label();
         readonly FlatButton autoButton = new FlatButton("");
+        readonly FlatButton gameButton = new FlatButton("");
+        readonly FlatButton ecoButton = new FlatButton("");
         readonly List<Action> refreshers = new List<Action>();
         int maxHz;
 
@@ -35,7 +37,7 @@ namespace Fanatic.UI
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             grid.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(64)));
             grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            grid.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(168)));
+            grid.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(140)));
 
             var top = BuildTop();
             grid.Controls.Add(top, 0, 0);
@@ -76,6 +78,11 @@ namespace Fanatic.UI
             row.Controls.Add(sourceLabel);
             row.Controls.Add(autoButton);
             row.Controls.Add(now);
+            gameButton.Width = Theme.S(220);
+            gameButton.Height = Theme.S(38);
+            gameButton.Margin = new Padding(Theme.S(10), Theme.S(6), 0, 0);
+            gameButton.Click += delegate { settings.GameDetect = !settings.GameDetect; Save(); RefreshAll(); };
+            row.Controls.Add(gameButton);
             return row;
         }
 
@@ -95,6 +102,18 @@ namespace Fanatic.UI
             Segment(s, L.T("EKRAN"), new[] { L.T("Dokunma"), "60 Hz", maxHz > 0 ? maxHz + " Hz" : L.T("En yüksek") }, new[] { 0, 60, maxHz },
                 delegate { return get().RefreshHz; }, delegate (int v) { get().RefreshHz = v; });
 
+            if (!ac && acpi.GetGpuEco() >= 0)
+                Segment(s, L.T("PİLDE GPU ECO"), new[] { L.T("Kapalı"), L.T("Açık") }, new[] { 0, 1 },
+                    delegate { return get().GpuEco ? 1 : 0; }, delegate (int v) { get().GpuEco = v == 1; });
+            if (ac)
+            {
+                s.Controls.Add(new Label { Text = L.T("EKRAN KARTI"), Font = Theme.Caps, ForeColor = Theme.Dim, AutoSize = true, Margin = new Padding(0, Theme.S(6), 0, Theme.S(4)) });
+                ecoButton.Width = Theme.S(220);
+                ecoButton.Height = Theme.S(32);
+                ecoButton.Enabled = acpi.GetGpuEco() >= 0;
+                ecoButton.Click += delegate { ToggleEco(); };
+                s.Controls.Add(ecoButton);
+            }
             if (!ac)
             {
                 var presets = new FlowLayoutPanel { AutoSize = true, BackColor = Theme.Panel, Margin = new Padding(0, Theme.S(8), 0, 0) };
@@ -143,6 +162,18 @@ namespace Fanatic.UI
             return card;
         }
 
+        void ToggleEco()
+        {
+            int now = acpi.GetGpuEco();
+            if (now < 0) return;
+            bool on = now == 0;
+            if (on && MessageBox.Show(FindForm(), L.T("Eco modu ekran kartını kapatır ve pili uzatır. Açık oyunlar ve ekran kartını kullanan uygulamalar kapanabilir. Devam edilsin mi?"),
+                    "Fanatic", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+            if (acpi.SetGpuEco(on)) status(on ? L.T("GPU Eco açıldı: ekran kartı kapalı.") : L.T("GPU Eco kapatıldı: ekran kartı açık."), Theme.Good);
+            else status(L.T("BIOS GPU Eco ayarını kabul etmedi."), Theme.Bad);
+            RefreshAll();
+        }
+
         void Save()
         {
             try { settings.Save(Settings.DefaultPath()); } catch (Exception) { }
@@ -153,6 +184,11 @@ namespace Fanatic.UI
             sourceLabel.Text = OnAc() ? L.T("Şu an: prizde") : L.T("Şu an: pilde");
             autoButton.Text = settings.PowerAuto ? L.T("Otomatik geçiş: Açık") : L.T("Otomatik geçiş: Kapalı");
             autoButton.Selected = settings.PowerAuto;
+            gameButton.Text = settings.GameDetect ? L.T("Oyun algılama: Açık") : L.T("Oyun algılama: Kapalı");
+            gameButton.Selected = settings.GameDetect;
+            int eco = acpi.GetGpuEco();
+            ecoButton.Text = eco < 0 ? L.T("GPU Eco desteklenmiyor") : eco == 1 ? L.T("GPU Eco: Açık") : L.T("GPU Eco: Kapalı");
+            ecoButton.Selected = eco == 1;
             foreach (var r in refreshers) r();
         }
 

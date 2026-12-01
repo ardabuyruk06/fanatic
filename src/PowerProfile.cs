@@ -15,6 +15,10 @@ namespace Fanatic
         public int CpuBoost = BoostEnabled;        // PERFBOOSTMODE: 0 kapalı, 1 açık, 2 agresif
         public int CpuMax = 100;                   // PROCTHROTTLEMAX (%)
         public int RefreshHz;                      // 0 = dokunma
+        public bool GpuEco;                        // yalnızca pilde: ekran kartını kapat
+
+        public static volatile bool GameRunning;   // oyun açıkken Eco otomatik açılmaz
+        static bool ecoByProfile;
 
         public static PowerProfile PluggedIn() { return new PowerProfile { Mode = AsusAcpi.ModeTurbo, CpuBoost = BoostAggressive, CpuMax = 100, RefreshHz = 0 }; }
         public static PowerProfile BatteryGaming() { return new PowerProfile { Mode = AsusAcpi.ModeTurbo, CpuBoost = BoostAggressive, CpuMax = 100, RefreshHz = 0 }; }
@@ -28,6 +32,7 @@ namespace Fanatic
                 CpuBoost = CpuBoost >= BoostOff && CpuBoost <= BoostAggressive ? CpuBoost : BoostEnabled,
                 CpuMax = Math.Max(50, Math.Min(100, CpuMax)),
                 RefreshHz = RefreshHz >= 48 && RefreshHz <= 500 ? RefreshHz : 0,
+                GpuEco = GpuEco,
             };
         }
 
@@ -62,6 +67,17 @@ namespace Fanatic
                     }
                 }
                 catch (Exception) { failed.Add("işlemci ayarı"); break; }
+            }
+            if (acpi != null && acpi.GetGpuEco() >= 0)
+            {
+                if (!pluggedIn && p.GpuEco && !GameRunning && acpi.GetGpuEco() == 0)
+                {
+                    if (acpi.SetGpuEco(true)) ecoByProfile = true; else failed.Add("GPU Eco");
+                }
+                else if (pluggedIn && ecoByProfile)
+                {
+                    if (acpi.SetGpuEco(false)) ecoByProfile = false; else failed.Add("GPU Eco");
+                }
             }
             if (p.RefreshHz > 0 && Display.CurrentRate() != p.RefreshHz && Display.RefreshRates().Contains(p.RefreshHz) && Display.SetRate(p.RefreshHz) != null)
                 failed.Add("ekran yenileme hızı");

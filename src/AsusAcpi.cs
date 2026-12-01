@@ -21,7 +21,8 @@ namespace Fanatic
 
         public const uint BatteryLimitId = 0x00120057;   // şarj sınırı (%)
         public const uint PanelOverdrive = 0x00050019;   // ekran overdrive (0/1)
-        public const uint KeyboardLight = 0x00050021;    // klavye ışığı (0x80 | 0..3)
+        public const uint KeyboardLight = 0x00050021;
+        public const uint GpuEco = 0x00090020;           // 1 = Eco (ekran kartı kapalı)    // klavye ışığı (0x80 | 0..3)
 
         const uint GENERIC_READ = 0x80000000, GENERIC_WRITE = 0x40000000;
         const uint FILE_SHARE_READ = 1, FILE_SHARE_WRITE = 2, OPEN_EXISTING = 3;
@@ -146,6 +147,15 @@ namespace Fanatic
         }
 
         public bool SetOverdrive(bool on) { return DeviceSet(PanelOverdrive, on ? 1 : 0) == 1; }
+
+        // GPU Eco: 1 açık, 0 kapalı, -1 desteklenmiyor
+        public int GetGpuEco()
+        {
+            int v = DeviceGet(GpuEco);
+            return IsPresent(v) ? ((v + 65536) & 1) : -1;
+        }
+
+        public bool SetGpuEco(bool on) { return DeviceSet(GpuEco, on ? 1 : 0) == 1; }
 
         public static int KeyboardValue(int level) { return 0x80 | Math.Max(0, Math.Min(3, level)); }
 
