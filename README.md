@@ -53,6 +53,21 @@ Fanatic answers both plainly.
 - **Start with Windows:** Fanatic starts quietly in the system tray at login and re-applies the saved charge limit.
 - **Language:** the interface is in English by default. Turkish can be selected in System → Language; the app restarts.
 
+**Power**
+- **Two profiles:** one for plugged in, one for on battery. Each sets the ASUS performance mode, CPU boost (Off / On / Aggressive), a CPU limit (60 / 80 / 100 %) and the display refresh rate (don't change / 60 Hz / max).
+- **CPU boost and CPU limit** are set through Windows `powercfg` on the active power plan. No administrator rights are needed.
+- **Battery presets:** "Battery gaming" and "Saver".
+- **Auto switch:** applies the right profile when the charger is plugged in or removed.
+- **Game detection** (a toggle in the Power tab, off by default): when a fullscreen game is in the foreground (browsers and video players are excluded), Fanatic switches to Turbo, and to the Battery gaming profile when on battery. About 10 seconds after the game closes it restores the previous settings. A tray notification tells you when it switches.
+- **GPU Eco:** turns off the discrete GPU (RTX 3050) to save battery. The manual button asks for confirmation first, because open games and apps that use the GPU may close. "GPU Eco on battery" in the battery profile turns it on while on battery and back off when you plug in. It is never switched automatically while a game is detected.
+- **Why a gaming laptop stutters on battery:** the battery cannot supply charger-level power, so the CPU and GPU are held back. Use the Battery gaming preset. The NVIDIA app's "Battery Boost" also caps games at 30 FPS on battery; turn it off if you want more.
+
+![Fanatic Power tab](assets/screenshot-power.png)
+
+**Shortcut and alerts**
+- **Ctrl+Alt+F** cycles Silent, Balanced, Turbo while Fanatic runs (also from the tray). A small on-screen display at the bottom of the screen shows the new mode.
+- **Temperature alert** (on by default): if the CPU stays at 95 °C or above, or the GPU at 90 °C or above, for 30 seconds, a notification suggests Turbo and a hard, flat surface. After that it stays quiet for 10 minutes.
+
 **System tray:** when you minimise the window, Fanatic moves to the tray and stops reading sensors. The right-click menu switches between Silent / Balanced / Turbo.
 
 **Light**
@@ -73,7 +88,7 @@ Fanatic answers both plainly.
 
 **Startup:** on first launch Fanatic is set to start with Windows, in the tray (you can turn this off in the System tab). Only one copy runs at a time.
 
-Shortcuts: `Ctrl+1` Fan, `Ctrl+2` Updates, `Ctrl+3` Light, `Ctrl+4` System. The scrollbars are dark.
+Shortcuts: `Ctrl+1` Fan, `Ctrl+2` Updates, `Ctrl+3` Light, `Ctrl+4` System, `Ctrl+5` Power, `Ctrl+Alt+F` mode cycle. The scrollbars are dark. Active and selected states use a subtle signal-red accent, and an animated red rule appears under the page title when you switch tabs.
 
 ![Fanatic System tab](assets/screenshot-system.png)
 
@@ -104,6 +119,7 @@ Fanatic is not a G-Helper clone. It does less, but what it does it does correctl
 - **No program can go past the BIOS's limits.** The fan is controlled through two paths: performance mode and (on models that support it) the fan curve. Fanatic uses the same ASUS interface (`ATKACPI`) as G-Helper.
 - **Fanatic does not install BIOS or drivers.** It opens the download dialog and you run the installer yourself. Files come directly from ASUS's server (`dlcdnets.asus.com`) and Fanatic never executes them.
 - **Privacy:** only the model name is sent to ASUS. The serial number is not read. There is no telemetry.
+- **Game detection:** when enabled, Fanatic reads only the foreground window's process name and the Windows fullscreen state, locally, every 5 seconds. Nothing is stored or sent. It is off by default.
 - **Keyboard hook:** when a reactive lighting effect is selected, Fanatic installs a Windows low-level keyboard hook and sees key presses system-wide. It uses only the physical key position (scan code) and the time of the press, keeps them in memory for a few seconds to light the keys, and never records which characters were typed. Nothing is stored or sent. The hook is off for all other effects.
 - **Tested model:** ASUS TUF Gaming F15 FX506HC (BIOS 316). It is expected to work on other ASUS models but has not been tested. You can share your results in an issue. The ROG Aura (USB) path is untested.
 - **Windows SmartScreen or antivirus may warn.** `Fanatic.exe` is not code-signed, and it uses a keyboard hook (for reactive lighting) and autostart. Both are in the open source code.

@@ -53,6 +53,21 @@ Fanatic bu ikisine dürüstçe cevap veriyor.
 - **Windows ile başlat:** Fanatic açılışta sistem tepsisinde sessizce başlar ve kayıtlı şarj sınırını yeniden uygular.
 - **Dil:** arayüz varsayılan olarak İngilizce açılır. Türkçe, Sistem → Dil bölümünden seçilir; uygulama yeniden başlar.
 
+**Güç**
+- **İki profil:** biri prizde, biri pilde için. Her profil ASUS performans modunu, işlemci turbosunu (Kapalı / Açık / Agresif), işlemci üst sınırını (%60 / %80 / %100) ve ekran yenileme hızını (değiştirme / 60 Hz / en yüksek) ayarlar.
+- **İşlemci turbosu ve işlemci üst sınırı** etkin güç planında Windows `powercfg` ile ayarlanır. Yönetici izni gerekmez.
+- **Pil ön ayarları:** "Pilde oyun" ve "Tasarruf".
+- **Otomatik geçiş:** şarj cihazı takılınca ya da çıkarılınca doğru profili uygular.
+- **Oyun algılama** (Güç sekmesinde bir anahtar, varsayılan olarak kapalı): tam ekran bir oyun öndeyken (tarayıcılar ve video oynatıcılar hariç) Fanatic Turbo'ya, pilde ise Pilde oyun profiline geçer. Oyun kapandıktan yaklaşık 10 saniye sonra önceki ayarları geri yükler. Geçiş olduğunda tepsiden bildirim gelir.
+- **GPU Eco:** pil tasarrufu için ayrık ekran kartını (RTX 3050) kapatır. Elle kullanılan düğme önce onay ister, çünkü GPU kullanan açık oyunlar ve uygulamalar kapanabilir. Pil profilindeki "Pilde GPU Eco", pilde açar, prize takınca tekrar kapatır. Oyun algılanıyorken asla otomatik olarak değiştirilmez.
+- **Oyun laptopu pilde neden kasar:** pil, şarj cihazı seviyesinde güç veremez, bu yüzden işlemci ve ekran kartı kısılır. Pilde oyun ön ayarını kullanın. NVIDIA uygulamasındaki "Battery Boost" da pilde oyunları 30 FPS ile sınırlar; daha fazlasını istiyorsanız kapatın.
+
+![Fanatic güç sekmesi](assets/tr-screenshot-power.png)
+
+**Kısayol ve uyarılar**
+- **Ctrl+Alt+F**, Fanatic çalışırken Sessiz, Dengeli, Turbo arasında sırayla geçer (tepsiden de). Ekranın altında küçük bir ekran göstergesi yeni modu gösterir.
+- **Sıcaklık uyarısı** (varsayılan olarak açık): işlemci 30 saniye boyunca 95 °C ve üzerinde ya da ekran kartı 90 °C ve üzerinde kalırsa, bir bildirim Turbo'yu ve sert, düz bir yüzeyi önerir. Ardından 10 dakika sessiz kalır.
+
 **Sistem tepsisi:** Pencereyi küçültünce Fanatic tepsiye iner ve sensör okumayı durdurur. Sağ tık menüsünden Sessiz / Dengeli / Turbo arasında geçiş yapabilirsiniz.
 
 **Işık**
@@ -73,7 +88,7 @@ Fanatic bu ikisine dürüstçe cevap veriyor.
 
 **Başlangıç:** İlk açılışta Fanatic Windows ile birlikte tepside başlayacak şekilde ayarlanır (Sistem sekmesinden kapatılabilir). Aynı anda tek kopya çalışır.
 
-Kısayollar: `Ctrl+1` Fan, `Ctrl+2` Güncellemeler, `Ctrl+3` Işık, `Ctrl+4` Sistem. Kaydırma çubukları koyudur.
+Kısayollar: `Ctrl+1` Fan, `Ctrl+2` Güncellemeler, `Ctrl+3` Işık, `Ctrl+4` Sistem, `Ctrl+5` Güç, `Ctrl+Alt+F` mod döngüsü. Kaydırma çubukları koyudur. Etkin ve seçili durumlar hafif bir sinyal kırmızısı vurgu kullanır; sekme değiştirince sayfa başlığının altında hareketli bir kırmızı çizgi görünür.
 
 ![Fanatic sistem sekmesi](assets/tr-screenshot-system.png)
 
@@ -104,6 +119,7 @@ Fanatic bir G-Helper klonu değil. Daha az şey yapar, ama yaptığını doğru 
 - **Hiçbir program BIOS'un sınırını aşamaz.** Fan donanımla iki yoldan konuşur: performans modu ve (destekleyen modellerde) fan eğrisi. Fanatic de G-Helper ile aynı ASUS arayüzünü (`ATKACPI`) kullanır.
 - **BIOS ve sürücüleri Fanatic kurmaz.** İndirme penceresini açar, kurulumu siz yaparsınız. Dosyalar doğrudan ASUS'un sunucusundan (`dlcdnets.asus.com`) gelir ve Fanatic onları hiçbir zaman çalıştırmaz.
 - **Gizlilik:** ASUS'a yalnızca model adı gönderilir. Seri numarası okunmaz. Telemetri yoktur.
+- **Oyun algılama:** açıkken Fanatic yalnızca öndeki pencerenin işlem adını ve Windows tam ekran durumunu, yerel olarak, 5 saniyede bir okur. Hiçbir şey saklanmaz ya da gönderilmez. Varsayılan olarak kapalıdır.
 - **Klavye kancası:** tepkisel bir ışık efekti seçiliyken Fanatic bir Windows düşük seviyeli klavye kancası kurar ve tuş basışlarını sistem genelinde görür. Yalnızca tuşun fiziksel konumunu (tarama kodu) ve basma zamanını kullanır, tuşları yakmak için bunları birkaç saniye bellekte tutar ve hangi karakterlerin yazıldığını asla kaydetmez. Hiçbir şey saklanmaz ya da gönderilmez. Kanca diğer tüm efektlerde kapalıdır.
 - **Test edilen model:** ASUS TUF Gaming F15 FX506HC (BIOS 316). Diğer ASUS modellerinde çalışması beklenir ama test edilmedi. Sonuçlarınızı bir issue ile paylaşabilirsiniz. ROG Aura (USB) yolu test edilmedi.
 - **Windows SmartScreen ya da antivirüs uyarı verebilir.** `Fanatic.exe` kod imzalı değil ve (tepkisel ışık için) bir klavye kancası ile otomatik başlatma kullanıyor. İkisi de açık kaynak kodunda görülebilir.
