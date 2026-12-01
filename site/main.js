@@ -264,7 +264,7 @@ if (yBox) {
 
 // Teşekkür sayfası: indirmeyi kısa bir gecikmeyle başlatır
 const thanks = $('#thanks');
-if (thanks && REPO.includes('ardabuyruk06')) {
+if (thanks && REPO.includes('KULLAN' + 'ICI')) {
   // Güvenlik: gerçek GitHub adı girilmeden hiçbir yerden exe indirilmesin (başkası o adı alabilir).
   const st = $('#dlState');
   if (st) st.textContent = STR.notSet;
