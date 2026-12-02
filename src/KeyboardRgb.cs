@@ -33,9 +33,18 @@ namespace Fanatic
         }
     }
 
+    // TUF yazılım karelerinin komutu. Persist = 0xb4 (kaydet+uygula, G-Helper'ın TUF'ta gönderdiği; varsayılan),
+    // Fast = 0xb3 (yalnızca ayarla). FX506HC'de BIOS 0xb3'e 1 döndürüyor ama EC uygulamıyor; bu yüzden varsayılan Persist.
+    public enum TufWrite { Persist, Fast }
+
     // TUF dizüstüleri: klavye RGB'si BIOS'un WMI/ACPI "DEVS" yöntemiyle ayarlanır.
     public class TufAcpiLight : IKeyboardLight
     {
+        // Yeni örneklerin başlangıç yazma kipi.
+        public static TufWrite DefaultWrite = TufWrite.Persist;
+
+        // RGB güç/durum aygıtı (açılış/uyanık/uyku/kapanış'ta ışık). Kaynak: G-Helper AsusACPI.cs TUF_KB_STATE = 0x00100057.
+        public const uint TufKbState = 0x00100057;
         // Aygıt kimlikleri. Kaynak: Linux include/linux/platform_data/x86/asus-wmi.h
         // (ASUS_WMI_DEVID_TUF_RGB_MODE 0x00100056, ASUS_WMI_DEVID_TUF_RGB_MODE2 0x0010005A);
         // G-Helper AsusACPI.cs aynı değerleri TUF_KB / TUF_KB2 olarak tanımlar.
@@ -48,9 +57,12 @@ namespace Fanatic
 
         readonly AsusAcpi acpi;
         uint device;          // 0 = henüz bakılmadı, 1 = yok, aksi halde kullanılacak aygıt kimliği
-        bool frameSaveFallback; // 0xb3 reddedilirse kareleri de 0xb4 ile göndermeye geç
+        bool frameSaveFallback; // Fast kipinde 0xb3 reddedilirse kareleri de 0xb4 ile göndermeye geç
+        volatile TufWrite write = DefaultWrite;
 
         public TufAcpiLight(AsusAcpi acpi) { this.acpi = acpi; }
+
+        public TufWrite Write { get { return write; } set { write = value; } }
 
         public string Name { get { return "TUF (ACPI)"; } }
         public bool Tested { get { return true; } }   // denenen model: TUF F15 FX506HC
@@ -97,8 +109,37 @@ namespace Fanatic
             return new byte[] { save ? CmdSave : CmdSet, (byte)mode, c.R, c.G, c.B, AuraModes.SpeedByte(speed) };
         }
 
-        // Yazılım efektleri için kare: 0xb3 (ayarla, BIOS'a kaydetme). Saniyede 20 kez BIOS'a kaydetmek yerine.
-        // G-Helper burada 0xb4 kullanır (ApplyDirect -> TUFKeyboardRGB(0, color, 0)); bilinçli sapma.
+        public static byte[] Pack(int mode, Color c, int speed, TufWrite w)
+        {
+            return Pack(mode, c, speed, w != TufWrite.Fast);
+        }
+
+        // Durum aygıtı paketi: [0xbd, kaydet, bayraklar, 0]. 0xbd zorunlu ilk bayt (Linux: "Nothing happens otherwise").
+        // Bayraklar Linux kbd_rgb_state_store() bitleri: açılış BIT(1), uyanık BIT(3), uyku BIT(5), kapanış BIT(7) -> 0xAA.
+        // Kaydet baytı G-Helper TUFKeyboardPower()'daki 0x01 << 8. (G-Helper bayrakları iki bitlik maskelerle 0xFF yapar,
+        // Linux kaydet için BIT(2) = 0x04 kullanır; burada istenen düzen uygulandı.)
+        public static byte[] AwakePacket(bool save)
+        {
+            byte flags = (1 << 1) | (1 << 3) | (1 << 5) | (1 << 7);
+            return new byte[] { 0xbd, save ? (byte)0x01 : (byte)0x00, flags, 0x00 };
+        }
+
+        // Klavye ışığını tüm durumlarda açık tut (EC'nin ışığı kendiliğinden söndürmemesi için).
+        // G-Helper gibi: kaydetmeli paket 0 dönerse kaydetmeden yeniden gönderilir.
+        public bool EnsureAwake()
+        {
+            if (Device == 1) return false;
+            try
+            {
+                int r = acpi.DeviceSet(TufKbState, AwakePacket(true));
+                if (r == 0) r = acpi.DeviceSet(TufKbState, AwakePacket(false));
+                return r == 1;
+            }
+            catch { return false; }
+        }
+
+        // Yazılım efektleri için kare. Persist (varsayılan): G-Helper gibi 0xb4 (ApplyDirect -> TUFKeyboardRGB(0, color, 0)).
+        // FX506HC'de 0xb3'e BIOS 1 döndürür ama renk klavyeye geçmez; bu yüzden 0xb3 yalnızca Fast kipinde denenir.
         // Statik modda hız baytı anlamsız; G-Helper ApplyGPUColor/ApplyBattery gibi 0xeb (normal) gönderilir.
         public bool SetColor(Color c)
         {
@@ -106,7 +147,7 @@ namespace Fanatic
             if (d == 1) return false;
             try
             {
-                if (frameSaveFallback) return acpi.DeviceSet(d, Pack(AuraModes.Static, c, 1, true)) == 1;
+                if (write != TufWrite.Fast || frameSaveFallback) return acpi.DeviceSet(d, Pack(AuraModes.Static, c, 1, true)) == 1;
                 if (acpi.DeviceSet(d, Pack(AuraModes.Static, c, 1, false)) == 1) return true;
                 // 0xb3 reddedildi ama 0xb4 kabul edildiyse firmware yalnızca kaydetmeyi tanıyor: G-Helper davranışına geç.
                 // İkisi de başarısızsa geçici hata sayılır, bayrak değişmez.

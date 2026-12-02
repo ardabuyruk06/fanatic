@@ -376,6 +376,39 @@ namespace Fanatic
             a("Dönmüyor (0 RPM)", "Not spinning (0 RPM)");
             a("Okunamadı", "No reading");
 
+            // Işık stüdyosu mod adları (Studio/StudioModes.cs). "Sabit", "Nefes", "Kalp atışı" yukarıda (efekt adları).
+            a("Spektrum döngüsü", "Spectrum cycle");
+            a("Akan gökkuşağı", "Flowing rainbow");
+            a("Sinüs dalgası", "Sine wave");
+            a("Girdap", "Vortex");
+            a("Açılan çiçek", "Bloom");
+            a("Tuşa tepki", "Key reaction");
+            a("Yazma izi", "Typing trail");
+            a("Yankı", "Ripple");
+            a("Lazer", "Laser");
+            a("Kontrast", "Contrast");
+            a("Kayan yazı", "Marquee");
+            a("Meteor", "Meteor");
+            a("Kar tanesi", "Snowflake");
+            a("Akış", "Stream");
+            a("Oyun odağı", "Gaming focus");
+            a("Ekran rengi", "Screen color");
+            a("Ses", "Audio");
+
+            // Işık Stüdyosu girdileri (ses, ASUS olayları)
+            a("Ses aygıtı açılamadı.", "Could not open the audio device.");
+            a("ASUS olay servisi bulunamadı (AsusAtkWmiEvent).", "ASUS event service not found (AsusAtkWmiEvent).");
+            a("ASUS olay servisine erişim reddedildi.", "Access to the ASUS event service was denied.");
+            a("ASUS olay servisi başlatılamadı: {0}", "Could not start the ASUS event service: {0}");
+            a("Fn + Sağ ok: Aura modu ileri (TUF)", "Fn + Right arrow: next Aura mode (TUF)");
+            a("Aura modu geri (görülürse)", "Previous Aura mode (if seen)");
+            a("Klavye ışığı artır (doğrulanmadı)", "Keyboard light up (unverified)");
+            a("Klavye ışığı azalt (doğrulanmadı)", "Keyboard light down (unverified)");
+            a("Fn + F5: performans modu (doğrulanmadı)", "Fn + F5: performance mode (unverified)");
+            a("Mikrofonu kapat/aç (doğrulanmadı)", "Microphone mute toggle (unverified)");
+            a("Armoury Crate / ROG tuşu (doğrulanmadı)", "Armoury Crate / ROG key (unverified)");
+            a("Dokunmatik yüzeyi kapat/aç (doğrulanmadı)", "Touchpad toggle (unverified)");
+
             return d;
         }
     }
