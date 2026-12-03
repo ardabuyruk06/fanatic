@@ -9,8 +9,7 @@ namespace Fanatic.UI
     {
         readonly AsusAcpi acpi;
         readonly Settings settings;
-        readonly IKeyboardLight light;
-        readonly RgbEngine engine;
+        readonly StudioController studio;
         readonly FanTab fanTab;
         readonly UpdatesTab updatesTab;
         readonly LightTab lightTab;
@@ -53,21 +52,27 @@ namespace Fanatic.UI
             bios = SystemInfo.ParseBiosVersion(SystemInfo.ReadBiosRaw());
             acpi = new AsusAcpi();
             settings = Settings.Load(Settings.DefaultPath());
-            try { light = KeyboardLights.Detect(acpi); } catch (Exception) { light = null; }
-            if (light != null) engine = new RgbEngine(light, Sensors.CpuTemp);
-
             Action<string, Color> setStatus = SetStatus;
+            // Klavyeye yazan tek bileşen: Işık Stüdyosu (aygıtı kendisi bulur ve sahiplenir). Donanım döngüsü InitializeForUser'da başlar.
+            studio = new StudioController(acpi, settings, this, setStatus);
+            studio.AltKeysHandler = delegate (bool on)
+            {
+                if (!IsHandleCreated) return true;
+                if (!on) { HotKeys.UnregisterLightKeys(Handle); return true; }
+                return HotKeys.RegisterLightKeys(Handle);
+            };
             fanTab = new FanTab(acpi, settings, setStatus);
             string effective = string.IsNullOrEmpty(settings.ModelOverride) ? model : settings.ModelOverride;
             updatesTab = new UpdatesTab(effective, bios, setStatus);
-            lightTab = new LightTab(light, engine, acpi, settings, setStatus);
+            lightTab = new LightTab(studio, acpi, settings, setStatus);
             systemTab = new SystemTab(acpi, settings, model, bios, delegate (string m) { updatesTab.SetModel(m); subtitles[1] = UpdatesSubtitle(m); pageHeader.Invalidate(); }, setStatus);
             powerTab = new PowerTab(acpi, settings, setStatus);
             pages = new Control[] { fanTab, updatesTab, lightTab, systemTab, powerTab };
 
             subtitles[0] = acpi.SupportsFanCurves ? L.T("Performans modu, fan eğrisi, canlı devir ve sıcaklık") : L.T("Performans modu, canlı devir ve sıcaklık");
             subtitles[1] = UpdatesSubtitle(effective);
-            subtitles[2] = light == null ? L.F("{0} klavye efekti · bu laptopta ışık bulunamadı", Lights.All.Count) : L.F("{0} klavye efekti · {1}", Lights.All.Count, light.Name);
+            string backend = studio.Studio.BackendName;
+            subtitles[2] = backend == "" ? L.F("Işık Stüdyosu · {0} mod · bu laptopta ışık bulunamadı", Fanatic.Studio.StudioModes.All.Count) : L.F("Işık Stüdyosu · {0} mod · {1}", Fanatic.Studio.StudioModes.All.Count, backend);
             subtitles[3] = L.T("Ekran, batarya, fan testi ve başlangıç");
             subtitles[4] = L.T("Prizde ve pilde ayrı performans; pilde kasmaya karşı");
 
@@ -130,13 +135,14 @@ namespace Fanatic.UI
             fanTab.Sampled += delegate (int cpuRpm, int gpuRpm, int cpuT, int gpuT)
             {
                 liveCpuT = cpuT; liveGpuT = gpuT; liveRpm = Math.Max(cpuRpm, gpuRpm);
-                lightTab.SetTemperature(cpuT);
                 FeedTemps(cpuT, gpuT);
                 rail.Invalidate(new Rectangle(0, rail.Height - Theme.S(170), rail.Width, Theme.S(170)));
             };
 
             ShowTab(0);
             BuildTray();
+            glowTimer.Tick += delegate { UpdateBorderGlow(); };
+            glowTimer.Start();
             updatesTab.Loaded = OnUpdatesLoaded;
         }
 
@@ -162,13 +168,10 @@ namespace Fanatic.UI
                 AutoStart.Set(true, exe);   // exe taşındıysa başlangıç kaydını düzelt
             }
 
-            // Kayıtlı ışık efektini geri getir (kullanıcı bir efekt seçtiyse).
-            var fx = Lights.Find(settings.RgbEffect ?? "");
-            if (engine != null && fx != null)
-            {
-                engine.Start(fx, Color.FromArgb(255, Color.FromArgb(settings.RgbPrimary)), Color.FromArgb(255, Color.FromArgb(settings.RgbSecondary)), settings.RgbSpeed <= 0 ? 1 : settings.RgbSpeed);
-                if (ReactiveEffects.IsReactive(fx)) KeyHook.Start();
-            }
+            // Işık Stüdyosu: kayıtlı ayarlarla donanım döngüsü (--tray açılışında da), girdiler, Fn olayları, profiller, mini çubuk.
+            studio.Start();
+            userInitialized = true;
+            if (IsHandleCreated) RegisterLightKeys();   // tutamak yoksa OnHandleCreated kaydeder
 
             // Güncelleme kontrolü: 15 sn sonra, sonra 6 saatte bir (tepsideyken de).
             updateTimer.Interval = 15000;
@@ -183,6 +186,14 @@ namespace Fanatic.UI
             if (settings.PowerAuto) powerTab.ApplyCurrent();
             Microsoft.Win32.SystemEvents.PowerModeChanged += OnPowerModeChanged;
             StartWatchers();
+        }
+
+        // İsteğe bağlı Ctrl+Alt+← / → (ekran görüntüsü modunda kaydedilmez: InitializeForUser çağrılmaz).
+        bool userInitialized;
+
+        void RegisterLightKeys()
+        {
+            if (settings.StudioAltKeys) studio.ReportAltKeys(HotKeys.RegisterLightKeys(Handle));
         }
 
         void OnPowerModeChanged(object sender, Microsoft.Win32.PowerModeChangedEventArgs e)
@@ -329,6 +340,12 @@ namespace Fanatic.UI
                 menu.Items.Add(names[i], null, delegate { fanTab.SelectMode(index); }).Enabled = acpi.IsConnected;
             }
             menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(L.T("Sonraki ışık modu"), null, delegate { studio.Step(1, L.T("Işık modu · tepsi")); });
+            var mini = new ToolStripMenuItem(L.T("Mini çubuk")) { Checked = settings.StudioMiniBar };
+            mini.Click += delegate { studio.SetMiniBar(!settings.StudioMiniBar); };
+            studio.Changed += delegate { mini.Checked = settings.StudioMiniBar; };
+            menu.Items.Add(mini);
+            menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(L.T("Çıkış"), null, delegate { Close(); });
             tray.ContextMenuStrip = menu;
             tray.DoubleClick += delegate { RestoreFromTray(); };
@@ -415,7 +432,30 @@ namespace Fanatic.UI
                 string[] names = { L.T("Sessiz"), L.T("Dengeli"), L.T("Turbo") };
                 Osd.ShowMessage(names[index], L.T("Performans modu · Ctrl+Alt+F"));
             }
+            else if (m.Msg == HotKeys.WM_HOTKEY && m.WParam.ToInt32() == HotKeys.LightNextId) studio.Step(1, L.T("Işık modu · Ctrl+Alt+→"));
+            else if (m.Msg == HotKeys.WM_HOTKEY && m.WParam.ToInt32() == HotKeys.LightPrevId) studio.Step(-1, L.T("Işık modu · Ctrl+Alt+←"));
             base.WndProc(ref m);
+        }
+
+        // --- Windows 11: pencere kenarı klavyenin rengini alır (en çok 5 kez/sn, yalnızca renk değişince) ---
+        readonly Timer glowTimer = new Timer { Interval = 100 };
+        readonly Fanatic.Studio.ColorThrottle glowThrottle = new Fanatic.Studio.ColorThrottle(0.2);
+        static readonly bool glowSupported = Fanatic.Studio.BorderGlow.Supported(Environment.OSVersion.Version.Build);
+        bool glowApplied;
+
+        void UpdateBorderGlow()
+        {
+            if (!glowSupported || capturing || !IsHandleCreated) return;
+            bool want = settings.StudioBorderGlow && Visible && WindowState != FormWindowState.Minimized;
+            if (!want)
+            {
+                if (glowApplied) { Theme.SetBorderColor(Handle, Fanatic.Studio.BorderGlow.Default); glowApplied = false; glowThrottle.Reset(); }
+                return;
+            }
+            var c = Fanatic.Studio.BorderGlow.Dim(studio.CurrentColor);
+            if (!glowThrottle.Should(ReactiveLight.Now(), c)) return;
+            Theme.SetBorderColor(Handle, Fanatic.Studio.BorderGlow.ColorRef(c));
+            glowApplied = true;
         }
 
         // --- oyun algılama ve sıcaklık uyarısı ---
@@ -502,6 +542,7 @@ namespace Fanatic.UI
             base.OnHandleCreated(e);
             Theme.DarkTitleBar(Handle);
             if (!capturing && !HotKeys.RegisterModeCycle(Handle)) SetStatus(L.T("Ctrl+Alt+F kısayolu başka bir program tarafından kullanılıyor."), Theme.Muted);
+            if (userInitialized) RegisterLightKeys();
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
@@ -509,17 +550,10 @@ namespace Fanatic.UI
             tray.Visible = false;
             tray.Dispose();
             updateTimer.Dispose();
-            if (engine != null)
-            {
-                var fx = engine.Current;
-                KeyHook.Stop();
-                engine.Dispose();
-                // Yazılım efekti kapanınca klavye son rengiyle donmasın: ana renkte sabit bırak.
-                if (fx != null && !fx.IsHardware && light != null)
-                    try { light.SetHardwareMode(AuraModes.Static, Color.FromArgb(255, Color.FromArgb(settings.RgbPrimary == 0 ? -1 : settings.RgbPrimary)), 1); } catch (Exception) { }
-            }
-            var hid = light as IDisposable;
-            if (hid != null) hid.Dispose();
+            glowTimer.Dispose();
+            if (glowApplied && IsHandleCreated) Theme.SetBorderColor(Handle, Fanatic.Studio.BorderGlow.Default);
+            // Kancayı, girdileri, Fn/profil izleyicilerini durdurur; bekleyen ayarı kaydeder; klavyeyi ana renkte sabit bırakır.
+            studio.Dispose();
             fanTab.Dispose();
             updatesTab.Dispose();
             lightTab.Dispose();

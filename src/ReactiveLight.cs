@@ -51,8 +51,30 @@ namespace Fanatic
         readonly double[,] keyTimes = new double[KeyLayout.Rows, 14];
         readonly Queue<double> recent = new Queue<double>();
         double lastAny = double.NegativeInfinity;
+        double lastRelease = double.NegativeInfinity;
+        int held;   // şu an basılı tuş sayısı (KeyHook basış/bırakma eşleştirir)
 
         public ReactiveState() { Clear(); }
+
+        public double LastPress { get { lock (sync) return lastAny; } }
+        public double LastRelease { get { lock (sync) return lastRelease; } }
+        public bool Held { get { lock (sync) return held > 0; } }
+
+        // Bir tuş bırakıldı (yalnızca zaman; hangi tuş olduğu saklanmaz).
+        public void Release(double now)
+        {
+            lock (sync)
+            {
+                lastRelease = now;
+                if (held > 0) held--;
+            }
+        }
+
+        // Kanca kapanınca: basılı sayılan tuş kalmasın.
+        public void ReleaseAll()
+        {
+            lock (sync) held = 0;
+        }
 
         public void Clear()
         {
@@ -62,6 +84,8 @@ namespace Fanatic
                     for (int c = 0; c < 14; c++) keyTimes[r, c] = double.NegativeInfinity;
                 recent.Clear();
                 lastAny = double.NegativeInfinity;
+                lastRelease = double.NegativeInfinity;
+                held = 0;
             }
         }
 
@@ -72,6 +96,7 @@ namespace Fanatic
                 int r, c;
                 if (KeyLayout.TryLocate(scanCode, extended, out r, out c)) keyTimes[r, c] = now;
                 lastAny = now;
+                held++;
                 recent.Enqueue(now);
                 while (recent.Count > 64) recent.Dequeue();
             }

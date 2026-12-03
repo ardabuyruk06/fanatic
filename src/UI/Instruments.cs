@@ -140,13 +140,13 @@ namespace Fanatic.UI
         }
     }
 
-    // Klavyenin tuş tuş çizimi; her tuş verilen renkle (efektin önizlemesi) parlar.
+    // Laptop klavyesinin stilize ikizi: gövde, işlev sırası + 5 tuş sırası, dokunmatik yüzey ve çevresine yayılan ışık (bloom).
+    // Tek bölgeli klavye: bütün tuşlar aynı renkte parlar.
     class KeyboardPreview : Control
     {
         Color color = Color.White;
         public Color KeyColor { get { return color; } set { if (value != color) { color = value; Invalidate(); } } }
-        public Func<int, int, Color> KeyColorAt;   // tek tuş / satır efektleri için (satır, sütun) -> renk
-        static readonly int[] Rows = { 14, 14, 13, 12, 11 };
+        static readonly int[] Rows = { 14, 14, 14, 13, 12, 11 };   // ilki ince işlev sırası
 
         public KeyboardPreview()
         {
@@ -154,48 +154,86 @@ namespace Fanatic.UI
             BackColor = Theme.Panel;
         }
 
+        void Bloom(Graphics g, RectangleF r, float sx, float sy, int alpha)
+        {
+            float w = r.Width * sx, h = r.Height * sy;
+            using (var path = new GraphicsPath())
+            {
+                path.AddEllipse(r.X + r.Width / 2 - w / 2, r.Y + r.Height / 2 - h / 2, w, h);
+                using (var b = new PathGradientBrush(path) { CenterColor = Color.FromArgb(Math.Max(0, Math.Min(255, alpha)), color), SurroundColors = new[] { Color.FromArgb(0, color) } })
+                    g.FillPath(b, path);
+            }
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
             g.Clear(BackColor);
             Theme.Prepare(g);
-            int pad = Theme.S(10);
-            var body = new Rectangle(pad, pad, Width - 2 * pad, Height - 2 * pad);
-            if (body.Width < 60 || body.Height < 40) return;
+            int pad = Theme.S(16);
+            float aw = Width - 2 * pad, ah = Height - 2 * pad;
+            if (aw < 80 || ah < 50) return;
+            float dw = Math.Min(aw, ah * 2.05f), dh = dw / 2.05f;
+            var deck = new RectangleF((Width - dw) / 2, (Height - dh) / 2, dw, dh);
+            float lum = Math.Max(color.R, Math.Max(color.G, color.B)) / 255f;
 
-            // tuşların altından yayılan ışık
-            using (var path = new GraphicsPath())
+            // gövdenin çevresine taşan ışık
+            Bloom(g, deck, 1.5f, 2.0f, (int)(14 + 50 * lum));
+            Bloom(g, deck, 1.15f, 1.4f, (int)(10 + 45 * lum));
+
+            using (var p = Logo.RoundedRect(deck, Theme.S(12)))
             {
-                path.AddEllipse(body.X - body.Width / 6, body.Y - body.Height / 3, body.Width * 4 / 3, body.Height * 5 / 3);
-                using (var glow = new PathGradientBrush(path) { CenterColor = Color.FromArgb(70, color), SurroundColors = new[] { Color.FromArgb(0, color) } })
-                    g.FillRectangle(glow, body);
+                using (var b = new LinearGradientBrush(deck, Color.FromArgb(0x1E, 0x1E, 0x22), Color.FromArgb(0x10, 0x10, 0x12), 90f)) g.FillPath(b, p);
+                using (var pen = new Pen(Color.FromArgb(0x32, 0x32, 0x37))) g.DrawPath(pen, p);
             }
-            Theme.Fill(g, body, Color.FromArgb(0x10, 0x10, 0x12), Theme.S(10));
+            using (var pen = new Pen(Color.FromArgb(26, 255, 255, 255))) g.DrawLine(pen, deck.X + Theme.S(14), deck.Y + 1.5f, deck.Right - Theme.S(14), deck.Y + 1.5f);
 
-            float gap = Theme.S(4);
-            float rowH = (body.Height - gap * (Rows.Length + 1)) / Rows.Length;
-            for (int r = 0; r < Rows.Length; r++)
+            // tuş yuvası: tuşların arasından sızan ışık
+            var kb = new RectangleF(deck.X + dw * 0.055f, deck.Y + dh * 0.08f, dw * 0.89f, dh * 0.58f);
+            using (var p = Logo.RoundedRect(kb, Theme.S(5)))
             {
-                int n = Rows[r];
-                float keyW = (body.Width - gap * (n + 1)) / n;
-                for (int k = 0; k < n; k++)
+                using (var b = new SolidBrush(Color.FromArgb(0x0B, 0x0B, 0x0D))) g.FillPath(b, p);
+                using (var b = new SolidBrush(Color.FromArgb((int)(12 + 80 * lum), color))) g.FillPath(b, p);
+            }
+
+            float gap = Math.Max(2f, kb.Width / 170f);
+            float unit = (kb.Height - gap * (Rows.Length + 1)) / (Rows.Length - 1 + 0.6f);
+            float y = kb.Y + gap;
+            int keyAlpha = (int)Math.Min(150, 30 + 130 * lum);
+            using (var keyFill = new SolidBrush(Color.FromArgb(0x1B, 0x1B, 0x1E)))
+            using (var glowFill = new SolidBrush(Color.FromArgb(keyAlpha, color)))
+            using (var edge = new Pen(Color.FromArgb((int)(60 + 170 * lum), color), Theme.S(1.2f)))
+            {
+                for (int r = 0; r < Rows.Length; r++)
                 {
-                    // son sırada geniş boşluk tuşu
-                    float x = body.X + gap + k * (keyW + gap), w = keyW;
-                    if (r == Rows.Length - 1 && k == 4) w = keyW * 4 + gap * 3;
-                    if (r == Rows.Length - 1 && k > 4 && k < 8) continue;
-                    if (r == Rows.Length - 1 && k >= 8) x = body.X + gap + k * (keyW + gap);
-                    var key = new RectangleF(x, body.Y + gap + r * (rowH + gap), w, rowH);
-                    var kc = KeyColorAt != null ? KeyColorAt(r, k) : color;
-                    int glow = (kc.R + kc.G + kc.B) / 3;
-                    using (var p = Logo.RoundedRect(key, Theme.S(3)))
+                    int n = Rows[r];
+                    float rowH = r == 0 ? unit * 0.6f : unit;
+                    float keyW = (kb.Width - gap * (n + 1)) / n;
+                    bool last = r == Rows.Length - 1;
+                    for (int k = 0; k < n; k++)
                     {
-                        using (var b = new SolidBrush(Color.FromArgb(0x1C, 0x1C, 0x1F))) g.FillPath(b, p);
-                        // parlak tuşun içi de hafifçe ışır
-                        using (var b = new SolidBrush(Color.FromArgb(Math.Min(110, glow / 2), kc))) g.FillPath(b, p);
-                        using (var edge = new Pen(Color.FromArgb(220, kc), Theme.S(1.4f))) g.DrawPath(edge, p);
+                        if (last && k > 4 && k < 8) continue;    // geniş boşluk tuşu
+                        float x = kb.X + gap + k * (keyW + gap), w = keyW;
+                        if (last && k == 4) w = keyW * 4 + gap * 3;
+                        var key = new RectangleF(x, y, w, rowH);
+                        using (var p = Logo.RoundedRect(key, Theme.S(2.5f)))
+                        {
+                            g.FillPath(keyFill, p);
+                            g.FillPath(glowFill, p);
+                            g.DrawPath(edge, p);
+                        }
                     }
+                    y += rowH + gap;
                 }
+            }
+
+            // dokunmatik yüzey
+            var tp = new RectangleF(deck.X + dw * 0.355f, kb.Bottom + dh * 0.075f, dw * 0.29f, dh * 0.21f);
+            using (var p = Logo.RoundedRect(tp, Theme.S(5)))
+            {
+                using (var b = new SolidBrush(Color.FromArgb(0x17, 0x17, 0x1A))) g.FillPath(b, p);
+                using (var b = new SolidBrush(Color.FromArgb((int)(4 + 14 * lum), color))) g.FillPath(b, p);
+                using (var pen = new Pen(Color.FromArgb(0x2C, 0x2C, 0x31))) g.DrawPath(pen, p);
             }
         }
     }

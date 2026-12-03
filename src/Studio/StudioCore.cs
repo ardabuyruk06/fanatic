@@ -207,6 +207,16 @@ namespace Fanatic.Studio
             try { if (ev != null) ev.Close(); } catch { }
         }
 
+        // Program kapanırken: döngüyü durdurur, klavyeyi verilen renkte sabit (donanım efekti) bırakır, aygıtı bırakır.
+        // Böylece klavye bir nefes dibinde ya da tepki modunun karanlığında donup kalmaz.
+        public void Shutdown(Color hold)
+        {
+            Stop();
+            var l = light;
+            if (l != null) { try { l.SetHardwareMode(AuraModes.Static, RgbMath.Opaque(hold), 1); } catch { } }
+            Dispose();
+        }
+
         public void Dispose()
         {
             Stop();

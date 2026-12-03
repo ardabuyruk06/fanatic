@@ -26,6 +26,21 @@ namespace Fanatic
         public PowerProfile PowerDc;      // pilde       // 0 = hiç ayarlanmadı, aksi halde 40..100   // elle girilen model; null = otomatik
         public string Language;        // arayüz dili: "en" ya da "tr"; null/geçersiz -> "en"
 
+        // Işık Stüdyosu (Studio/StudioUi.cs StudioPersist). Rgb* alanları eski ışık sekmesinden; eski dosyalar bozulmasın diye kalır.
+        public string StudioMode;              // null = varsayılan mod
+        public int StudioPrimary, StudioSecondary;   // ARGB; 0 = varsayılan
+        public double StudioSpeed = 1, StudioBrightness = 1;
+        public string StudioLayer;             // tepki katmanı; null = yok
+        public double StudioBlend = 0.6;
+        public double StudioAttack = 0.02, StudioDecay = 0.25, StudioSustain = 0.35, StudioRelease = 0.6;
+        public double StudioGain = 1;
+        public string StudioWrite;             // "fast" | "persist"; null = TufAcpiLight.DefaultWrite
+        public string StudioVibe;              // seçili atmosfer (vurgu rengi); null = yok
+        public bool StudioMiniBar;             // ekranın üstündeki mini çubuk
+        public bool StudioAltKeys;             // Ctrl+Alt+← / → (Intel ekran döndürme kısayoluyla çakışabilir: varsayılan kapalı)
+        public bool StudioBorderGlow = true;   // Windows 11: pencere kenarı klavye rengini alır
+        public bool StudioAutoProfiles = true; // uygulama profilleri
+
         public static string DefaultPath()
         {
             return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Fanatic", "ayarlar.json");
@@ -52,6 +67,7 @@ namespace Fanatic
             if (s.PowerDc != null) s.PowerDc = s.PowerDc.Validated();
             if (!ValidCurve(s.CpuCurve)) s.CpuCurve = null;
             if (!ValidCurve(s.GpuCurve)) s.GpuCurve = null;
+            Studio.StudioPersist.Validate(s);
             return s;
         }
 

@@ -92,7 +92,25 @@ namespace Fanatic
         public const int ModeCycleId = 0xF0A1;
 
         public static bool RegisterModeCycle(IntPtr hwnd) { return RegisterHotKey(hwnd, ModeCycleId, 0x2 | 0x1 | 0x4000, 0x46); }
-        public static void Unregister(IntPtr hwnd) { UnregisterHotKey(hwnd, ModeCycleId); }
+        public static void Unregister(IntPtr hwnd) { UnregisterHotKey(hwnd, ModeCycleId); UnregisterLightKeys(hwnd); }
+
+        // İsteğe bağlı: Ctrl+Alt+→ / Ctrl+Alt+← ışık modunu değiştirir (MOD_NOREPEAT).
+        public const int LightNextId = 0xF0A2, LightPrevId = 0xF0A3;
+
+        public static bool RegisterLightKeys(IntPtr hwnd)
+        {
+            bool next = RegisterHotKey(hwnd, LightNextId, 0x2 | 0x1 | 0x4000, 0x27);
+            bool prev = RegisterHotKey(hwnd, LightPrevId, 0x2 | 0x1 | 0x4000, 0x25);
+            if (next && prev) return true;
+            UnregisterLightKeys(hwnd);
+            return false;
+        }
+
+        public static void UnregisterLightKeys(IntPtr hwnd)
+        {
+            UnregisterHotKey(hwnd, LightNextId);
+            UnregisterHotKey(hwnd, LightPrevId);
+        }
 
         // Sessiz (2) -> Dengeli (0) -> Turbo (1) -> Sessiz
         public static int NextMode(int current)

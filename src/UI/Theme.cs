@@ -17,7 +17,8 @@ namespace Fanatic.UI
         public static readonly Color Text = Color.FromArgb(0xED, 0xED, 0xEF);
         public static readonly Color Muted = Color.FromArgb(0x86, 0x86, 0x8C);
         public static readonly Color Accent = Color.FromArgb(0xF4, 0xF4, 0xF5);   // vurgu: beyaz
-        public static readonly Color Signal = Color.FromArgb(0xE5, 0x48, 0x4D);   // sinyal kırmızısı: yalnızca etkin/seçili işaretler
+        public static readonly Color SignalDefault = Color.FromArgb(0xE5, 0x48, 0x4D);
+        public static Color Signal = SignalDefault;   // sinyal kırmızısı: yalnızca etkin/seçili işaretler (atmosfer seçilince ölçülü bir tona döner)
         public static readonly Color Gpu = Color.FromArgb(0x8E, 0x8E, 0x94);      // GPU serisi: gri
         public static readonly Color Good = Color.FromArgb(0xC9, 0xC9, 0xCD);
         public static readonly Color Warn = Color.FromArgb(0xE2, 0xE2, 0xE5);
@@ -91,6 +92,13 @@ namespace Fanatic.UI
         [DllImport("dwmapi.dll")]
         static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
+        // Windows 11: pencere kenar rengi (DWMWA_BORDER_COLOR, COLORREF). Eski sürümlerde sessizce yok sayılır.
+        public static void SetBorderColor(IntPtr hwnd, int colorRef)
+        {
+            try { DwmSetWindowAttribute(hwnd, 34, ref colorRef, 4); }
+            catch (Exception) { }
+        }
+
         public static void DarkTitleBar(IntPtr hwnd)
         {
             try
@@ -146,7 +154,7 @@ namespace Fanatic.UI
     {
         bool hover, selected;
         public string SubText;
-        public Color AccentColor = Theme.Signal;
+        public Color AccentColor = Color.Empty;   // boşsa o anki Theme.Signal
         public bool Primary;
 
         public bool Selected { get { return selected; } set { selected = value; Invalidate(); } }
@@ -172,13 +180,14 @@ namespace Fanatic.UI
             var g = e.Graphics;
             Theme.Prepare(g);
             var r = new Rectangle(0, 0, Width - 1, Height - 1);
-            Color fill = Primary ? Theme.Accent : selected ? Theme.Mix(Theme.Panel2, AccentColor, 0.10f) : Theme.Panel2;
+            Color accent = AccentColor.IsEmpty ? Theme.Signal : AccentColor;
+            Color fill = Primary ? Theme.Accent : selected ? Theme.Mix(Theme.Panel2, accent, 0.10f) : Theme.Panel2;
             if (hover && Enabled) fill = Theme.Mix(fill, Color.White, 0.08f);
             if (!Enabled) fill = Theme.Mix(fill, Theme.Bg, 0.5f);
             Theme.Fill(g, r, fill, Theme.S(6));
             if (selected)
                 using (var p = Logo.RoundedRect(new RectangleF(1, 1, Width - 3, Height - 3), Theme.S(6)))
-                using (var pen = new Pen(AccentColor, Theme.S(2)))
+                using (var pen = new Pen(accent, Theme.S(2)))
                     g.DrawPath(pen, p);
 
             var textColor = Enabled ? (Primary ? Theme.Bg : Theme.Text) : Theme.Muted;

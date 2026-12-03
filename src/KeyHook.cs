@@ -46,6 +46,7 @@ namespace Fanatic
             UnhookWindowsHookEx(hook);
             hook = IntPtr.Zero;
             Array.Clear(down, 0, down.Length);
+            ReactiveLight.State.ReleaseAll();
         }
 
         static IntPtr Callback(int code, IntPtr wParam, IntPtr lParam)
@@ -66,7 +67,11 @@ namespace Fanatic
                             if (!down[idx]) ReactiveLight.State.Press(k.scanCode & 0xFF, extended, ReactiveLight.Now());
                             down[idx] = true;
                         }
-                        else down[idx] = false;
+                        else
+                        {
+                            if (down[idx]) ReactiveLight.State.Release(ReactiveLight.Now());
+                            down[idx] = false;
+                        }
                     }
                 }
             }

@@ -43,8 +43,6 @@ namespace Fanatic
             a("Sistem", "System");
             a("Performans modu, fan eğrisi, canlı devir ve sıcaklık", "Performance mode, fan curve, live RPM and temperature");
             a("Performans modu, canlı devir ve sıcaklık", "Performance mode, live RPM and temperature");
-            a("{0} klavye efekti · bu laptopta ışık bulunamadı", "{0} keyboard effects · no keyboard light found");
-            a("{0} klavye efekti · {1}", "{0} keyboard effects · {1}");
             a("Ekran, batarya, fan testi ve başlangıç", "Display, battery, fan test and startup");
             a("hazır · özel fan eğrisi destekleniyor", "ready · custom fan curves supported");
             a("hazır · bu modelde fanı performans modu yönetir", "ready · on this model the performance mode controls the fans");
@@ -105,14 +103,6 @@ namespace Fanatic
             a("zirve", "peak");
 
             // Işık sekmesi
-            a("Ana renk", "Primary color");
-            a("İkinci renk", "Second color");
-            a("Yavaş", "Slow");
-            a("Normal", "Normal");
-            a("Hızlı", "Fast");
-            a("RENKLER", "COLORS");
-            a("HIZ", "SPEED");
-            a("PARLAKLIK", "BRIGHTNESS");
             a("Kapalı", "Off");
             a("Açık", "On");
             a("Düşük", "Low");
@@ -121,11 +111,7 @@ namespace Fanatic
             a("BIOS parlaklık ayarını kabul etmedi.", "The BIOS rejected the brightness setting.");
             a("Klavye parlaklığı: {0}.", "Keyboard brightness: {0}.");
             a("Bu laptopta desteklenen bir klavye ışığı bulunamadı.", "No supported keyboard light found on this laptop.");
-            a("{0} · bu modelde test edildi", "{0} · tested on this model");
-            a("{0} · bu yol henüz gerçek cihazda test edilmedi", "{0} · not yet tested on real hardware");
             a("Işık: {0}.", "Lighting: {0}.");
-            a("{0}  ·  klavyenin kendi efekti", "{0}  ·  built-in keyboard effect");
-            a("{0}  ·  Fanatic efekti", "{0}  ·  Fanatic effect");
             a("Ana  #{0}", "Primary  #{0}");
             a("İkinci  #{0}", "Second  #{0}");
 
@@ -317,8 +303,6 @@ namespace Fanatic
             a("Tek tuş", "Single key");
             a("Satır", "Row");
             a("Yazma ısısı", "Typing heat");
-            a("{0}  ·  tuşa basınca", "{0}  ·  reacts to key presses");
-            a("Bu klavye tek bölgeli: tuşa basınca bütün klavye parlar. Önizleme tek tuşu ya da satırı gösterir. Basılan tuş kaydedilmez.", "This keyboard has one lighting zone, so a key press lights the whole keyboard. The preview shows the single key or row. Keys you press are not recorded.");
 
             // İndirme penceresi
             a("İndir", "Download");
@@ -408,6 +392,85 @@ namespace Fanatic
             a("Mikrofonu kapat/aç (doğrulanmadı)", "Microphone mute toggle (unverified)");
             a("Armoury Crate / ROG tuşu (doğrulanmadı)", "Armoury Crate / ROG key (unverified)");
             a("Dokunmatik yüzeyi kapat/aç (doğrulanmadı)", "Touchpad toggle (unverified)");
+
+            // Işık Stüdyosu arayüzü (LightTab.cs, StudioControls.cs, MiniBar.cs, StudioController.cs)
+            a("Işık Stüdyosu · {0} mod · bu laptopta ışık bulunamadı", "Light Studio · {0} modes · no keyboard light found");
+            a("Işık Stüdyosu · {0} mod · {1}", "Light Studio · {0} modes · {1}");
+            a("Sonraki ışık modu", "Next light mode");
+            a("Mini çubuk", "Mini bar");
+            a("Işık modu · tepsi", "Light mode · tray");
+            a("Işık modu · Ctrl+Alt+→", "Light mode · Ctrl+Alt+→");
+            a("Işık modu · Ctrl+Alt+←", "Light mode · Ctrl+Alt+←");
+            a("Işık modu · Fn + →", "Light mode · Fn + →");
+            a("Işık modu · önceki", "Light mode · previous");
+            a("Atmosfer: {0}.", "Vibe: {0}.");
+            a("Ctrl+Alt+← / → başka bir program tarafından kullanılıyor (ör. ekran döndürme).", "Ctrl+Alt+← / → is used by another program (e.g. screen rotation).");
+            a("Profiller kaydedilemedi.", "Could not save the profiles.");
+            a("SES", "AUDIO");
+            a("TUŞ", "KEYS");
+            a("Ayarları aç", "Open Settings");
+            a("Windows Ayarları açılamadı.", "Could not open Windows Settings.");
+            a("Hızlı (0xB3)", "Fast (0xB3)");
+            a("Kalıcı (0xB4)", "Persist (0xB4)");
+            a("Ctrl+Alt+→ / Ctrl+Alt+← alternatif kısayol", "Ctrl+Alt+→ / Ctrl+Alt+← as alternative");
+            a("Mini çubuk (ekranın üstünde)", "Mini bar (top of the screen)");
+            a("Pencere kenarı klavye rengini alsın", "Window border follows the keyboard colour");
+            a("Otomatik uygulama profilleri", "Automatic app profiles");
+            a("Ekle · geçerli ayarlarla", "Add · with current settings");
+            a("Seçileni kaldır", "Remove selected");
+            a("Varsayılan = geçerli ayarlar", "Default = current settings");
+            a("Canlı önizleme", "Live preview");
+            a("Atmosferler", "Vibes");
+            a("Mod · {0}", "Modes · {0}");
+            a("Renk ve hareket", "Colour and motion");
+            a("Hız", "Speed");
+            a("Parlaklık", "Brightness");
+            a("Ses kazancı", "Audio gain");
+            a("Tuş tepkisi · iki katman", "Key reaction · two layers");
+            a("Tepki katmanı", "Reaction layer");
+            a("Karışım (katman ağırlığı)", "Blend (layer weight)");
+            a("Yok", "None");
+            a("Donanım ve kısayollar", "Hardware and shortcuts");
+            a("Yazma kipi", "Write mode");
+            a("Hızlı: yalnızca anlık renk. Kalıcı: BIOS'a da kaydeder.", "Fast: live colour only. Persist: also saves it to the BIOS.");
+            a("Yazma kipi: Hızlı (0xB3).", "Write mode: Fast (0xB3).");
+            a("Yazma kipi: Kalıcı (0xB4).", "Write mode: Persist (0xB4).");
+            a("Yazma kipi yalnızca TUF (ACPI) klavyelerde geçerlidir.", "The write mode only applies to TUF (ACPI) keyboards.");
+            a("Arka ışık (BIOS)", "Backlight (BIOS)");
+            a("Uygulama profilleri", "App profiles");
+            a("Henüz profil yok. Sağdan bir exe adı yazıp geçerli ayarlarla ekleyin; o uygulama öne gelince ışık kendiliğinden değişir.", "No profiles yet. Type an exe name on the right and add it with the current settings; the lighting changes by itself when that app comes to the front.");
+            a("Uygulama (exe adı)", "App (exe name)");
+            a("ör. eldenring.exe", "e.g. eldenring.exe");
+            a("Listeden bir profil seçin.", "Select a profile in the list.");
+            a("Profil eklendi: {0}", "Profile added: {0}");
+            a("Profil kaldırıldı: {0}", "Profile removed: {0}");
+            a("Varsayılan profil geçerli ayarlarla kaydedildi.", "Default profile saved with the current settings.");
+            a("Önce geçerli bir exe adı yazın (ör. eldenring.exe).", "Type a valid exe name first (e.g. eldenring.exe).");
+            a("Varsayılan: profilli uygulamadan çıkınca kendi ayarınıza dönülür.", "Default: leaving a profiled app returns to your own settings.");
+            a("Varsayılan: {0} · %{1}", "Default: {0} · {1}%");
+            a("Ses: bas parlaklığı, orta ve tiz tonu sürer", "Audio: bass drives brightness, mids and treble drive the hue");
+            a("Ekranın ortasındaki baskın renk", "The dominant colour in the middle of the screen");
+            a("Tuşa basınca tepki verir · basılan tuş kaydedilmez", "Reacts to key presses · keys are never recorded");
+            a("Fanatic modu · klavyeye saniyede 25 kare", "Fanatic mode · 25 frames per second to the keyboard");
+            a("Klavye ışığına erişilemedi; Fanatic'i yönetici olarak çalıştırmak gerekebilir.", "Could not reach the keyboard light; running Fanatic as administrator may be needed.");
+            a("Windows Dinamik Aydınlatma klavyeyi yönetiyor: Ayarlar > Kişiselleştirme > Dinamik Aydınlatma > \"Cihazlarımda Dinamik Aydınlatmayı kullan\" seçeneğini kapatın.", "Windows Dynamic Lighting is controlling the keyboard: Settings > Personalization > Dynamic Lighting > turn off \"Use Dynamic Lighting on my devices\".");
+            a("Klavye ışığı yanıt vermiyor, yeniden bağlanılıyor…", "The keyboard light is not responding, reconnecting…");
+            a("aygıt yok", "no device");
+            a("{0} fps · {1} yazma", "{0} fps · {1} writes");
+            a("Fn + → : sonraki mod", "Fn + → : next mode");
+            a("kapalı", "off");
+            a("açık", "on");
+            a("dinleniyor", "listening");
+            a("başlatılıyor…", "starting…");
+            a("klavye kancası: {0}", "keyboard hook: {0}");
+            a("yalnızca tepki modu ya da katmanı açıkken kurulur; basış zamanı kullanılır, basılan tuş kaydedilmez.", "installed only while a reaction mode or layer is on; only press timing is used, keys are never recorded.");
+            a("Ses: {0}", "Audio: {0}");
+            // Atmosferler (Studio/StudioUi.cs; ekranda L.T(vibe.Name) ile)
+            a("Cyberpunk Yağmuru", "Cyberpunk Rain");
+            a("Gece Kodlama", "Night Coding");
+            a("Lo-Fi Şömine", "Lo-Fi Fireplace");
+            a("Kuzey Işıkları", "Northern Lights");
+            a("Ambilight Sinema", "Ambilight Cinema");
 
             return d;
         }
