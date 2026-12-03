@@ -378,6 +378,14 @@ namespace Fanatic
             a("Oyun odağı", "Gaming focus");
             a("Ekran rengi", "Screen color");
             a("Ses", "Audio");
+            a("Basılan tuş", "Per-key active");
+            a("Satır vuruşu", "Row strike");
+            a("Sütun ışını", "Column beam");
+            a("Çapraz dalga", "Diagonal wave");
+            a("X patlaması", "X-burst");
+            a("Çapraz tarayıcı", "Diagonal scanner");
+            a("Şok halkası", "Shockwave ring");
+            a("Isı haritası", "Typing heatmap");
 
             // Işık Stüdyosu girdileri (ses, ASUS olayları)
             a("Ses aygıtı açılamadı.", "Could not open the audio device.");

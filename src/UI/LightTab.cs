@@ -623,6 +623,13 @@ namespace Fanatic.UI
             double now = ReactiveLight.Now();
             Color c = ctl.Studio.ComputeFrame(now);
             twin.KeyColor = c;
+            var gp = ctl.Studio.Params;
+            if (GridModes.IsGrid(gp.ModeId))
+            {
+                twin.KeyColorAt = delegate (int r, int k) { return GridModes.Key(gp.ModeId, r, k, now, ReactiveLight.State, gp); };
+                twin.Invalidate();
+            }
+            else twin.KeyColorAt = null;
             viz.Step(now, c, kind, ctl.Bass, ctl.Mid, ctl.Treble, ReactiveLight.State.LastPress, speedNow);
             if (++tick % 15 == 0) RefreshStatus();
         }

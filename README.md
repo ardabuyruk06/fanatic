@@ -71,7 +71,7 @@ Fanatic answers both plainly.
 **System tray:** when you minimise the window, Fanatic moves to the tray and stops reading sensors. The right-click menu switches between Silent / Balanced / Turbo.
 
 **Light**
-- **Light Studio:** 20 modes (Spectrum cycle, Breathing, Static, Heartbeat, Wave, Sine, Vortex, Bloom, Reactive, Trail, Ripple, Laser, Cross, Marquee, Meteor, Twinkle, Stream, Gaming zone, Ambilight, Audio).
+- **Light Studio:** 28 modes: 20 (Spectrum cycle, Breathing, Static, Heartbeat, Wave, Sine, Vortex, Bloom, Reactive, Trail, Ripple, Laser, Cross, Marquee, Meteor, Twinkle, Stream, Gaming zone, Ambilight, Audio), plus 8 key-matrix modes (Per-key active, Row strike, Column beam, Diagonal wave, X-burst, Diagonal scanner, Shockwave ring, Typing heatmap). The on-screen keyboard twin lights these key by key; the single-zone keyboard gets one colour derived from the pressed key's position and the wave phase.
 - Fanatic drives the keyboard itself over `ATKACPI` (no OpenRGB, Armoury Crate or G-Helper). The hardware loop runs at most 25 frames per second and only writes when the colour changes. The preview runs at 60 FPS.
 - Live keyboard twin, a visualizer synced to the keyboard (audio plasma ring, flame, bouncing ball), an ADSR envelope editor for key reactions, and a blend slider that mixes a base effect with a key-reaction layer.
 - **Ambilight** samples the centre of the screen (~20 FPS). **Audio** reads what the PC plays (WASAPI loopback): bass drives brightness, mid/treble drive hue. Both stop when you pick another mode.
@@ -112,7 +112,7 @@ Settings are kept in `%AppData%\Fanatic\ayarlar.json`. No administrator rights a
 | Update list for your model       | Yes           | Empty on some models | Yes                     |
 | Tests fan curve support          | —             | No                  | Yes                      |
 | Live RPM history and peak        | —             | Current value only  | 2-minute graph           |
-| Keyboard RGB effects             | Yes           | Yes                 | 20-mode studio, live preview |
+| Keyboard RGB effects             | Yes           | Yes                 | 28-mode studio, live preview |
 | Battery charge limit             | Yes           | Yes                 | Yes                      |
 | Update alerts + verified download | Yes          | No                  | Yes (SHA-256)            |
 
