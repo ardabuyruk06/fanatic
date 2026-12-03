@@ -71,10 +71,14 @@ Fanatic bu ikisine dürüstçe cevap veriyor.
 **Sistem tepsisi:** Pencereyi küçültünce Fanatic tepsiye iner ve sensör okumayı durdurur. Sağ tık menüsünden Sessiz / Dengeli / Turbo arasında geçiş yapabilirsiniz.
 
 **Işık**
-- 30 klavye efekti: 26 normal ve 4 tepkisel. Normal olanlar klavyenin kendi modları (Sabit, Nefes, Renk döngüsü, Gökkuşağı, Flaş) ve Fanatic'in ürettiği efektlerdir (Gökkuşağı akışı, Ateş, Okyanus, Aurora, Synthwave, Matrix, Sıcaklık haritası ve dahası).
-- 4 tepkisel efekt: **Tuşa basınca parla**, **Tek tuş**, **Satır** ve **Yazma ısısı**. Tek bölgeli klavyelerde (TUF F15 FX506HC) bir tuşa basınca tüm klavye yanıp söner; ekrandaki önizleme ise tek tuşu ya da satırı gösterir. Tuş başına RGB olan klavyelerde hedef tek tuşu ya da satırı yakmaktır, ama bu yol henüz test edilmedi.
-- Canlı klavye önizlemesi, ana/ikinci renk, hız ve parlaklık. Seçim kaydedilir ve açılışta geri gelir.
-- TUF modeller ACPI ile (FX506HC'de test edildi), ROG/Strix/Zephyrus modeller USB Aura ile (henüz gerçek cihazda test edilmedi).
+- **Işık Stüdyosu:** 20 mod (Spektrum döngüsü, Nefes, Sabit, Kalp atışı, Akan gökkuşağı, Sinüs dalgası, Girdap, Açılan çiçek, Tuşa tepki, Yazma izi, Yankı, Lazer, Kontrast, Kayan yazı, Meteor, Kar tanesi, Akış, Oyun odağı, Ekran rengi, Ses).
+- Fanatic klavyeyi doğrudan `ATKACPI` üzerinden sürer (OpenRGB, Armoury Crate ya da G-Helper gerekmez). Donanım döngüsü en fazla saniyede 25 kare çalışır ve yalnızca renk değişince yazar. Önizleme 60 FPS çalışır.
+- Canlı klavye ikizi, klavyeyle eş görselleştirici (ses plazma halkası, alev, zıplayan top), tuş tepkileri için ADSR zarf düzenleyici ve temel efektle tuş tepki katmanını karıştıran bir kaydırıcı.
+- **Ekran rengi** ekranın ortasını örnekler (~20 FPS). **Ses** bilgisayarın çaldığı sesi okur (WASAPI loopback): bas parlaklığı, orta/tiz renk tonunu belirler. İkisi de başka mod seçilince durur.
+- **Atmosfer kartları:** Cyberpunk Yağmuru, Gece Kodlama, Lo-Fi Şömine, Kuzey Işıkları, Ambilight Sinema.
+- **Kısayollar:** Fn + → / ← mod değiştirir (ASUS WMI olayı), isteğe bağlı Ctrl+Alt+→ / ←. **Uygulama profilleri:** exe başına mod, renk, hız ve parlaklık (`%AppData%\Fanatic\profiles.json`), varsayılan profil ile.
+- **Mini Bar:** ekranın üstünde canlı rengi gösteren küçük bir hap; üzerine gelince mod ve parlaklık değişir. Odak almaz, tam ekran oyunda gizlenir.
+- Yazma modu: Kalıcı (0xB4, varsayılan) ya da Hızlı (0xB3). Tek bölgeli klavyeler (TUF F15 FX506HC) tüm klavyede tek renk gösterir. ROG / tuş başına USB Aura denenmedi. Windows Dinamik Aydınlatma klavyeyi tutuyorsa Fanatic nasıl kapatılacağını gösterir.
 
 ![Fanatic ışık sekmesi](assets/tr-screenshot-light.png)
 
@@ -108,7 +112,7 @@ Ayarlar `%AppData%\Fanatic\ayarlar.json` dosyasında tutulur. Yönetici izni ger
 | Modele özel güncelleme listesi   | Var           | Bazı modellerde boş | Var                      |
 | Fan eğrisi desteğini test eder   | —             | Hayır               | Evet                     |
 | Canlı RPM geçmişi ve zirve       | —             | Anlık değer         | 2 dakikalık grafik       |
-| Klavye RGB efektleri             | Var           | Var                 | 30 efekt, canlı önizleme |
+| Klavye RGB efektleri             | Var           | Var                 | 20 modlu stüdyo, canlı önizleme |
 | Batarya şarj sınırı              | Var           | Var                 | Var                      |
 | Güncelleme uyarısı + doğrulamalı indirme | Var   | Yok                 | Var (SHA-256)            |
 
@@ -120,7 +124,7 @@ Fanatic bir G-Helper klonu değil. Daha az şey yapar, ama yaptığını doğru 
 - **BIOS ve sürücüleri Fanatic kurmaz.** İndirme penceresini açar, kurulumu siz yaparsınız. Dosyalar doğrudan ASUS'un sunucusundan (`dlcdnets.asus.com`) gelir ve Fanatic onları hiçbir zaman çalıştırmaz.
 - **Gizlilik:** ASUS'a yalnızca model adı gönderilir. Seri numarası okunmaz. Telemetri yoktur.
 - **Oyun algılama:** açıkken Fanatic yalnızca öndeki pencerenin işlem adını ve Windows tam ekran durumunu, yerel olarak, 5 saniyede bir okur. Hiçbir şey saklanmaz ya da gönderilmez. Varsayılan olarak kapalıdır.
-- **Klavye kancası:** tepkisel bir ışık efekti seçiliyken Fanatic bir Windows düşük seviyeli klavye kancası kurar ve tuş basışlarını sistem genelinde görür. Yalnızca tuşun fiziksel konumunu (tarama kodu) ve basma zamanını kullanır, tuşları yakmak için bunları birkaç saniye bellekte tutar ve hangi karakterlerin yazıldığını asla kaydetmez. Hiçbir şey saklanmaz ya da gönderilmez. Kanca diğer tüm efektlerde kapalıdır.
+- **Klavye kancası:** tepkisel bir mod ya da tuş tepki katmanı etkinken Fanatic bir Windows düşük seviyeli klavye kancası kurar ve tuş basışlarını sistem genelinde görür. Yalnızca tuşun fiziksel konumunu (tarama kodu) ve basma zamanını kullanır, tuşları yakmak için bunları birkaç saniye bellekte tutar ve hangi karakterlerin yazıldığını asla kaydetmez. Hiçbir şey saklanmaz ya da gönderilmez. Kanca diğer tüm efektlerde kapalıdır.
 - **Test edilen model:** ASUS TUF Gaming F15 FX506HC (BIOS 316). Diğer ASUS modellerinde çalışması beklenir ama test edilmedi. Sonuçlarınızı bir issue ile paylaşabilirsiniz. ROG Aura (USB) yolu test edilmedi.
 - **Windows SmartScreen ya da antivirüs uyarı verebilir.** `Fanatic.exe` kod imzalı değil ve (tepkisel ışık için) bir klavye kancası ile otomatik başlatma kullanıyor. İkisi de açık kaynak kodunda görülebilir.
 - **Sorumluluk:** Yazılım "olduğu gibi" sunulur. Donanım ayarlarını değiştirmek sizin sorumluluğunuzdadır.

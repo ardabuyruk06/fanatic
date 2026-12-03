@@ -71,10 +71,14 @@ Fanatic answers both plainly.
 **System tray:** when you minimise the window, Fanatic moves to the tray and stops reading sensors. The right-click menu switches between Silent / Balanced / Turbo.
 
 **Light**
-- 30 keyboard effects: 26 regular ones plus 4 reactive ones. The regular ones are the keyboard's own modes (Static, Breathing, Colour cycle, Rainbow, Flash) and effects Fanatic generates (Rainbow flow, Fire, Ocean, Aurora, Synthwave, Matrix, Temperature map and more).
-- The 4 reactive effects are **Key press flash**, **Single key**, **Row** and **Typing heat**. On single-zone keyboards (the TUF F15 FX506HC) the whole keyboard flashes on a key press, while the on-screen preview shows the single key or row. On per-key RGB keyboards, lighting a single key or row is the goal, but that path is untested.
-- Live keyboard preview, primary / secondary colour, speed and brightness. Your choice is saved and restored at startup.
-- TUF models are driven through ACPI (tested on the FX506HC), ROG / Strix / Zephyrus models through USB Aura (not yet tested on a real device).
+- **Light Studio:** 20 modes (Spectrum cycle, Breathing, Static, Heartbeat, Wave, Sine, Vortex, Bloom, Reactive, Trail, Ripple, Laser, Cross, Marquee, Meteor, Twinkle, Stream, Gaming zone, Ambilight, Audio).
+- Fanatic drives the keyboard itself over `ATKACPI` (no OpenRGB, Armoury Crate or G-Helper). The hardware loop runs at most 25 frames per second and only writes when the colour changes. The preview runs at 60 FPS.
+- Live keyboard twin, a visualizer synced to the keyboard (audio plasma ring, flame, bouncing ball), an ADSR envelope editor for key reactions, and a blend slider that mixes a base effect with a key-reaction layer.
+- **Ambilight** samples the centre of the screen (~20 FPS). **Audio** reads what the PC plays (WASAPI loopback): bass drives brightness, mid/treble drive hue. Both stop when you pick another mode.
+- **Vibe cards:** Cyberpunk Rain, Night Coding, Lo-Fi Fireplace, Northern Lights, Ambilight Cinema.
+- **Shortcuts:** Fn + → / ← switches mode (ASUS WMI event), optional Ctrl+Alt+→ / ←. **App profiles:** per-exe mode, colour, speed and brightness (`%AppData%\Fanatic\profiles.json`), with a default profile.
+- **Mini Bar:** a small pill at the top of the screen with the live colour; hover to change mode or brightness. It never takes focus and hides during fullscreen games.
+- Write mode: Persist (0xB4, default) or Fast (0xB3). Single-zone keyboards (TUF F15 FX506HC) show one colour for the whole keyboard. ROG / per-key USB Aura is untested. If Windows Dynamic Lighting controls the keyboard, Fanatic shows how to turn it off.
 
 ![Fanatic Light tab](assets/screenshot-light.png)
 
@@ -108,7 +112,7 @@ Settings are kept in `%AppData%\Fanatic\ayarlar.json`. No administrator rights a
 | Update list for your model       | Yes           | Empty on some models | Yes                     |
 | Tests fan curve support          | —             | No                  | Yes                      |
 | Live RPM history and peak        | —             | Current value only  | 2-minute graph           |
-| Keyboard RGB effects             | Yes           | Yes                 | 30 effects, live preview |
+| Keyboard RGB effects             | Yes           | Yes                 | 20-mode studio, live preview |
 | Battery charge limit             | Yes           | Yes                 | Yes                      |
 | Update alerts + verified download | Yes          | No                  | Yes (SHA-256)            |
 
@@ -120,7 +124,7 @@ Fanatic is not a G-Helper clone. It does less, but what it does it does correctl
 - **Fanatic does not install BIOS or drivers.** It opens the download dialog and you run the installer yourself. Files come directly from ASUS's server (`dlcdnets.asus.com`) and Fanatic never executes them.
 - **Privacy:** only the model name is sent to ASUS. The serial number is not read. There is no telemetry.
 - **Game detection:** when enabled, Fanatic reads only the foreground window's process name and the Windows fullscreen state, locally, every 5 seconds. Nothing is stored or sent. It is off by default.
-- **Keyboard hook:** when a reactive lighting effect is selected, Fanatic installs a Windows low-level keyboard hook and sees key presses system-wide. It uses only the physical key position (scan code) and the time of the press, keeps them in memory for a few seconds to light the keys, and never records which characters were typed. Nothing is stored or sent. The hook is off for all other effects.
+- **Keyboard hook:** when a reactive mode or key-reaction layer is active, Fanatic installs a Windows low-level keyboard hook and sees key presses system-wide. It uses only the physical key position (scan code) and the time of the press, keeps them in memory for a few seconds to light the keys, and never records which characters were typed. Nothing is stored or sent. The hook is off for all other effects.
 - **Tested model:** ASUS TUF Gaming F15 FX506HC (BIOS 316). It is expected to work on other ASUS models but has not been tested. You can share your results in an issue. The ROG Aura (USB) path is untested.
 - **Windows SmartScreen or antivirus may warn.** `Fanatic.exe` is not code-signed, and it uses a keyboard hook (for reactive lighting) and autostart. Both are in the open source code.
 - **Liability:** the software is provided "as is". Changing hardware settings is your responsibility.
