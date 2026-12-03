@@ -53,18 +53,6 @@ namespace Fanatic
         double lastAny = double.NegativeInfinity;
         double lastRelease = double.NegativeInfinity;
         int held;   // şu an basılı tuş sayısı (KeyHook basış/bırakma eşleştirir)
-        readonly double[,] heat = new double[KeyLayout.Rows, 14];      // ısı haritası: değer ve son güncelleme zamanı
-        readonly double[,] heatAt = new double[KeyLayout.Rows, 14];
-        int lastRow = 2, lastCol = 7;
-        public const double HeatTau = 6.0;   // ısının 1/e'ye soğuma süresi (sn)
-
-        public int LastRow { get { lock (sync) return lastRow; } }
-        public int LastCol { get { lock (sync) return lastCol; } }
-        public double KeyTime(int row, int col) { lock (sync) return keyTimes[row, col]; }
-        public double Heat(int row, int col, double now)
-        {
-            lock (sync) return heat[row, col] * Math.Exp(-Math.Max(0, now - heatAt[row, col]) / HeatTau);
-        }
 
         public ReactiveState() { Clear(); }
 
@@ -93,7 +81,7 @@ namespace Fanatic
             lock (sync)
             {
                 for (int r = 0; r < KeyLayout.Rows; r++)
-                    for (int c = 0; c < 14; c++) { keyTimes[r, c] = double.NegativeInfinity; heat[r, c] = 0; heatAt[r, c] = 0; }
+                    for (int c = 0; c < 14; c++) keyTimes[r, c] = double.NegativeInfinity;
                 recent.Clear();
                 lastAny = double.NegativeInfinity;
                 lastRelease = double.NegativeInfinity;
@@ -106,11 +94,7 @@ namespace Fanatic
             lock (sync)
             {
                 int r, c;
-                if (!KeyLayout.TryLocate(scanCode, extended, out r, out c)) { r = 2; c = 7; }   // tanımsız tuş: merkez
-                keyTimes[r, c] = now;
-                lastRow = r; lastCol = c;
-                double h = heat[r, c] * Math.Exp(-Math.Max(0, now - heatAt[r, c]) / HeatTau);
-                heat[r, c] = Math.Min(1, h + 0.2); heatAt[r, c] = now;
+                if (KeyLayout.TryLocate(scanCode, extended, out r, out c)) keyTimes[r, c] = now;
                 lastAny = now;
                 held++;
                 recent.Enqueue(now);

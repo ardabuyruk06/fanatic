@@ -14,7 +14,6 @@ namespace Fanatic.Studio
         public double LastPress = double.NegativeInfinity;    // son tuş basışı (ReactiveLight.Now saati, sn)
         public double LastRelease = double.NegativeInfinity;  // son tuş bırakma
         public bool KeyHeld;
-        public ReactiveState Keys;           // tuş başına basış zamanları (modlar 21–28); null = ReactiveLight.State
     }
 
     public class StudioParams
@@ -362,14 +361,6 @@ namespace Fanatic.Studio
                 ToHsv(Op(p.Primary), out h, out s, out v);
                 return RgbMath.Hsv(h + 60 * mid + 120 * treble, Math.Max(0.5, s), 0.12 + 0.88 * bass);
             }));
-
-            // 21–28 Tuş matrisi modları (GridModes): fiziksel klavyeye tek renk, önizlemede tuş başına.
-            for (int g = 0; g < GridModes.Ids.Length; g++)
-            {
-                string gid = GridModes.Ids[g];
-                l.Add(new StudioMode(gid, GridModes.Names[g], GridModes.IsReactive(gid), false, false,
-                    delegate (double now, StudioInputs i, StudioParams p) { return GridModes.Global(gid, now, i, p); }));
-            }
 
             return l;
         }

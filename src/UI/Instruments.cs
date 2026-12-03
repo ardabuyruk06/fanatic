@@ -147,8 +147,6 @@ namespace Fanatic.UI
         Color color = Color.White;
         public Color KeyColor { get { return color; } set { if (value != color) { color = value; Invalidate(); } } }
         static readonly int[] Rows = { 14, 14, 14, 13, 12, 11 };   // ilki ince işlev sırası
-        // Doluysa (modlar 21–28) 5×14 matristeki her tuş kendi rengini alır: (satır, sütun) -> renk. İşlev sırası KeyColor kalır.
-        public Func<int, int, Color> KeyColorAt;
 
         public KeyboardPreview()
         {
@@ -221,22 +219,8 @@ namespace Fanatic.UI
                         using (var p = Logo.RoundedRect(key, Theme.S(2.5f)))
                         {
                             g.FillPath(keyFill, p);
-                            if (KeyColorAt != null && r > 0)
-                            {
-                                Color kc = KeyColorAt(r - 1, k);
-                                float kl = Math.Max(kc.R, Math.Max(kc.G, kc.B)) / 255f;
-                                using (var kf = new SolidBrush(Color.FromArgb((int)Math.Min(200, 20 + 180 * kl), kc)))
-                                using (var ke = new Pen(Color.FromArgb((int)(40 + 200 * kl), kc), Theme.S(1.2f)))
-                                {
-                                    g.FillPath(kf, p);
-                                    g.DrawPath(ke, p);
-                                }
-                            }
-                            else
-                            {
-                                g.FillPath(glowFill, p);
-                                g.DrawPath(edge, p);
-                            }
+                            g.FillPath(glowFill, p);
+                            g.DrawPath(edge, p);
                         }
                     }
                     y += rowH + gap;

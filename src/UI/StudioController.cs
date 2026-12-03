@@ -94,7 +94,6 @@ namespace Fanatic.UI
             var a = audio;
             if (a != null) { i.Bass = a.Bass; i.Mid = a.Mid; i.Treble = a.Treble; }
             var st = ReactiveLight.State;
-            i.Keys = st;
             i.LastPress = st.LastPress;
             i.LastRelease = st.LastRelease;
             i.KeyHeld = st.Held;

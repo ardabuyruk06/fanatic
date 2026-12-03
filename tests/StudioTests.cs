@@ -51,16 +51,16 @@ namespace Fanatic.Tests
 
         public static void TestTwentyModesUniqueIds()
         {
-            T.Eq(28, StudioModes.All.Count, "28 mod");
-            T.Eq(28, StudioModes.All.Select(m => m.Id).Distinct().Count(), "id'ler benzersiz");
-            T.Eq(28, StudioModes.All.Select(m => m.Name).Distinct().Count(), "adlar benzersiz");
+            T.Eq(20, StudioModes.All.Count, "20 mod");
+            T.Eq(20, StudioModes.All.Select(m => m.Id).Distinct().Count(), "id'ler benzersiz");
+            T.Eq(20, StudioModes.All.Select(m => m.Name).Distinct().Count(), "adlar benzersiz");
             foreach (var id in new[] { "spectrum", "breathing", "static", "heartbeat", "wave", "sine", "vortex", "bloom", "reactive", "trail",
                                        "ripple", "laser", "cross", "marquee", "meteor", "twinkle", "stream", "gaming", "ambilight", "audio" })
                 T.True(StudioModes.Find(id) != null, "mod var: " + id);
             T.True(StudioModes.Find(null) == null && StudioModes.Find("yok") == null, "bilinmeyen null");
             var reactive = StudioModes.All.Where(m => m.Reactive).Select(m => m.Id).OrderBy(x => x).ToArray();
-            T.Eq("colbeam,cross,gaming,heatmap,laser,perkey,reactive,ripple,rowstrike,shockwave,trail,xburst", string.Join(",", reactive), "tepki modları");
-            T.True(StudioModes.All.Where(m => m.Reactive && !GridModes.IsGrid(m.Id)).All(m => m is IReactiveLayer), "tepki modları katman olabilir");
+            T.Eq("cross,gaming,laser,reactive,ripple,trail", string.Join(",", reactive), "tepki modları");
+            T.True(StudioModes.All.Where(m => m.Reactive).All(m => m is IReactiveLayer), "tepki modları katman olabilir");
             T.True(StudioModes.Find("ambilight").NeedsScreen && StudioModes.Find("audio").NeedsAudio, "ekran/ses bayrakları");
             T.Eq(1, StudioModes.All.Count(m => m.NeedsScreen), "yalnız ambilight ekran ister");
             T.Eq(1, StudioModes.All.Count(m => m.NeedsAudio), "yalnız ses ses ister");

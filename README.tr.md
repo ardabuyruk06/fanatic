@@ -71,7 +71,7 @@ Fanatic bu ikisine dürüstçe cevap veriyor.
 **Sistem tepsisi:** Pencereyi küçültünce Fanatic tepsiye iner ve sensör okumayı durdurur. Sağ tık menüsünden Sessiz / Dengeli / Turbo arasında geçiş yapabilirsiniz.
 
 **Işık**
-- **Işık Stüdyosu:** 28 mod: 20 (Spektrum döngüsü, Nefes, Sabit, Kalp atışı, Akan gökkuşağı, Sinüs dalgası, Girdap, Açılan çiçek, Tuşa tepki, Yazma izi, Yankı, Lazer, Kontrast, Kayan yazı, Meteor, Kar tanesi, Akış, Oyun odağı, Ekran rengi, Ses) ve 8 tuş matrisi modu (Basılan tuş, Satır vuruşu, Sütun ışını, Çapraz dalga, X patlaması, Çapraz tarayıcı, Şok halkası, Isı haritası). Ekrandaki klavye ikizi bunları tuş tuş yakar; tek bölgeli klavye basılan tuşun konumundan ve dalga fazından üretilen tek bir renk alır.
+- **Işık Stüdyosu:** 20 mod (Spektrum döngüsü, Nefes, Sabit, Kalp atışı, Akan gökkuşağı, Sinüs dalgası, Girdap, Açılan çiçek, Tuşa tepki, Yazma izi, Yankı, Lazer, Kontrast, Kayan yazı, Meteor, Kar tanesi, Akış, Oyun odağı, Ekran rengi, Ses).
 - Fanatic klavyeyi doğrudan `ATKACPI` üzerinden sürer (OpenRGB, Armoury Crate ya da G-Helper gerekmez). Donanım döngüsü en fazla saniyede 25 kare çalışır ve yalnızca renk değişince yazar. Önizleme 60 FPS çalışır.
 - Canlı klavye ikizi, klavyeyle eş görselleştirici (ses plazma halkası, alev, zıplayan top), tuş tepkileri için ADSR zarf düzenleyici ve temel efektle tuş tepki katmanını karıştıran bir kaydırıcı.
 - **Ekran rengi** ekranın ortasını örnekler (~20 FPS). **Ses** bilgisayarın çaldığı sesi okur (WASAPI loopback): bas parlaklığı, orta/tiz renk tonunu belirler. İkisi de başka mod seçilince durur.
@@ -112,7 +112,7 @@ Ayarlar `%AppData%\Fanatic\ayarlar.json` dosyasında tutulur. Yönetici izni ger
 | Modele özel güncelleme listesi   | Var           | Bazı modellerde boş | Var                      |
 | Fan eğrisi desteğini test eder   | —             | Hayır               | Evet                     |
 | Canlı RPM geçmişi ve zirve       | —             | Anlık değer         | 2 dakikalık grafik       |
-| Klavye RGB efektleri             | Var           | Var                 | 28 modlu stüdyo, canlı önizleme |
+| Klavye RGB efektleri             | Var           | Var                 | 20 modlu stüdyo, canlı önizleme |
 | Batarya şarj sınırı              | Var           | Var                 | Var                      |
 | Güncelleme uyarısı + doğrulamalı indirme | Var   | Yok                 | Var (SHA-256)            |
 
